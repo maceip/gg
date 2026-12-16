@@ -1,0 +1,1 @@
+google3/third_party/jetski/cortex/utils/utils.ToJsonSchemaString[go.shape.struct { Subagents []google3/third_party/jetski/cortex/shared/shared.SubagentEntry "json:\"Subagents\" jsonschema:\"required\" jsonschema_description:\"Array of subagents to invoke. Each entry specifies a separate subagent to launch concurrently.\"" }]

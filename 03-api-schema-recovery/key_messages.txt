@@ -1,0 +1,1004 @@
+
+-- devtools/jetski/boq/api/proto/api.proto :: RecordTrajectoryAnalyticsRequest
+      1 optional  message   trajectory                               .gemini_coder.Trajectory
+      2 optional  int32     start_step_index                         
+      3 optional  int32     start_generator_metadata_index           
+      4 optional  message   metadata                                 .exa.codeium_common_pb.Metadata
+      5 repeated  int32     mendel_experiment_ids                    
+
+-- devtools/jetski/boq/api/proto/api.proto :: RecordTrajectoryAnalyticsResponse
+
+-- devtools/jetski/telemetry/extensions/cortex_metrics.proto :: CortexMetrics
+      1 optional  string    ide                                      
+      2 optional  string    ide_version                              
+      3 optional  string    os                                       
+      4 optional  string    os_name                                  
+      5 optional  string    execution_id                             
+      6 optional  string    cascade_id                               
+      7 optional  string    trajectory_type                          
+      8 optional  string    trajectory_source                        
+      9 optional  string    trajectory_id                            
+     10 optional  int32     start_step_index                         
+     11 optional  int32     end_step_index                           
+     12 optional  int32     start_generator_metadata_index           
+     13 optional  int32     end_generator_metadata_index             
+     14 repeated  message   metrics                                  .devtools.jetski.telemetry.extensions.MetricsRecord
+     15 optional  message   timestamp                                .google.protobuf.Timestamp
+     16 optional  string    model                                    
+     17 repeated  int32     mendel_experiment_ids                    
+     18 optional  string    response_model                           
+     19 optional  string    model_name                               
+     20 repeated  message   core_metrics                             .devtools.jetski.telemetry.extensions.CoreMetricRecord
+
+-- devtools/jetski/telemetry/extensions/cortex_trajectory.proto :: CortexTrajectory
+      1 optional  string    trajectory_id                            
+      2 optional  string    cascade_id                               
+      3 optional  enum      trajectory_type                          .exa.cortex_pb.CortexTrajectoryType
+      4 optional  enum      trajectory_source                        .exa.cortex_pb.CortexTrajectorySource
+      5 repeated  message   parents                                  .exa.cortex_pb.CortexTrajectoryReference
+      6 optional  message   trajectory_metadata                      .exa.cortex_pb.CortexTrajectoryMetadata
+      7 optional  string    ide_version                              
+      8 optional  string    ide_name                                 
+      9 optional  string    os_name                                  
+     10 optional  message   redaction_info                           .devtools.jetski.telemetry.extensions.RedactionInfo
+
+-- devtools/jetski/telemetry/extensions/cortex_trajectory.proto :: RedactionInfo
+      1 optional  string    reason                                   
+      2 optional  int32     last_retained_step_index                 
+      3 optional  int32     last_retained_generator_metadata_index   
+      4 optional  bool      is_partially_retained                    
+
+-- devtools/jetski/telemetry/extensions/cortex_trajectory_step.proto :: CortexTrajectoryStep
+      1 optional  message   step                                     .gemini_coder.Step
+      2 optional  message   reference                                .exa.cortex_pb.CortexTrajectoryReference
+      3 optional  string    trajectory_id                            
+      4 optional  string    execution_id                             
+      5 optional  int32     metadata_index                           
+      6 optional  string    error                                    
+      7 repeated  message   parent_references                        .exa.cortex_pb.CortexTrajectoryReference
+      8 optional  string    root_conversation_id                     
+
+-- devtools/jetski/telemetry/extensions/hook_execution.proto :: HookExecution
+      1 optional  string    hook_type                                
+      2 optional  string    hook_name                                
+      3 optional  string    hook_source                              
+      4 optional  string    outcome                                  
+      5 optional  int64     duration_ms                              
+      6 optional  int64     started_at_micros                        
+      7 optional  string    trajectory_id                            
+      8 optional  string    execution_id                             
+      9 optional  uint64    hook_seq                                 
+     10 optional  int32     metadata_index                           
+     11 optional  int32     step_index                               
+     12 optional  message   result                                   .devtools.jetski.telemetry.extensions.HookResult
+
+-- devtools/jetski/telemetry/extensions/hook_execution.proto :: HookResult
+      1 optional  message   invocation                               .devtools.jetski.telemetry.extensions.InvocationHookResult
+      2 optional  message   stop                                     .devtools.jetski.telemetry.extensions.StopHookResult
+      3 optional  message   pre_tool                                 .devtools.jetski.telemetry.extensions.PreToolHookResult
+      4 optional  message   post_tool                                .devtools.jetski.telemetry.extensions.PostToolHookResult
+
+-- devtools/jetski/telemetry/extensions/hook_execution.proto :: InvocationHookResult
+      1 optional  string    termination_reason                       
+
+-- devtools/jetski/telemetry/extensions/hook_execution.proto :: StopHookResult
+      1 optional  bool      block                                    
+      2 optional  string    reason                                   
+
+-- devtools/jetski/telemetry/extensions/hook_execution.proto :: PreToolHookResult
+      1 optional  string    decision                                 
+      2 optional  string    reason                                   
+      3 optional  message   overwrite                                .google.protobuf.Struct
+      4 repeated  string    permission_overrides                     
+
+-- devtools/jetski/telemetry/extensions/hook_execution.proto :: PostToolHookResult
+      1 optional  string    overwrite_result                         
+
+-- google/cloud/aiplatform/master/aai_live_messages.proto :: RecipeConfigOverrides
+      1 optional  bool      overwrite_static_recipe_config           
+      2 optional  bool      overwrite_recipe_config                  
+      3 repeated  message   static_model_config_overrides            .google.cloud.aiplatform.master.RecipeConfigOverrides.StaticModelConfigOverride
+     18 optional  message   static_recipe_config_override            .google.protobuf.Any
+     19 optional  message   recipe_config_override                   .google.protobuf.Any
+   nested StaticModelConfigOverride
+        1 optional  message   static_model_config_override             .google.protobuf.Any
+        2 optional  bool      overwrite_static_model_config            
+
+-- google/cloud/aiplatform/master/explanation.proto :: ModelExplanation
+      1 repeated  message   mean_attributions                        .google.cloud.aiplatform.master.Attribution
+
+-- google/cloud/aiplatform/master/prediction_service.proto :: PredictRequest
+      1 optional  string    endpoint                                 
+      2 repeated  message   instances                                .google.protobuf.Value
+      3 optional  message   parameters                               .google.protobuf.Value
+      4 repeated  message   labels                                   .google.cloud.aiplatform.master.PredictRequest.LabelsEntry
+   nested LabelsEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- google/cloud/aiplatform/master/prediction_service.proto :: PredictResponse
+      1 repeated  message   predictions                              .google.protobuf.Value
+      2 optional  string    deployed_model_id                        
+      3 optional  string    model                                    
+      4 optional  string    model_display_name                       
+      5 optional  string    model_version_id                         
+      6 optional  message   metadata                                 .google.protobuf.Value
+
+-- google/cloud/aiplatform/master/usage_metadata.proto :: UsageMetadata
+      1 optional  int32     prompt_token_count                       
+      2 optional  int32     candidates_token_count                   
+      3 optional  int32     total_token_count                        
+      4 optional  message   billable_prompt_usage                    .google.cloud.aiplatform.master.UsageMetadata.BillablleUsage
+      5 optional  int32     cached_content_token_count               
+      7 optional  message   billable_cached_content_usage            .google.cloud.aiplatform.master.UsageMetadata.BillablleUsage
+      8 optional  enum      traffic_type                             .google.cloud.aiplatform.master.UsageMetadata.TrafficType
+      9 repeated  message   prompt_tokens_details                    .google.cloud.aiplatform.master.ModalityTokenCount
+     10 repeated  message   cache_tokens_details                     .google.cloud.aiplatform.master.ModalityTokenCount
+     11 repeated  message   candidates_tokens_details                .google.cloud.aiplatform.master.ModalityTokenCount
+     12 repeated  message   tool_use_prompt_tokens_details           .google.cloud.aiplatform.master.ModalityTokenCount
+     13 optional  int32     tool_use_prompt_token_count              
+     14 optional  int32     thoughts_token_count                     
+     15 repeated  message   tool_call_stats                          .google.cloud.aiplatform.master.ToolCallStats
+   nested BillablleUsage
+        1 optional  int32     text_count                               
+        2 optional  int32     image_count                              
+        3 optional  int32     video_duration_seconds                   
+        4 optional  int32     audio_duration_seconds                   
+
+-- google/cloud/aiplatform/master/vertex_rag_data.proto :: RagEmbeddingModelConfig
+      1 optional  message   vertex_prediction_endpoint               .google.cloud.aiplatform.master.RagEmbeddingModelConfig.VertexPredictionEndpoint
+      2 optional  message   hybrid_search_config                     .google.cloud.aiplatform.master.RagEmbeddingModelConfig.HybridSearchConfig
+   nested VertexPredictionEndpoint
+        1 optional  string    endpoint                                 
+        2 optional  string    model                                    
+        3 optional  string    model_version_id                         
+   nested SparseEmbeddingConfig
+        1 optional  message   bm25                                     .google.cloud.aiplatform.master.RagEmbeddingModelConfig.SparseEmbeddingConfig.Bm25
+   nested HybridSearchConfig
+        1 optional  message   sparse_embedding_config                  .google.cloud.aiplatform.master.RagEmbeddingModelConfig.SparseEmbeddingConfig
+        2 optional  message   dense_embedding_model_prediction_endpoint .google.cloud.aiplatform.master.RagEmbeddingModelConfig.VertexPredictionEndpoint
+
+-- google/cloud/aiplatform/v1beta1/aai_live_messages.proto :: RecipeConfigOverrides
+      1 optional  bool      overwrite_static_recipe_config           
+      2 optional  bool      overwrite_recipe_config                  
+      3 repeated  message   static_model_config_overrides            .google.cloud.aiplatform.v1beta1.RecipeConfigOverrides.StaticModelConfigOverride
+     18 optional  message   static_recipe_config_override            .google.protobuf.Any
+     19 optional  message   recipe_config_override                   .google.protobuf.Any
+   nested StaticModelConfigOverride
+        1 optional  message   static_model_config_override             .google.protobuf.Any
+        2 optional  bool      overwrite_static_model_config            
+
+-- google/cloud/aiplatform/v1beta1/agent_service.proto :: CreateAgentRequest
+      1 optional  string    parent                                   
+      2 optional  message   agent                                    .google.cloud.aiplatform.v1beta1.Agent
+
+-- google/cloud/aiplatform/v1beta1/agent_service.proto :: CreateAgentOperationMetadata
+      1 optional  message   generic_metadata                         .google.cloud.aiplatform.v1beta1.GenericOperationMetadata
+
+-- google/cloud/aiplatform/v1beta1/agent_service.proto :: GetAgentRequest
+      1 optional  string    name                                     
+
+-- google/cloud/aiplatform/v1beta1/agent_service.proto :: ListAgentsRequest
+      1 optional  string    parent                                   
+      2 optional  int32     page_size                                
+      3 optional  string    page_token                               
+      5 optional  string    order_by                                 
+      7 optional  string    filter                                   
+
+-- google/cloud/aiplatform/v1beta1/explanation.proto :: ModelExplanation
+      1 repeated  message   mean_attributions                        .google.cloud.aiplatform.v1beta1.Attribution
+
+-- google/cloud/aiplatform/v1beta1/prediction_service.proto :: PredictRequest
+      1 optional  string    endpoint                                 
+      2 repeated  message   instances                                .google.protobuf.Value
+      3 optional  message   parameters                               .google.protobuf.Value
+      4 repeated  message   labels                                   .google.cloud.aiplatform.v1beta1.PredictRequest.LabelsEntry
+   nested LabelsEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- google/cloud/aiplatform/v1beta1/prediction_service.proto :: PredictResponse
+      1 repeated  message   predictions                              .google.protobuf.Value
+      2 optional  string    deployed_model_id                        
+      3 optional  string    model                                    
+      4 optional  string    model_display_name                       
+      5 optional  string    model_version_id                         
+      6 optional  message   metadata                                 .google.protobuf.Value
+
+-- google/cloud/aiplatform/v1beta1/usage_metadata.proto :: UsageMetadata
+      1 optional  int32     prompt_token_count                       
+      2 optional  int32     candidates_token_count                   
+      3 optional  int32     total_token_count                        
+      4 optional  message   billable_prompt_usage                    .google.cloud.aiplatform.v1beta1.UsageMetadata.BillablleUsage
+      5 optional  int32     cached_content_token_count               
+      7 optional  message   billable_cached_content_usage            .google.cloud.aiplatform.v1beta1.UsageMetadata.BillablleUsage
+      8 optional  enum      traffic_type                             .google.cloud.aiplatform.v1beta1.UsageMetadata.TrafficType
+      9 repeated  message   prompt_tokens_details                    .google.cloud.aiplatform.v1beta1.ModalityTokenCount
+     10 repeated  message   cache_tokens_details                     .google.cloud.aiplatform.v1beta1.ModalityTokenCount
+     11 repeated  message   candidates_tokens_details                .google.cloud.aiplatform.v1beta1.ModalityTokenCount
+     12 repeated  message   tool_use_prompt_tokens_details           .google.cloud.aiplatform.v1beta1.ModalityTokenCount
+     13 optional  int32     tool_use_prompt_token_count              
+     14 optional  int32     thoughts_token_count                     
+     15 repeated  message   tool_call_stats                          .google.cloud.aiplatform.v1beta1.ToolCallStats
+   nested BillablleUsage
+        1 optional  int32     text_count                               
+        2 optional  int32     image_count                              
+        3 optional  int32     video_duration_seconds                   
+        4 optional  int32     audio_duration_seconds                   
+
+-- google/cloud/aiplatform/v1beta1/vertex_rag_data.proto :: RagEmbeddingModelConfig
+      1 optional  message   vertex_prediction_endpoint               .google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.VertexPredictionEndpoint
+      2 optional  message   hybrid_search_config                     .google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.HybridSearchConfig
+   nested VertexPredictionEndpoint
+        1 optional  string    endpoint                                 
+        2 optional  string    model                                    
+        3 optional  string    model_version_id                         
+   nested SparseEmbeddingConfig
+        1 optional  message   bm25                                     .google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.SparseEmbeddingConfig.Bm25
+   nested HybridSearchConfig
+        1 optional  message   sparse_embedding_config                  .google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.SparseEmbeddingConfig
+        2 optional  message   dense_embedding_model_prediction_endpoint .google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.VertexPredictionEndpoint
+
+-- google/cloud/businessaicode/v1beta/management_service.proto :: FetchConfigRequest
+      1 optional  string    parent                                   
+      2 optional  message   entitlement                              .google.cloud.businessaicode.v1main.Entitlement
+
+-- google/cloud/businessaicode/v1beta/management_service.proto :: FetchConfigResponse
+      1 optional  message   admin_controls                           .google.cloud.businessaicode.v1beta.AdminControls
+      2 repeated  string    allowed_models                           
+      3 repeated  string    allowed_third_party_models               
+      4 repeated  message   available_experiences                    .google.cloud.businessaicode.v1beta.Experience
+      5 optional  message   agy_surface_config                       .google.cloud.businessaicode.v1beta.AgySurfaceConfig
+      6 optional  message   experiment_config                        .google.cloud.businessaicode.v1beta.ExperimentConfig
+
+-- google/cloud/businessaicode/v1beta/management_service.proto :: ModelExperimentValue
+      1 optional  bool      bool_value                               
+      2 optional  double    float_value                              
+      3 optional  int64     int_value                                
+      4 optional  string    string_value                             
+
+-- google/cloud/businessaicode/v1beta/prediction_service.proto :: GenerateContentRequest
+      1 optional  string    parent                                   
+      2 repeated  message   contents                                 .google.cloud.businessaicode.v1main.Content
+      3 optional  message   system_instruction                       .google.cloud.businessaicode.v1main.Content
+      4 repeated  message   tools                                    .google.cloud.businessaicode.v1main.Tool
+      5 optional  message   tool_config                              .google.cloud.businessaicode.v1main.ToolConfig
+      6 repeated  message   labels                                   .google.cloud.businessaicode.v1beta.GenerateContentRequest.LabelsEntry
+      7 repeated  message   safety_settings                          .google.cloud.businessaicode.v1main.SafetySetting
+      8 optional  message   generation_config                        .google.cloud.businessaicode.v1main.GenerationConfig
+      9 optional  message   entitlement                              .google.cloud.businessaicode.v1main.Entitlement
+   1000 optional  string    model                                    
+   1001 optional  message   aicode                                   .google.cloud.businessaicode.v1main.AiCodeConfig
+   nested LabelsEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- google/cloud/businessaicode/v1beta/telemetry_service.proto :: SendTelemetryRequest
+      1 optional  string    parent                                   
+      2 repeated  message   feedback_events                          .google.cloud.businessaicode.v1beta.FeedbackEvent
+      3 optional  message   entitlement                              .google.cloud.businessaicode.v1main.Entitlement
+
+-- google/cloud/businessaicode/v1beta/telemetry_service.proto :: SendTelemetryResponse
+
+-- google/cloud/businessaicode/v1beta/telemetry_service.proto :: FeedbackEvent
+      1 optional  message   event_time                               .google.protobuf.Timestamp
+      2 optional  string    inference_request_id                     
+      3 optional  string    prompt_id                                
+      4 optional  string    trajectory_id                            
+      5 optional  message   inference_resolved                       .google.cloud.businessaicode.v1beta.InferenceResolved
+      6 optional  message   inference_interaction                    .google.cloud.businessaicode.v1beta.InferenceInteraction
+
+-- google/cloud/businessaicode/v1beta/telemetry_service.proto :: InferenceResolved
+      1 optional  message   resolution                               .google.cloud.businessaicode.v1beta.Resolution
+      2 optional  string    inference_model_version                  
+      3 optional  enum      initiation_method                        .google.cloud.businessaicode.v1beta.InitiationMethod
+      4 optional  string    programming_language                     
+      5 optional  message   ttft_latency                             .google.protobuf.Duration
+      6 optional  message   ttlt_latency                             .google.protobuf.Duration
+      7 optional  bool      trajectory_start                         
+
+-- google/cloud/businessaicode/v1main/content.proto :: AiCodeConfig
+      1 optional  string    experience                               
+      3 repeated  message   files                                    .google.cloud.businessaicode.v1main.SourceFile
+      4 optional  message   additional_content                       .google.cloud.businessaicode.v1main.AiCodeConfig.AdditionalContent
+   nested AdditionalContent
+        1 repeated  message   file_edits                               .google.cloud.businessaicode.v1main.FileEdit
+
+-- google/cloud/businessaicode/v1main/prediction_service.proto :: GenerateContentRequest
+      1 optional  string    parent                                   
+      2 repeated  message   contents                                 .google.cloud.businessaicode.v1main.Content
+      3 optional  message   system_instruction                       .google.cloud.businessaicode.v1main.Content
+      4 repeated  message   tools                                    .google.cloud.businessaicode.v1main.Tool
+      5 optional  message   tool_config                              .google.cloud.businessaicode.v1main.ToolConfig
+      6 repeated  message   labels                                   .google.cloud.businessaicode.v1main.GenerateContentRequest.LabelsEntry
+      7 repeated  message   safety_settings                          .google.cloud.businessaicode.v1main.SafetySetting
+      8 optional  message   generation_config                        .google.cloud.businessaicode.v1main.GenerationConfig
+      9 optional  message   entitlement                              .google.cloud.businessaicode.v1main.Entitlement
+   1000 optional  string    model                                    
+   1001 optional  message   aicode                                   .google.cloud.businessaicode.v1main.AiCodeConfig
+   nested LabelsEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- google/gca/aicode/v1main/management_service.proto :: FetchConfigRequest
+
+-- google/gca/aicode/v1main/prediction_service.proto :: GenerateContentRequest
+      1 optional  string    model                                    
+      2 repeated  message   contents                                 .google.gca.aicode.v1main.Content
+      3 optional  message   system_instruction                       .google.gca.aicode.v1main.Content
+      4 repeated  message   tools                                    .google.gca.aicode.v1main.Tool
+      5 optional  message   tool_config                              .google.gca.aicode.v1main.ToolConfig
+      6 repeated  message   labels                                   .google.gca.aicode.v1main.GenerateContentRequest.LabelsEntry
+      7 repeated  message   safety_settings                          .google.gca.aicode.v1main.SafetySetting
+      8 optional  message   generation_config                        .google.gca.aicode.v1main.GenerationConfig
+      9 optional  string    session_id                               
+     10 optional  message   entitlement                              .google.gca.aicode.v1main.Entitlement
+   1001 optional  message   aicode                                   .google.gca.aicode.v1main.AiCodeConfig
+   nested LabelsEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- google/gca/aicode/v1main/quota_status.proto :: QuotaSummary
+      1 optional  string    description                              
+      2 repeated  message   groups                                   .google.gca.aicode.v1main.QuotaSummary.Group
+   nested Group
+        1 optional  string    display_name                             
+        2 optional  string    description                              
+        3 repeated  message   buckets                                  .google.gca.aicode.v1main.QuotaSummary.Bucket
+   nested Bucket
+        1 optional  string    bucket_id                                
+        2 optional  string    display_name                             
+        3 optional  string    description                              
+        4 optional  string    refresh_window_label                     
+        5 optional  float     remaining_fraction                       
+        6 optional  bool      disabled                                 
+        7 optional  message   reset_time                               .google.protobuf.Timestamp
+
+-- google/gca/aicode/v1main/remote_agent_proxy.proto :: StartCascadeRequest
+      2 optional  string    initial_prompt                           
+      4 repeated  string    workspace_uris                           
+      5 optional  message   environment                              .exa.remote_agent_proxy_pb.Environment
+      6 optional  message   config_overrides                         .exa.remote_agent_proxy_pb.ConfigOverrides
+      7 repeated  message   items                                    .exa.codeium_common_pb.TextOrScopeItem
+      8 optional  bool      force_third_party_routing                
+      9 optional  string    project_id                               
+     10 optional  string    ace_vm_id                                
+     11 repeated  message   media                                    .exa.codeium_common_pb.Media
+     12 optional  string    title                                    
+     13 repeated  string    tags                                     
+     14 optional  string    client_message_id                        
+     15 optional  string    agent_path                               
+
+-- google/gca/aicode/v1main/remote_agent_proxy.proto :: StartCascadeResponse
+      1 optional  string    cascade_id                               
+      2 optional  message   execution_status                         .exa.jetski_cortex_pb.ExecutionStatus
+
+-- google/internal/cloud/code/v1internal/cloudcode.proto :: GetCodeAssistGlobalUserSettingRequest
+      1 optional  string    cloudaicompanion_project                 
+      2 optional  bool      use_read_api                             
+
+-- google/internal/cloud/code/v1internal/cloudcode.proto :: SetCodeAssistGlobalUserSettingRequest
+      1 optional  string    cloudaicompanion_project                 
+      2 optional  bool      free_tier_data_collection_optin          
+
+-- google/internal/cloud/code/v1internal/cloudcode.proto :: CodeAssistGlobalUserSettingResponse
+      1 optional  string    cloudaicompanion_project                 
+      2 optional  bool      free_tier_data_collection_optin          
+
+-- google/internal/cloud/code/v1internal/cloudcode.proto :: ListCloudAICompanionProjectsRequest
+      1 optional  string    page_token                               
+      2 optional  int32     page_size                                
+      3 optional  string    filter                                   
+
+-- google/internal/cloud/code/v1internal/cloudcode.proto :: ListCloudAICompanionProjectsResponse
+      1 repeated  message   projects                                 .google.internal.cloud.code.v1internal.Project
+      2 optional  string    next_page_token                          
+
+-- google/internal/cloud/code/v1internal/jetski_service.proto :: UserSettings
+      1 optional  bool      telemetry_enabled                        
+      2 optional  bool      user_data_collection_force_disabled      
+      3 optional  bool      marketing_emails_enabled                 
+
+-- google/internal/cloud/code/v1internal/jetski_service.proto :: GetAgentPluginRequest
+      1 optional  string    name                                     
+
+-- google/internal/cloud/code/v1internal/jetski_service.proto :: ListAgentPluginsRequest
+      1 optional  string    filter                                   
+      2 optional  int32     page_size                                
+      3 optional  string    page_token                               
+
+-- google/internal/cloud/code/v1internal/model_configs.proto :: FetchAvailableModelsRequest
+      1 optional  string    project                                  
+      2 optional  string    request_id                               
+      3 optional  string    location                                 
+      9 optional  message   entitlement                              .google.internal.cloud.code.v1internal.Entitlement
+
+-- google/internal/cloud/code/v1internal/model_configs.proto :: QuotaInfo
+      1 optional  float     remaining_fraction                       
+      2 optional  message   reset_time                               .google.protobuf.Timestamp
+
+-- google/internal/cloud/code/v1internal/model_configs.proto :: BeyondModelInfo
+      1 optional  string    model_id                                 
+      2 optional  string    quota_bucket_team                        
+      3 optional  string    quota_bucket_name                        
+
+-- google/internal/cloud/code/v1internal/onboarding.proto :: OnboardUserRequest
+      1 optional  string    tier_id                                  
+      2 optional  string    cloudaicompanion_project                 
+      3 optional  message   metadata                                 .google.internal.cloud.code.v1internal.ClientMetadata
+
+-- google/internal/cloud/code/v1internal/onboarding.proto :: OnboardUserResponse
+      1 optional  message   cloudaicompanion_project                 .google.internal.cloud.code.v1internal.Project
+      4 optional  message   status                                   .google.internal.cloud.code.v1internal.OnboardUserStatus
+      5 optional  message   release_channel                          .google.internal.cloud.code.v1internal.ReleaseChannel
+
+-- google/internal/cloud/code/v1internal/onboarding.proto :: LoadCodeAssistRequest
+      1 optional  string    cloudaicompanion_project                 
+      2 optional  message   metadata                                 .google.internal.cloud.code.v1internal.ClientMetadata
+      3 optional  enum      mode                                     .google.internal.cloud.code.v1internal.LoadCodeAssistRequest.Mode
+
+-- google/internal/cloud/code/v1internal/prediction_service.proto :: GenerateContentRequest
+      1 optional  string    project                                  
+      2 optional  string    request_id                               
+      3 optional  message   request                                  .google.cloud.aiplatform.master.GenerateContentRequest
+      4 optional  string    model                                    
+      5 optional  string    user_prompt_id                           
+      6 optional  string    user_agent                               
+      7 optional  string    request_type                             
+      8 repeated  enum      enabled_credit_types                     .google.internal.cloud.code.v1internal.Credits.CreditType
+
+-- google/internal/cloud/code/v1internal/quota_summary.proto :: RetrieveUserQuotaSummaryRequest
+      1 optional  string    project                                  
+
+-- google/internal/cloud/code/v1internal/quota_summary.proto :: QuotaSummaryBucket
+      1 optional  string    bucket_id                                
+      2 optional  string    display_name                             
+      3 optional  string    window                                   
+      4 optional  float     remaining_fraction                       
+      5 optional  int64     remaining_amount                         
+      6 optional  message   reset_time                               .google.protobuf.Timestamp
+      7 optional  string    description                              
+      8 optional  bool      disabled                                 
+
+-- google/internal/cloud/code/v1internal/quota_summary.proto :: QuotaSummaryGroup
+      1 repeated  message   buckets                                  .google.internal.cloud.code.v1internal.QuotaSummaryBucket
+      2 optional  string    display_name                             
+      3 optional  string    description                              
+
+-- google/internal/cloud/code/v1internal/quota_summary.proto :: RetrieveUserQuotaSummaryResponse
+      1 repeated  message   buckets                                  .google.internal.cloud.code.v1internal.QuotaSummaryBucket
+      2 repeated  message   groups                                   .google.internal.cloud.code.v1internal.QuotaSummaryGroup
+      3 optional  string    description                              
+
+-- logs/proto/cloud_iam/agent_metadata.proto :: AgentMetadata
+      2 optional  string    agent_name                               
+
+-- logs/proto/wireless/android/play/playlog/clearcut_go_client_telemetry.proto :: ClearcutGolangClientTelemetry
+     10 repeated  message   telemetry_windows                        .logs.proto.wireless.android.play.playlog.ClearcutGolangTelemetryWindow
+     11 optional  message   telemetry_debugging                      .logs.proto.wireless.android.play.playlog.ClearcutGolangClientTelemetry.TelemetryDebugging
+   nested TelemetryDebugging
+        1 repeated  string    error_types                              
+
+-- logs/proto/wireless/android/play/playlog/clearcut_go_client_telemetry.proto :: ClearcutGolangTelemetryWindow
+     10 optional  int64     logger_id                                
+     11 optional  int32     sequence_number                          
+     12 optional  enum      log_source                               .wireless_android_play_playlog.LogSourceEnum.LogSource
+     13 optional  int64     window_start_time_ms                     
+     14 optional  int64     window_end_time_ms                       
+     15 optional  int32     num_records_logged                       
+     16 repeated  message   uploads                                  .logs.proto.wireless.android.play.playlog.GolangTelemetryUpload
+     17 optional  bool      is_final                                 
+
+-- logs/proto/wireless/performance/mobile/annotations.proto :: UploadPermissions
+      1 optional  bool      allowed_for_upload                       
+      2 repeated  string    field_path                               
+
+-- privacy/data_governance/attributes/proto/common.proto :: Location
+      1 optional  string    cluster                                  
+      2 optional  string    iso3166_region                           
+      4 optional  string    cloud_region                             
+      5 optional  string    cloud_zone                               
+
+-- third_party/jetski/analytics_pb/analytics.proto :: RecordCommandUsageRequest
+      1 optional  message   metadata                                 .exa.codeium_common_pb.Metadata
+      2 optional  string    command                                  
+      3 optional  string    selection                                
+      4 optional  enum      request_source                           .exa.codeium_common_pb.CommandRequestSource
+      5 optional  string    prompt_id                                
+      6 optional  string    completion_id                            
+      7 optional  string    completion                               
+      8 optional  string    prompt                                   
+      9 optional  enum      requested_model_id                       .exa.codeium_common_pb.Model
+     10 optional  enum      stop_reason                              .exa.codeium_common_pb.StopReason
+     11 optional  enum      language                                 .exa.codeium_common_pb.Language
+     12 optional  enum      provider_source                          .exa.codeium_common_pb.ProviderSource
+     13 optional  message   command_prompt_components                .exa.prompt_pb.UnifiedPromptComponents
+     14 optional  message   cortex_trajectory_reference              .exa.cortex_pb.CortexTrajectoryReference
+     15 optional  message   super_complete_filter_reason             .exa.codeium_common_pb.SuperCompleteFilterReason
+     16 repeated  message   prompt_stage_latencies                   .exa.codeium_common_pb.PromptStageLatency
+     17 optional  enum      supercomplete_trigger_condition          .exa.codeium_common_pb.SupercompleteTriggerCondition
+     18 optional  message   completion_profile                       .exa.codeium_common_pb.CompletionProfile
+
+-- third_party/jetski/api_server_pb/api_server.proto :: GetCascadeNuxesRequest
+      1 optional  message   metadata                                 .exa.codeium_common_pb.Metadata
+
+-- third_party/jetski/api_server_pb/api_server.proto :: GetCascadeNuxesResponse
+      1 repeated  message   nuxes                                    .exa.codeium_common_pb.CascadeNUXConfig
+
+-- third_party/jetski/api_server_pb/api_server.proto :: GetVideoSummarizationRequest
+      1 optional  message   metadata                                 .exa.codeium_common_pb.Metadata
+      2 optional  bytes     video_bytes                              
+      3 optional  string    mime_type                                
+      4 optional  enum      chat_model                               .exa.codeium_common_pb.Model
+
+-- third_party/jetski/browser_pb/browser.proto :: SerializablePageState
+      1 optional  string    page_id                                  
+      2 optional  message   metadata                                 .exa.codeium_common_pb.BrowserPageMetadata
+      3 optional  message   dom_tree                                 .exa.codeium_common_pb.DOMTree
+      4 optional  message   screenshot                               .exa.codeium_common_pb.ImageData
+      5 optional  message   agent_mouse_position                     .exa.browser_pb.AgentMousePosition
+      6 optional  message   console_logs                             .exa.codeium_common_pb.ConsoleLogScopeItem
+      7 optional  message   added_time                               .google.protobuf.Timestamp
+      8 optional  string    serialized_dom_tree                      
+      9 optional  message   media_screenshot                         .exa.codeium_common_pb.Media
+
+-- third_party/jetski/browser_pb/browser.proto :: AgentMousePosition
+      1 optional  int32     x                                        
+      2 optional  int32     y                                        
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginTemplate
+      1 optional  string    title                                    
+      2 optional  string    id                                       
+      3 optional  string    link                                     
+      4 optional  string    description                              
+      5 repeated  message   commands                                 .exa.cascade_plugins_pb.CascadePluginTemplate.CommandsEntry
+      6 optional  int64     installation_count                       
+      7 optional  string    trust_level                              
+      8 optional  string    readme                                   
+      9 optional  message   local                                    .exa.cascade_plugins_pb.CascadePluginLocalConfig
+     10 optional  message   remote                                   .exa.cascade_plugins_pb.CascadePluginRemoteConfig
+   nested CommandsEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.cascade_plugins_pb.CascadePluginCommand
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginLocalConfig
+      5 repeated  message   commands                                 .exa.cascade_plugins_pb.CascadePluginLocalConfig.CommandsEntry
+   nested CommandsEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.cascade_plugins_pb.CascadePluginCommand
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginCommand
+      1 optional  message   template                                 .exa.cascade_plugins_pb.CascadePluginCommandTemplate
+      2 repeated  message   variables                                .exa.cascade_plugins_pb.CascadePluginCommandVariable
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginCommandTemplate
+      1 optional  string    command                                  
+      2 repeated  string    args                                     
+      3 repeated  message   env                                      .exa.cascade_plugins_pb.CascadePluginCommandTemplate.EnvEntry
+   nested EnvEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginCommandVariable
+      1 optional  string    name                                     
+      2 optional  string    title                                    
+      3 optional  string    description                              
+      4 optional  string    link                                     
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginRemoteConfig
+      1 optional  message   template                                 .exa.cascade_plugins_pb.CascadePluginRemoteConfigTemplate
+
+-- third_party/jetski/cascade_plugins_pb/cascade_plugins.proto :: CascadePluginRemoteConfigTemplate
+      1 optional  string    server_url                               
+      2 repeated  message   headers                                  .exa.cascade_plugins_pb.CascadePluginRemoteConfigTemplate.HeadersEntry
+      3 optional  string    auth_provider_type                       
+   nested HeadersEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- third_party/jetski/chat_client_server_pb/chat_client_server.proto :: ChatClientRequest
+      1 optional  message   add_cascade_input                        .exa.chat_client_server_pb.AddCascadeInputRequest
+      2 optional  message   send_action_to_chat_panel                .exa.chat_client_server_pb.SendActionToChatPanelRequest
+      3 optional  message   initial_ack                              .exa.chat_client_server_pb.InitialAckRequest
+      4 optional  message   refresh_customization                    .exa.chat_client_server_pb.RefreshCustomizationRequest
+
+-- third_party/jetski/chat_client_server_pb/chat_client_server.proto :: AddCascadeInputRequest
+      1 repeated  message   items                                    .exa.codeium_common_pb.TextOrScopeItem
+      2 repeated  message   images                                   .exa.codeium_common_pb.ImageData
+      3 repeated  message   media                                    .exa.codeium_common_pb.Media
+
+-- third_party/jetski/chat_client_server_pb/chat_client_server.proto :: RefreshCustomizationRequest
+      1 optional  enum      config_type                              .exa.codeium_common_pb.RefreshCustomizationType
+
+-- third_party/jetski/chat_pb/chat.proto :: ChatMetrics
+      1 optional  uint64    response_stream_latency_ms               
+      2 optional  uint64    refresh_context_latency_ms               
+      3 optional  uint64    should_get_local_context_for_chat_latency_ms 
+      4 optional  bool      should_get_local_context_for_chat        
+      5 optional  uint64    compute_change_events_latency_ms         
+      6 optional  uint64    context_to_chat_prompt_latency_ms        
+      7 optional  int32     num_prompt_tokens                        
+      8 optional  int32     num_system_prompt_tokens                 
+      9 optional  message   start_timestamp                          .google.protobuf.Timestamp
+     10 optional  message   end_timestamp                            .google.protobuf.Timestamp
+     11 optional  string    active_document_absolute_path            
+     12 optional  message   last_active_code_context_item            .exa.codeium_common_pb.CodeContextItem
+     13 optional  uint64    num_indexed_files                        
+     14 optional  uint64    num_indexed_code_context_items           
+     15 optional  enum      model                                    .exa.codeium_common_pb.Model
+     16 optional  uint64    num_input_tokens                         
+
+-- third_party/jetski/codeium_common_pb/codeium_common.proto :: CompletionsRequest
+      1 optional  message   configuration                            .exa.codeium_common_pb.CompletionConfiguration
+      2 optional  string    prompt                                   
+      3 optional  string    editor_language                          
+      4 optional  enum      language                                 .exa.codeium_common_pb.Language
+      5 optional  string    absolute_path_uri_for_telemetry          
+      6 optional  string    relative_path_for_telemetry              
+      7 optional  string    experiment_features_json                 
+      8 repeated  message   prompt_element_ranges                    .exa.codeium_common_pb.PromptElementRange
+      9 repeated  message   prompt_element_kind_infos                .exa.codeium_common_pb.PromptElementKindInfo
+     10 optional  enum      model                                    .exa.codeium_common_pb.Model
+     11 optional  uint64    prompt_latency_ms                        
+     12 repeated  message   prompt_stage_latencies                   .exa.codeium_common_pb.PromptStageLatency
+     13 optional  string    workspace_uri_for_telemetry              
+     14 optional  bool      has_line_suffix                          
+     15 optional  bool      should_inline_fim                        
+     16 optional  message   repository                               .exa.codeium_common_pb.Repository
+     17 optional  string    model_tag                                
+     18 repeated  string    experiment_tags                          
+     19 optional  string    experiment_variant_json                  
+     20 optional  uint64    num_tokenized_bytes                      
+     21 optional  string    context_prompt                           
+     22 optional  string    eval_suffix                              
+     23 repeated  message   prompt_annotation_ranges                 .exa.codeium_common_pb.PromptAnnotationRange
+     24 optional  bool      supports_packed_streaming_completion_maps 
+     25 optional  string    uid                                      
+     26 optional  string    serialized_prompt                        
+
+-- third_party/jetski/config_pb/config.proto :: UserConfig
+      1 repeated  message   sidecars                                 .exa.config_pb.UserConfig.SidecarsEntry
+      2 optional  message   user_settings                            .jetbox_state_pb.UserSettings
+      3 repeated  message   plugins                                  .exa.config_pb.UserConfig.PluginsEntry
+      4 optional  message   conversation_groups                      .exa.config_pb.ConversationGroupRegistry
+      5 repeated  message   skills                                   .exa.config_pb.UserConfig.SkillsEntry
+   nested SidecarsEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.cortex_pb.SidecarUserConfig
+   nested PluginsEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.config_pb.PluginUserConfig
+   nested SkillsEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.config_pb.SkillUserConfig
+
+-- third_party/jetski/config_pb/config.proto :: ConversationGroupConfig
+      1 optional  string    name                                     
+      2 optional  int32     sort_order                               
+      3 optional  enum      sort_mode                                .exa.config_pb.ConversationGroupSortMode
+      4 repeated  string    conversation_ids                         
+
+-- third_party/jetski/config_pb/config.proto :: PluginBundleUserConfig
+      1 repeated  message   excluded_plugins                         .exa.config_pb.PluginBundleUserConfig.ExcludedPluginsEntry
+   nested ExcludedPluginsEntry
+        1 optional  string    key                                      
+        2 optional  bool      value                                    
+
+-- third_party/jetski/config_pb/config.proto :: PluginUserConfig
+      1 optional  bool      enabled                                  
+      2 optional  message   installed_from                           .exa.cortex_pb.MarketplaceInstall
+      3 repeated  message   mcp                                      .exa.config_pb.PluginUserConfig.McpEntry
+      4 optional  message   bundle                                   .exa.config_pb.PluginBundleUserConfig
+   nested McpEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.config_pb.PluginMcpUserConfig
+
+-- third_party/jetski/config_pb/config.proto :: PluginMcpUserConfig
+      1 repeated  message   variables                                .exa.config_pb.PluginMcpUserConfig.VariablesEntry
+   nested VariablesEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- third_party/jetski/cortex/core/native_swarm/proto/model_descriptions.proto :: ModelDescriptions
+      1 repeated  message   models                                   .exa.cortex.native_swarm.ModelDescription
+      2 repeated  message   quota_buckets                            .exa.cortex.native_swarm.ModelDescriptions.QuotaBucketsEntry
+   nested QuotaBucketsEntry
+        1 optional  string    key                                      
+        2 optional  message   value                                    .exa.cortex.native_swarm.QuotaBucketDescription
+
+-- third_party/jetski/cortex/core/native_swarm/proto/model_descriptions.proto :: ModelDescription
+      1 optional  string    name                                     
+      2 optional  string    quota_bucket                             
+      3 optional  string    notes                                    
+
+-- third_party/jetski/cortex/core/native_swarm/proto/model_descriptions.proto :: QuotaBucketDescription
+      1 optional  string    notes                                    
+
+-- third_party/jetski/cortex/core/tools_pb/tools.proto :: GenerateImage
+      1 optional  string    prompt                                   
+      2 repeated  string    image_paths                              
+      3 optional  string    aspect_ratio                             
+      4 optional  string    image_uri                                
+      5 optional  uint32    image_num_bytes                          
+      6 optional  string    model_name                               
+      7 repeated  message   retry_infos                              .exa.cortex_pb.RetryInfo
+      8 optional  string    image_name                               
+
+-- third_party/jetski/cortex/core/tools_pb/tools.proto :: ManageSubagents
+      1 optional  string    action                                   
+      2 repeated  string    conversation_ids                         
+      3 repeated  message   subagents                                .exa.cortex.core.tools.ManageSubagents.SubagentState
+   nested SubagentState
+        1 optional  string    conversation_id                          
+        2 optional  int32     step_index                               
+
+-- third_party/jetski/cortex/ext/plugins/browser/browserpb/browser_payload.proto :: BrowserHello
+      2 optional  bool      supports_isolated_world                  
+      3 optional  bool      supports_scripts                         
+      5 optional  message   executor                                 .exa.browser_payload_pb.BrowserExecutor
+      6 optional  enum      url_policy_enforcement                   .exa.browser_payload_pb.UrlPolicyEnforcement
+
+-- third_party/jetski/cortex/ext/plugins/computer/computerpb/computer_payload.proto :: ComputerHello
+      1 optional  message   main_display                             .exa.computer_payload_pb.ComputerGeometry
+      2 optional  message   grants                                   .exa.computer_payload_pb.ComputerGrants
+      3 optional  string    os_version                               
+      4 optional  string    helper_version                           
+      5 optional  uint32    app_confinement_version                  
+      6 optional  bool      concurrent_agents                        
+      7 optional  bool      supports_script                          
+
+-- third_party/jetski/cortex_pb/cortex.proto :: WorkflowSpec
+      1 optional  string    path                                     
+      2 optional  string    name                                     
+      3 optional  string    description                              
+      4 optional  string    content                                  
+      6 optional  bool      is_builtin                               
+      7 optional  message   scope                                    .exa.cortex_pb.CortexMemoryScope
+      8 optional  string    base_dir                                 
+      9 optional  bool      disable_model_invocation                 
+     10 optional  string    plugin_name                              
+     11 optional  bool      disable_slash_command                    
+     12 optional  string    discovered_in                            
+     13 optional  enum      discovery_category                       .exa.cortex_pb.DiscoveryCategory
+     14 optional  string    icon                                     
+     15 optional  string    logo                                     
+     16 optional  message   installed_from                           .exa.cortex_pb.MarketplaceInstall
+     17 optional  string    display_name                             
+     18 optional  message   plugin                                   .exa.codeium_common_pb.PluginRef
+     19 optional  string    depot_path                               
+
+-- third_party/jetski/extension_server_pb/extension_server.proto :: IsAgentManagerEnabledRequest
+
+-- third_party/jetski/extension_server_pb/extension_server.proto :: IsAgentManagerEnabledResponse
+      1 optional  bool      enabled                                  
+
+-- third_party/jetski/extension_server_pb/extension_server.proto :: ConversationPickerRequest
+      1 optional  message   summaries                                .exa.jetski_cortex_pb.CascadeTrajectorySummaries
+      2 optional  string    current_cascade_id                       
+      3 optional  string    current_workspace_normalized_path        
+      4 optional  string    current_workspace_uri                    
+
+-- third_party/jetski/extension_server_pb/extension_server.proto :: ConversationPickerResponse
+      1 optional  string    chat_message                             
+      2 optional  string    selected_cascade_id                      
+      3 repeated  string    deleted_cascade_ids                      
+
+-- third_party/jetski/extension_server_pb/extension_server.proto :: OpenFilePointerRequest
+      1 optional  string    file_uri                                 
+      2 optional  int32     start_line                               
+      3 optional  int32     start_col                                
+      4 optional  int32     end_line                                 
+      5 optional  int32     end_col                                  
+      6 optional  bool      is_cascade_diff                          
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookToolCall
+      1 optional  string    name                                     
+      2 optional  message   args                                     .google.protobuf.Struct
+      3 optional  string    id                                       
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookSystemMessageRenderInfo
+      1 optional  string    title                                    
+      2 optional  string    title_prefix                             
+      3 optional  string    markdown                                 
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookSystemMessage
+      1 optional  string    system_message                           
+      2 repeated  message   metadata                                 .exa.hooks_pb.HookSystemMessage.MetadataEntry
+      3 repeated  message   media                                    .exa.codeium_common_pb.Media
+      4 optional  message   render_info                              .exa.hooks_pb.HookSystemMessageRenderInfo
+   nested MetadataEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookErrorMessage
+      1 optional  string    model_message                            
+      2 optional  string    user_message                             
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookUserMessage
+      1 optional  string    content                                  
+      2 repeated  message   media                                    .exa.codeium_common_pb.Media
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookEphemeralMessage
+      1 optional  string    content                                  
+      2 repeated  message   media                                    .exa.codeium_common_pb.Media
+      3 repeated  message   metadata                                 .exa.hooks_pb.HookEphemeralMessage.MetadataEntry
+   nested MetadataEntry
+        1 optional  string    key                                      
+        2 optional  string    value                                    
+
+-- third_party/jetski/hooks_pb/hooks.proto :: HookCheckpoint
+      1 optional  string    session_summary                          
+
+-- third_party/jetski/index_pb/index.proto :: IndexBuildConfig
+      2 optional  message   db_version                               .exa.index_pb.IndexDbVersion
+      3 optional  int32     cci_timeout_secs                         
+      4 optional  enum      index_mode                               .exa.index_pb.IndexMode
+
+-- third_party/jetski/index_pb/index.proto :: RepositoryConfig
+      1 optional  string    git_url                                  
+      2 optional  enum      scm_provider                             .exa.codeium_common_pb.ScmProvider
+      3 optional  message   auto_index_config                        .exa.index_pb.RepositoryConfig.AutoIndexConfig
+      4 optional  bool      store_snippets                           
+      5 repeated  string    whitelisted_groups                       
+      6 optional  bool      use_github_app                           
+      7 optional  string    auth_uid                                 
+      8 optional  string    service_key_id                           
+      9 optional  string    email                                    
+   nested AutoIndexConfig
+        1 optional  string    branch_name                              
+        2 optional  message   interval                                 .google.protobuf.Duration
+        3 optional  int32     max_num_auto_indexes                     
+
+-- third_party/jetski/index_pb/index.proto :: IndexConfig
+      1 optional  message   prune_time                               .google.protobuf.Timestamp
+      2 optional  message   prune_interval                           .google.protobuf.Duration
+      3 optional  bool      enable_prune                             
+      4 optional  bool      enable_smallest_repo_first               
+      5 optional  bool      enable_round_robin                       
+
+-- third_party/jetski/jetbox_state_pb/jetbox_state.proto :: PostOnboardingState
+      1 repeated  enum      completed_steps                          .jetbox_state_pb.PostOnboardingStepType
+
+-- third_party/jetski/jetski_cortex_pb/jetski_cortex.proto :: BackgroundTask
+      1 optional  message   task_snapshot                            .exa.cortex_pb.TaskSnapshot
+      2 optional  message   step                                     .gemini_coder.Step
+
+-- third_party/jetski/jetski_cortex_pb/jetski_cortex.proto :: CascadeState
+      1 optional  string    cascade_id                               
+      2 optional  message   trajectory                               .gemini_coder.Trajectory
+      3 optional  enum      status                                   .exa.cortex_pb.CascadeRunStatus
+      4 optional  message   executor_metadata                        .exa.cortex_pb.ExecutorMetadata
+      6 repeated  message   artifact_snapshots                       .exa.cortex_pb.ArtifactSnapshot
+      7 optional  enum      executable_status                        .exa.cortex_pb.CascadeRunStatus
+      8 optional  enum      executor_loop_status                     .exa.cortex_pb.CascadeRunStatus
+      9 repeated  message   trajectory_file_diffs                    .exa.cortex_pb.TrajectoryFileDiff
+     12 optional  message   credit_usage_summary                     .exa.jetski_cortex_pb.CreditUsageSummary
+     13 repeated  message   background_tasks                         .exa.jetski_cortex_pb.BackgroundTask
+     14 optional  bool      fully_idle                               
+     15 repeated  message   pending_agent_messages                   .exa.cortex_pb.AgentMessage
+     16 repeated  message   accumulated_sections                     .exa.cortex_pb.AccumulatedSection
+     17 optional  message   active_hook                              .exa.jetski_cortex_pb.HookStatus
+     18 repeated  message   step_hooks                               .exa.jetski_cortex_pb.CascadeState.StepHooksEntry
+     19 optional  message   execution_status                         .exa.jetski_cortex_pb.ExecutionStatus
+     20 optional  message   context_window_usage                     .exa.jetski_cortex_pb.ContextWindowUsage
+   nested StepHooksEntry
+        1 optional  int32     key                                      
+        2 optional  message   value                                    .exa.jetski_cortex_pb.HookStatus
+
+-- third_party/jetski/language_server_pb/language_server.proto :: GetCapabilitiesResponse
+      1 optional  bool      supports_hook_result_proto_bytes         
+
+-- third_party/jetski/language_server_pb/language_server.proto :: GetServerConfigurationRequest
+
+-- third_party/jetski/language_server_pb/language_server.proto :: GetServerConfigurationResponse
+      1 optional  message   config                                   .exa.language_server_pb.LanguageServerConfig
+
+-- third_party/jetski/product_api_pb/v1/conversation_service.proto :: CreateConversationRequest
+      1 optional  string    project_id                               
+      2 optional  string    environment_id                           
+      3 optional  string    title                                    
+      4 repeated  string    tags                                     
+      5 optional  string    model                                    
+      6 repeated  message   prompt                                   .jetski.product.v1.Content
+
+-- third_party/jetski/project_pb/project.proto :: PermissionGrants
+      2 optional  message   permission_grants                        .exa.codeium_common_pb.PermissionGrantsConfig
+      3 optional  bool      v2_migrated                              
+
+-- third_party/jetski/project_pb/project.proto :: SecurityPluginSettings
+      1 optional  message   cli                                      .exa.project_pb.SecurityPluginSettings.Cli
+      2 optional  message   vetted                                   .exa.project_pb.SecurityPluginSettings.Vetted
+   nested Cli
+        1 optional  bool      enabled                                  
+   nested Vetted
+        1 optional  bool      enabled                                  
+
+-- third_party/jetski/prompt_pb/prompt.proto :: UnifiedPromptComponents
+      1 repeated  message   chat_messages                            .exa.chat_pb.ChatMessage
+      2 optional  message   context_module_result                    .exa.context_module_pb.ContextModuleResult
+      3 optional  message   cortex_trajectory                        .gemini_coder.Trajectory
+      4 optional  message   command_intent_info                      .exa.prompt_pb.CommandIntentInfo
+      5 repeated  message   code_diagnostics                         .exa.codeium_common_pb.CodeDiagnostic
+      8 repeated  message   knowledge_base_groups                    .exa.codeium_common_pb.KnowledgeBaseGroup
+
+-- third_party/jetski/prompt_pb/prompt.proto :: SystemPromptConstructionConfig
+      1 optional  string    element_separator                        
+
+-- third_party/jetski/remote_agent_proxy_pb/remote_agent_proxy.proto :: ConfigOverrides
+      1 optional  enum      model                                    .exa.codeium_common_pb.Model
+      2 optional  enum      model_tier                               .exa.remote_agent_proxy_pb.ModelTier
+      3 optional  bool      autonomous                               
+      4 optional  enum      permission_preset                        .exa.codeium_common_pb.AgentPermissionPreset
+
+-- third_party/jetski/remote_agent_proxy_pb/voice_trajectory.proto :: VoiceTrajectory
+      1 optional  string    voice_trajectory_id                      
+      2 optional  string    cascade_id                               
+      3 optional  message   metadata                                 .exa.remote_agent_proxy_pb.VoiceTrajectoryMetadata
+      4 optional  message   start_time                               .google.protobuf.Timestamp
+      5 optional  message   end_time                                 .google.protobuf.Timestamp
+      6 optional  enum      status                                   .exa.remote_agent_proxy_pb.VoiceTrajectoryStatus
+      7 optional  message   error                                    .exa.remote_agent_proxy_pb.VoiceError
+      8 repeated  message   steps                                    .exa.remote_agent_proxy_pb.VoiceStep
+      9 optional  message   stats                                    .exa.remote_agent_proxy_pb.VoiceTrajectoryStats
+
+-- third_party/jetski/remote_agent_proxy_pb/voice_trajectory.proto :: VoiceTrajectoryMetadata
+      1 optional  message   runtime_environment                      .exa.codeium_common_pb.RuntimeEnvironment
+      2 optional  enum      backend                                  .exa.project_pb.BackendType
+      3 optional  enum      voice                                    .exa.remote_agent_proxy_pb.Voice
+      4 optional  string    variant_id                               
+      5 optional  string    client_version                           
+      6 optional  string    rap_release                              
+      7 optional  string    talker_interaction_id                    
+      8 optional  string    language_server_version                  
+      9 optional  bool      speak_progress                           
+     10 optional  string    client_type                              
+
+-- third_party/jetski/seat_management_pb/seat_management.proto :: User
+      1 optional  string    api_key                                  
+      2 optional  string    name                                     
+      3 optional  string    email                                    
+      4 optional  message   signup_time                              .google.protobuf.Timestamp
+      5 optional  message   last_update_time                         .google.protobuf.Timestamp
+      6 optional  string    id                                       
+      7 optional  string    team_id                                  
+      8 optional  enum      team_status                              .exa.codeium_common_pb.UserTeamStatus
+      9 optional  string    username                                 
+     10 optional  string    preferred_time_zone                      
+     11 optional  bool      public_profile_enabled                   
+     12 optional  string    bio                                      
+     13 optional  bool      pro                                      
+     14 optional  string    profile_picture_uri                      
+     15 optional  string    profile_picture_presigned_url            
+     16 optional  bool      disable_codeium                          
+     17 optional  string    occupation_company                       
+     18 optional  string    occupation_role                          
+     19 optional  bool      newsletter                               
+     20 optional  bool      disabled_telemetry                       
+     21 optional  string    inbound_source                           
+     22 optional  string    signup_stage                             
+     23 optional  uint32    years_of_experience_min                  
+     24 optional  uint32    years_of_experience_max                  
+     25 optional  bool      used_trial                               
+     26 optional  message   first_antigravity_use_time               .google.protobuf.Timestamp
+     27 optional  message   antigravity_pro_trial_end_time           .google.protobuf.Timestamp
+     28 optional  int64     used_prompt_credits                      
+     29 optional  int64     used_flow_credits                        
+     30 optional  string    referral_code                            
+
+-- third_party/jetski/unified_state_sync_pb/unified_state_sync.proto :: PlanningModeConfig
+      1 optional  enum      planning_mode                            .exa.codeium_common_pb.PlanningMode
+
+-- third_party/jetski/unified_state_sync_pb/unified_state_sync.proto :: BrowserAllowlistConfig
+      1 repeated  string    allowlisted_urls                         
+
+-- third_party/jetski/unified_state_sync_pb/unified_state_sync.proto :: BrowserCdpPortConfig
+      1 optional  int32     cdp_port                                 
+
+-- third_party/jetski/unified_state_sync_pb/unified_state_sync.proto :: BrowserToolsConfig
+      1 optional  enum      agent_browser_tools                      .exa.codeium_common_pb.AgentBrowserTools
+
+-- third_party/jetski/unified_state_sync_pb/unified_state_sync.proto :: BrowserJavascriptExecutionConfig
+      1 optional  enum      browser_js_execution_policy              .exa.codeium_common_pb.BrowserJsExecutionPolicy
+
+-- third_party/jetski/unified_state_sync_pb/unified_state_sync.proto :: WorkspaceApiConfig
+      1 optional  bool      workspace_api_enabled                    

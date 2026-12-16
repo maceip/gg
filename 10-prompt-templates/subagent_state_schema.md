@@ -1,0 +1,1 @@
+json:"state" jsonschema:"enum=running,enum=idle,enum=waiting_for_input,enum=waiting_for_dependents,enum=waiting_for_message,enum=canceling,enum=errored,enum=unspecified" jsonschema_description:"The subagent's current lifecycle state."

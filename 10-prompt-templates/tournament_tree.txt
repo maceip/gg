@@ -1,0 +1,80 @@
+�──────────────────────┐
+                          │ Re-Verification of revised proof   │
+                          │ Accept → STOP / Reject →           │
+                          │   carry feedback to next iteration │
+                          │   + update PitfallRegistry         │
+                          └────────────────────────────────────┘
+```
+
+## Mandatory Tournament Tree Shape Semantics
+
+A tournament tree shape such as `[32, 16, 8, 5, 1]` is a mandatory
+level-by-level contraction schedule, not a loose suggestion and not a maximum
+branching description.
+
+If the current tournament has tree shape `[32, 16, 8, 5, 1]`, the
+aggregation must proceed exactly through these levels:
+
+-   Level 0 contains 32 input candidates.
+-   Level 1 must contain exactly 16 accepted aggregation nodes.
+-   Level 2 must contain exactly 8 accepted aggregation nodes.
+-   Level 3 must contain exactly 5 accepted aggregation nodes.
+-   Level 4 must contain exactly 1 final accepted winner.
+
+It is forbidden to skip levels. The tree shape determines the number of accepted
+output nodes at each level. The sample size only controls the maximum number of
+child candidates that one aggregation node may read.
+
+For each transition from one level to the next:
+
+1.  Let the previous level contain `N` accepted candidates.
+2.  Let the next level require exactly `M` accepted candidates.
+3.   Immediately refer to the **Knowledge
+    Directory Protocol** below to asynchronously dispatch
+    teamwork_curator agents on the N candidates from the
+    previous level. This curation MUST run in parallel with the next level's
+    aggregation tasks without blocking the critical path. 
+4.  Create exactly `M` aggregation tasks.
+5.  Each aggregation task randomly samples exactly the configured tree sample
+    size number of candidates from the previous level, or all available
+    candidates if fewer than the configured sample size exist (without
+    replacement).
+6.  Each aggregation task produces one synthesized candidate.
+7.  If falser auditing is enabled, immediately run the appropriate falser on
+    that synthesized candidate.
+8.  Every node that is passed upward to the next tournament level should carry
+    both:
+    -   the synthesized candidate;
+    -   the falser report for that synthesized candidate, if falser auditing was
+        enabled.
+
+Falser reports are part of the tournament state. When aggregating nodes from a
+previous level, pass the child candidates together with their child falser
+reports to the aggregation node and to the next falser. The aggregation node
+must explicitly consume unresolved child falser objections: it must either
+repair them, carry them forward as active obligations, explain why they are
+irrelevant, or reject the affected route. It must not silently inherit a flaw
+that a child falser already identified.
+
+For the coprime prime-stride sampling algorithm that computes which candidates
+each aggregation node receives, see the
+`teamwork_proof` directive, section
+**Manifest-Based Sampling Assignment Computation**.
+
+## Hierarchical Orchestrator Delegation Protocol
+
+The proof pipeline uses a hierarchical delegation structure to prevent any
+single orchestrator from being overloaded. No single orchestrator manages more
+than 32 subagents directly.
+
+1.  **Proof Orchestrator** (`teamwork_proof`):
+    Manages the 5-phase outer loop. For each tournament tree in each phase,
+    invokes one `teamwork_layer` per tree level,
+    sequentially from Level 0 (leaf) to the root. Passes results between levels
+    via file references. Triggers self-succession between complete outer
+    iterations to prevent context exhaustion.
+
+2.  **Layer Orchestrator** (`teamwork_layer`): Manages
+    exactly one tree level (or a partition of one level). Invokes that level's
+    agents. When assigned nodes exceed 32,
+    recursively partitions i

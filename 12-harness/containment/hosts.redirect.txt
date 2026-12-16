@@ -1,0 +1,67 @@
+# Jet Ski harness — curated remote-host containment list
+#
+# Every host the 2.32.1/2.41.1 analysis caught the language_server dialing.
+# install_containment.sh maps each to 127.0.0.1 in /etc/hosts inside a marked
+# block; remove_containment.sh strips exactly that block.
+#
+# /etc/hosts cannot express wildcards: *.cloudworkstations.dev and
+# *.sandbox.googleapis.com instances must be added by hostname when seen in
+# the capture log. The gateway model path needs NONE of this — it is pinned
+# with AGY_LLM_GATEWAY_URL + AGY_LLM_GATEWAY_CA_CERT env; this file is the
+# defense-in-depth net for telemetry, fleet-control, oauth, and BYOK-direct
+# endpoints the binary may reach by other means.
+#
+# Sources: JETSKI-CAPABILITY-MAP.md §6.4 (2.32.1) + 2.41.1 re-extraction in
+# 12-harness/analysis-2.41.1/harness_facts.json.
+
+# --- model control planes (CCPA / AICode / BAIC / Gateway-discovery) ---
+aicode.googleapis.com
+clientaicode.googleapis.com
+businessaicode.googleapis.com
+aiplatform.googleapis.com
+cloudcode-pa.googleapis.com
+daily-cloudcode-pa.googleapis.com
+autopush-aicode.sandbox.googleapis.com
+autopush-cloudcode-pa.sandbox.googleapis.com
+preprod-aicode.sandbox.googleapis.com
+preprod-daily-cloudcode-pa.sandbox.googleapis.com
+generativelanguage.googleapis.com
+modelsandbox.google
+modelarmor.googleapis.com
+aistudio.google
+
+# --- telemetry / logging (Clearcut, safebrowsing, CSP report) ---
+play.googleapis.com
+safebrowsing.googleapis.com
+www.googleapis.com
+csp.withgoogle.com
+
+# --- identity / auth (contained run: no Google login leaves the box) ---
+accounts.google.com
+oauth2.googleapis.com
+antigravity.google
+
+# --- fleet control / corp surfaces ---
+jetski-autopush.corp.google.com
+jetski.corp.google.com
+proxy.googlers.com
+c.googlers.com
+
+# --- web tools the agent can call out to ---
+api.github.com
+api.figma.com
+mcp.figma.com
+api.deps.dev
+
+# --- BYOK-direct model endpoints (gateway normally reroutes these) ---
+api.anthropic.com
+api.openai.com
+openrouter.ai
+
+# --- misc recovered at 2.32.1 ---
+cdnjs.cloudflare.com
+check-proxy-existence.com
+cloudworkstations.googleusercontent.com
+www.gstatic.com
+gstatic.com
+stun.l.google.com

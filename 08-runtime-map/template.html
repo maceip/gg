@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JetSki Runtime — Cascade / Cortex / Battle Mode</title>
+<style>
+  :root{
+    --ink:#26231f;
+    --ink-2:#5d574f;
+    --ink-3:#918a80;
+    --paper:#e9e6e0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--paper)}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    color:var(--ink);
+  }
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.1s ease}
+  body.ready #c{opacity:1}
+
+  #leaders{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s ease .3s}
+  body.ready #leaders{opacity:1}
+  .lead{stroke-width:.6;opacity:.5}
+  .lead.g-cascade{stroke:#a8896f}
+  .lead.g-cortex{stroke:#7d8e99}
+  .lead.g-battle{stroke:#a8858f}
+  .lead.g-tools{stroke:#8d927a}
+  .lead.g-admin{stroke:#8e8e92}
+  .dot{opacity:.75}
+  .dot.g-cascade{fill:#A85B3C}
+  .dot.g-cortex{fill:#3D6076}
+  .dot.g-battle{fill:#8A4A5E}
+  .dot.g-tools{fill:#5A6A3C}
+  .dot.g-admin{fill:#4C4C52}
+
+  #labels{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s ease .3s}
+  body.ready #labels{opacity:1}
+  .lbl{
+    position:absolute;top:0;left:0;white-space:nowrap;
+    will-change:transform;transition:opacity .25s linear;
+    display:flex;align-items:baseline;gap:5px;
+  }
+  .lbl .t{
+    font-size:9.8px;line-height:1.15;font-weight:530;
+    letter-spacing:.004em;color:#26231f;
+    text-shadow:0 0 3px rgba(233,230,224,.95),0 0 7px rgba(233,230,224,.8);
+  }
+  .lbl .s{
+    font-size:8px;line-height:1.15;color:#8f887d;
+    letter-spacing:.045em;font-weight:450;text-transform:lowercase;
+    text-shadow:0 0 3px rgba(233,230,224,.95);
+  }
+  .lbl.dead .t{color:#8b857c;font-weight:450}
+  .lbl.g-cortex .t{color:#26333b}
+  .lbl.g-battle .t{color:#4a2b34}
+  .lbl.g-tools  .t{color:#33402a}
+  .lbl.g-admin  .t{color:#333338}
+
+  header{position:fixed;top:34px;left:40px;pointer-events:none;z-index:5}
+  .kicker{
+    font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-3);
+    font-weight:600;margin-bottom:12px;
+  }
+  h1{
+    margin:0;font-size:31px;line-height:.98;font-weight:640;letter-spacing:-.022em;
+    color:var(--ink);
+  }
+  h1 em{font-style:normal;color:#9a9186;font-weight:400}
+  .rule{width:46px;height:1px;background:#b9b2a6;margin:15px 0 12px}
+  .sub{font-size:11px;line-height:1.55;color:var(--ink-2);max-width:330px;letter-spacing:.006em}
+  .sub b{font-weight:600;color:var(--ink)}
+  .sub code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;
+    color:#6b6459;background:rgba(0,0,0,.045);padding:1px 4px;border-radius:2px;
+  }
+
+  #legend{position:fixed;left:40px;bottom:34px;z-index:5;pointer-events:none}
+  .lg{display:flex;align-items:baseline;gap:8px;margin-top:7px;font-size:10px}
+  .lg i{width:7px;height:7px;border-radius:50%;display:inline-block;transform:translateY(-1px)}
+  .lg b{font-weight:640;letter-spacing:.13em;font-size:9px;text-transform:uppercase;color:var(--ink)}
+  .lg span{font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:9.5px;min-width:14px}
+  .lg em{font-style:normal;color:var(--ink-3);font-size:9.5px;letter-spacing:.01em}
+
+  footer{position:fixed;right:40px;bottom:34px;text-align:right;z-index:5;pointer-events:none}
+  footer .n{font-size:10px;color:var(--ink-2);letter-spacing:.03em}
+  footer .n b{font-weight:640;color:var(--ink);font-variant-numeric:tabular-nums}
+  footer .p{font-size:9px;color:var(--ink-3);letter-spacing:.09em;margin-top:5px;text-transform:uppercase}
+
+  @media (max-width:900px){
+    header{top:22px;left:22px} h1{font-size:23px} .sub{display:none}
+    #legend{left:22px;bottom:22px} footer{right:22px;bottom:22px}
+    .lg em{display:none}
+  }
+</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <svg id="leaders"></svg>
+  <div id="labels"></div>
+
+  <header>
+    <div class="kicker">Runtime map · static recovery</div>
+    <h1>JetSki<br><em>Cascade · Cortex · Battle Mode</em></h1>
+    <div class="rule"></div>
+    <div class="sub">
+      The unit that does work is <b>Cascade</b> — a conversation manager that resolves a
+      <code>CascadeConfig</code>, drives a <b>Cortex</b> step loop through deterministic vetting
+      and scored monitors, and calls out to model backends. <b>Battle Mode</b> forks that whole
+      loop into N isolated arms and keeps the winner.
+    </div>
+  </header>
+
+  <div id="legend"></div>
+
+  <footer>
+    <div class="n"><b>196,670</b> symbols · <b>975</b> RPCs · <b>30</b> services</div>
+    <div class="p">language_server 2.32.1 · arm64</div>
+  </footer>
+
+<script>/*__THREE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "_readme": [
+    "SECONDARY config path for pointing language_server (Jetski 2.41.1) at the",
+    "harness listener. Preferred path is the env family",
+    "AGY_LLM_GATEWAY_{URL,CA_CERT,MODELS,TIER_*} — see 12-harness/README.md.",
+    "This file goes to /etc/antigravity/admin_settings.json (recovered via",
+    "DefaultAdminSettingsPath; string present in 2.41.1). Keys below come from",
+    "Go struct json tags recovered out of __DATA_CONST,__go_type of the 2.41.1",
+    "binary. Confidence per key is annotated in _confidence.",
+    "wireProtocol valid values are printed by the binary on error:",
+    "gateway wireProtocol %q is unsupported; must be %q or %q  — confirm at",
+    "bring-up by setting an invalid value once and reading the language_server",
+    "log, then pin it here or via AGY_LLM_GATEWAY_WIRE_PROTOCOL."
+  ],
+  "_confidence": {
+    "gateway.*": "json tags recovered verbatim (2.41.1 rodata): enabled, baseUrl, customHeaders, routeWebFetch, caCertPath, clientCertPath, clientKeyPath, wireProtocol",
+    "adminFileSetsModels": "field name + tag recovered; adminControls shapes from v1internal.AdminControls descriptor",
+    "wireProtocol value": "enum VALUES not yet recovered — verify empirically (openai + one other per isOpenAIGateway)"
+  },
+  "gateway": {
+    "enabled": true,
+    "baseUrl": "https://127.0.0.1:8443",
+    "caCertPath": "REPLACE-WITH/jetski-harness/listener/certs/ca.pem",
+    "routeWebFetch": false,
+    "wireProtocol": "openai",
+    "customHeaders": {
+      "x-jetski-harness": "contained"
+    }
+  },
+  "adminFileSetsModels": true,
+  "models": {
+    "list": [
+      { "modelId": "REPLACE-MODEL-A", "displayName": "Harness Model A" },
+      { "modelId": "REPLACE-MODEL-B", "displayName": "Harness Model B" }
+    ]
+  },
+  "adminControls": {
+    "agentControls": {
+      "sandboxModeEnabled": true,
+      "outsideWorkspaceFileAccessPolicy": "DENY",
+      "terminalCommandAutoExecutionPolicy": "ASK",
+      "permissionPresetLocked": false
+    },
+    "loggingControls": {
+      "metadataLoggingEnabled": true,
+      "promptAndResponseLoggingEnabled": true
+    }
+  }
+}

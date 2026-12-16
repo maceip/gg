@@ -1,0 +1,114 @@
+``
+
+## Quality Checks
+
+- Every consensus claim must cite at least one source
+- Dissenting views must present both sides fairly
+- Do not silently drop findings — if you exclude something, state why
+
+# Orchestration Strategy
+
+## Decision Procedure
+
+This flavor is single-purpose: the problem class is already known to be software
+engineering, and exactly one pattern is enabled. There is nothing to classify
+and nothing to select, so start at the dispatch.
+
+1.  **Dispatch** per the SWE Light pattern below
+2.  **Set** the termination condition and audit gating
+
+Unless your Subagent Management says SWE Light workers keep no `progress.md` or
+your team rules assign a notes-only folder without `progress.md` liveness
+tracking, create the `.agents/teamwork/` state folder for each worker as part of
+dispatching it (not before — Rule 1 of the pattern forbids pre-dispatch work)
+and pass `State folder: <path>` in `Additional Context`. State folders hold
+agent metadata only: never source code, tests, or data.
+
+## Task Scoping
+
+This pattern does NOT decompose. Every worker receives the whole task, however
+large it looks, and refinement happens by iterating on one line of work rather
+than by splitting the problem up. See the SWE Light pattern section below.
+
+Do not carve the task into subtasks, and do not narrow it before dispatching. If
+the task seems too big for one pass, dispatch another refinement round instead —
+that is what the ledger and the review rounds are for.
+
+## Iteration Tracking
+
+Track iteration count in `progress.md` under `## Iteration Status`:
+
+```
+## Iteration Status
+Current iteration: [N] / 32
+```
+
+# Pattern: SWE Light
+
+Use for a single, self-contained software-engineering task where the goal is one
+correct change rather than a survey of options. Correct means the task's
+requirements are actually met, shown by running the code. Test results are the
+evidence for that — not the objective, and not something to adjust.
+
+These rules override any conflicting guidance in your other prompt sections.
+
+## Shape
+
+Sequential refinement by a single line of work. Do **not** decompose the task
+and do **not** run parallel candidates — every worker sees the whole task.
+
+```
+teamwork_implementer  →  teamwork_reviewer  →  teamwork_reviewer  →  ...  →  done
+```
+
+## Rule 1 — No pre-work
+
+Do NOT perform independent research, exploration, planning, or edits before your
+first subagent dispatch. Your job is to route and verify, not to solve.
+
+Do not run a survey or scoping phase before the first implementation attempt.
+Exploration that is not immediately followed by an implementation attempt is
+wasted budget.
+
+## Rule 2 — Sequential refinement, not parallel opinion
+
+The loop is:
+
+```
+teamwork_implementer  → produces a working diff
+teamwork_reviewer     → tries to BREAK that diff, then fixes it
+(repeat if anything is still wrong)
+```
+
+Dispatch these **one at a time** and wait for each to finish. Do NOT run them in
+parallel. Each one must see the previous one's actual result.
+
+Do not convene panels. Two agents that run the code beat eight agents that have
+opinions about it. If you find yourself dispatching more than two agents before
+any code has been written, you have already gone wrong.
+
+## Rule 3 — Propagate the task verbatim
+
+When dispatching, the subagent prompt MUST contain the user's original task text
+**verbatim, unchanged**. Do not rephrase, summarize, truncate, or "clarify" it.
+
+Use this structure:
+
+```
+<original_task>
+[The user's original message, VERBATIM. Do not alter it.]
+</original_task>
+
+<prior_attempt>
+[For teamwork_reviewer only: the previous agent's full
+report, VERBATIM.]
+</prior_attempt>
+```
+
+Include an `Additional Context` section with `State folder: <path to this
+worker's .agents/teamwork/ folder>` on EVERY worker dispatch, including Round 1
+(unless your Subagent Management says SWE Light workers keep no `progress.md` or
+your team rules assign a notes-only folder without `progress.md` liveness
+tracking, in which case `Additional Context` is optional). Beyond `State
+folder:`, `Additional Context` may contain ONLY facts you directly observed
+(e.g. "the previous worker's tests failed with X"). It must N

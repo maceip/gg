@@ -1,0 +1,14 @@
+# build + runtime artifacts
+12-harness/listener/jetski-listener
+12-harness/listener/certs/
+12-harness/listener/capture/
+__pycache__/
+*.pyc
+11-local-client/_demo_data/
+11-local-client/_t_*/
+.DS_Store
+node_modules/
+08-runtime-map/previews/
+13-reconstituted/jetskictl
+.jetski/
+13-reconstituted/dist/

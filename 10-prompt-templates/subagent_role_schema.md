@@ -1,0 +1,1 @@
+json:"Role" jsonschema:"required" jsonschema_description:"A 2-5 word description of the subagent's role. Should read similar to a job title, e.g. 'Codebase Researcher', 'Database Debugger', etc. Should also be detailed enough to distinguish between different subagents who might share similar purposes."

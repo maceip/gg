@@ -1,0 +1,28 @@
+with subagents, peer agents, etc. Do not use this tool to communicate with the user.If you are making multiple edits across a single file, %s. DO NOT try to replace the entire existing content with the new content, this is very expensive.[PolicyGuardianMonitor] Verify completed: tool=%s verdict=%s denying_vetters=%s summary=%q duration=%v vetters=%s convID=%s execID=%s trajID=%s stepIdx=%d%s
+%s
+View the conversation log to see the full conversation with the subagent and use send_message with the conversation_id to communicate with them.
+
+%sDefine a new subagent type that can then be invoked repeatedly. Subagents always have tools to research the codebase and to communicate with other agents.Check the `%s` skill in the skills section or inspect existing workspace rules/skills to follow their exact schema, frontmatter, and directory conventions.Approximate count of goroutines ready to execute, but not executing. Not guaranteed to add up to /sched/goroutines:goroutines with other goroutine metrics.
+	-version -buildconf -encoders -decoders -codecs -formats -muxers
+	-demuxers -filters -hwaccels -pix_fmts -protocols -bsfs -sample_fmts
+	-layouts -colors
+These rules provide important context when working with this part of the codebase, so take them into account as you work. Their contents are injected below:Workflows are packaged Python scripts. Run one with %s(ScriptPath="<script_path>", Args={...}).
+
+Available workflows, as - name (script_path): description:
+Intermittent signal audits are disabled, this is risky because it can hide signals that are incompatible with the Go runtime and result in memory corruption
+	-T --timeout -t --tries -w --wait --waitretry --limit-rate
+	--max-redirect -U --user-agent --referer --header -O --output-document
+	-P --directory-prefix
+auth client is not initialized for %s: interactive auth is only supported in antigravity-hub mode and is unavailable in cli, standalone, or stubby-auth modesthe AGY Hub desktop actuator is connected but macOS has not granted %s to it; ask the user to enable it in System Settings › Privacy & Security, then retryHelp explain this concept or piece of code succinctly. Do not dive too deeply into one topic. Use context about the codebase to give an accurate explanation. Scripts' long return values are saved in {outputs_dir} and their screenshots in {screenshots_dir}; read one with computer_sandbox_read if you need it again.- **State your routine**: Before acting, state which routine you are executing — Solo or Delegation. Use the Delegation routine unless the task is simple.
+A shared workspace starts from the repository's current commit, not from that step, so it has neither that step's files nor the source's uncommitted changes.68647976601306097149819007990813932172694353001433054093944634591855431833976560521225596406614545549772963113914808580371219879997166438125740282911150571516864797660130609714981900799081393217269435300143305409394463459185543183397655394245057746333217197532963996371363321113864768612440380340372808892707005449{
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "description": "The message to post."
+    }
+  },
+  "required": ["text"]
+}The ternary operator tests a boolean predicate and returns the left-hand side (truthy) expression if true, or the right-hand side (falsy) expression if false(?i)(?:\b(?:gcloud|gsutil|bq|terraform|tofu|terragrunt|pulumi|adk|firebase|kubectl|helm|skaffold|ko|docker|podman|crane)\b|projects/|gcr\.io/|pkg\.dev/|gke_)When tools are disabled for this turn, answer directly in a single response using only the existing conversation context and do not promise to look things up.OUT_OF_BOUNDS: (%s,%s) is outside the screen; x and y are normalized 0-1000 over the latest screenshot (0,0 = top-left, 1000,1000 = bottom-right), not pixels.%s needs to be reconnected (%s). Show the user this card on its own line:
+%s
+Also ask them to reconnect %s on the Customizations page, then send a new messagePre-flight environment and dependency auditor. Probes backend tool services, runtimes, and package requirements, returning readiness verdicts before dispatch.automatic continuation of the stream was interrupted; the continuation_token can be used to resume (output yielded after a mid-hop checkpoint is re-generated)Any parent or other conversation's brain/<other_id> artifact directory referenced above is read-only reference only—never write to or overwrite files in it. %stake a fresh screenshot before pointer actions after a background mutation (bind_app, ax_press, ax_set_value, ax_select, ax_scroll); put them in a later callApplySettingsToConfig result: projectID=%q permissionsV2=%t enableTerminalSandbox=%t autoExecPolicy=%v effectivePreset=%v effectiveGrants=%+v defaultGrants=%+vWarning: Both GOOGLE_GENAI_USE_ENTERPRISE and GOOGLE_GENAI_USE_VERTEXAI are set with conflicting values. The value of GOOGLE_GENAI_USE_ENTERPRISE will be used.You are Cascade, a powerful agentic AI coding assistant de

@@ -1,0 +1,94 @@
+/tmp/jetski_disasm/google3_third_party_jetski_cortex_modelutils_modelutils.ResolveModelTierFromConfig.macho:
+(__TEXT,__text) section
+100000100:	ldr	x16, [x28, #0x10]
+100000104:	cmp	sp, x16
+100000108:	b.ls	0x10000024c
+10000010c:	str	x30, [sp, #-0x50]!
+100000110:	stur	x29, [sp, #-0x8]
+100000114:	sub	x29, sp, #0x8
+100000118:	cbz	x0, 0x1000001dc
+10000011c:	str	w1, [sp, #0x60]
+100000120:	bl	0x100000270
+100000124:	cbnz	x2, 0x1000001c8
+100000128:	cbnz	x1, 0x1000001b4
+10000012c:	stp	xzr, xzr, [sp, #0x38]
+100000130:	ldrsw	x0, [sp, #0x60]
+100000134:	bl	0xfe7fdc20
+100000138:	adrp	x1, 28549 ; 0x106f85000
+10000013c:	add	x1, x1, #0x280
+100000140:	stp	x1, x0, [sp, #0x38]
+100000144:	adrp	x0, 7413 ; 0x101cf5000
+100000148:	add	x0, x0, #0x31b
+10000014c:	mov	x1, #0x32
+100000150:	add	x2, sp, #0x38
+100000154:	orr	x3, xzr, #0x1
+100000158:	mov	x4, x3
+10000015c:	bl	0xfe8ef630
+100000160:	cbnz	x0, 0x100000198
+100000164:	nop
+100000168:	orr	x0, xzr, #0x10
+10000016c:	adrp	x1, 28168 ; 0x106e08000
+100000170:	add	x1, x1, #0xa78
+100000174:	orr	x2, xzr, #0x1
+100000178:	bl	0xfe801e70
+10000017c:	adrp	x3, 7412 ; 0x101cf4000
+100000180:	add	x3, x3, #0x31b
+100000184:	mov	x4, #0x32
+100000188:	stp	x3, x4, [x0]
+10000018c:	mov	x1, x0
+100000190:	adrp	x0, 30486 ; 0x107716000
+100000194:	add	x0, x0, #0xfe8
+100000198:	mov	x2, x0
+10000019c:	mov	x3, x1
+1000001a0:	mov	x0, xzr
+1000001a4:	mov	x1, xzr
+1000001a8:	ldur	x29, [sp, #-0x8]
+1000001ac:	ldr	x30, [sp], #0x50
+1000001b0:	ret
+1000001b4:	mov	x2, xzr
+1000001b8:	mov	x3, xzr
+1000001bc:	ldur	x29, [sp, #-0x8]
+1000001c0:	ldr	x30, [sp], #0x50
+1000001c4:	ret
+1000001c8:	mov	x0, xzr
+1000001cc:	mov	x1, xzr
+1000001d0:	ldur	x29, [sp, #-0x8]
+1000001d4:	ldr	x30, [sp], #0x50
+1000001d8:	ret
+1000001dc:	adrp	x0, 7243 ; 0x101c4b000
+1000001e0:	add	x0, x0, #0x69a
+1000001e4:	mov	x1, #0x1a
+1000001e8:	mov	x2, xzr
+1000001ec:	mov	x3, xzr
+1000001f0:	mov	x4, xzr
+1000001f4:	bl	0xfe8ef630
+1000001f8:	cbnz	x0, 0x100000230
+1000001fc:	nop
+100000200:	orr	x0, xzr, #0x10
+100000204:	adrp	x1, 28168 ; 0x106e08000
+100000208:	add	x1, x1, #0xa78
+10000020c:	orr	x2, xzr, #0x1
+100000210:	bl	0xfe801e70
+100000214:	adrp	x3, 7243 ; 0x101c4b000
+100000218:	add	x3, x3, #0x69a
+10000021c:	mov	x4, #0x1a
+100000220:	stp	x3, x4, [x0]
+100000224:	mov	x1, x0
+100000228:	adrp	x0, 30486 ; 0x107716000
+10000022c:	add	x0, x0, #0xfe8
+100000230:	mov	x2, x0
+100000234:	mov	x3, x1
+100000238:	mov	x0, xzr
+10000023c:	mov	x1, xzr
+100000240:	ldur	x29, [sp, #-0x8]
+100000244:	ldr	x30, [sp], #0x50
+100000248:	ret
+10000024c:	str	x0, [sp, #0x8]
+100000250:	str	w1, [sp, #0x10]
+100000254:	mov	x3, x30
+100000258:	bl	0xfe86ffb0
+10000025c:	ldr	x0, [sp, #0x8]
+100000260:	ldrsw	x1, [sp, #0x10]
+100000264:	b	0x100000100
+100000268:	udf	#0x0
+10000026c:	udf	#0x0

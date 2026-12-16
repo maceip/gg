@@ -1,0 +1,29 @@
+
+=== devtools/jetski/telemetry/extensions/remote_control_event.proto  (package devtools.jetski.telemetry.extensions) ===
+  service 
+
+=== third_party/jetski/chat_client_server_pb/chat_client_server.proto  (package exa.chat_client_server_pb) ===
+  service ChatClientServerService
+    rpc StartChatClientRequestStream (.exa.chat_client_server_pb.StartChatClientRequestStreamRequest) returns (.exa.chat_client_server_pb.ChatClientRequest) server-stream
+
+=== third_party/jetski/dev_pb/dev.proto  (package exa.dev_pb) ===
+  service DevService
+    rpc Dev (.exa.dev_pb.DevRequest) returns (.exa.dev_pb.DevResponse)
+
+=== third_party/jetski/language_server/computerviewerpb/computer_viewer_service.proto  (package exa.computer_viewer_pb) ===
+  service ComputerViewerService
+    rpc ListDesktops (.exa.computer_viewer_pb.ListDesktopsRequest) returns (.exa.computer_viewer_pb.ListDesktopsResponse)
+    rpc OpenView (.exa.computer_viewer_pb.OpenViewRequest) returns (.exa.computer_viewer_pb.OpenViewResponse)
+    rpc RenewView (.exa.computer_viewer_pb.RenewViewRequest) returns (.exa.computer_viewer_pb.RenewViewResponse)
+    rpc CloseView (.exa.computer_viewer_pb.CloseViewRequest) returns (.exa.computer_viewer_pb.CloseViewResponse)
+    rpc WatchView (.exa.computer_viewer_pb.WatchViewRequest) returns (.exa.computer_viewer_pb.WatchViewResponse) server-stream
+
+=== third_party/jetski/remoting_pb/remoting.proto  (package exa.remoting) ===
+  service RemotingService
+    rpc ConnectRemote (.exa.remoting.ConnectRemoteRequest) returns (.exa.remoting.ConnectRemoteResponse) server-stream
+    rpc RespondToPrompt (.exa.remoting.RespondToPromptRequest) returns (.exa.remoting.RespondToPromptResponse)
+    rpc DisconnectRemote (.exa.remoting.DisconnectRemoteRequest) returns (.exa.remoting.DisconnectRemoteResponse)
+    rpc SaveRemote (.exa.remoting.SaveRemoteRequest) returns (.exa.remoting.SaveRemoteResponse)
+    rpc DeleteRemote (.exa.remoting.DeleteRemoteRequest) returns (.exa.remoting.DeleteRemoteResponse)
+    rpc ListRemotes (.exa.remoting.ListRemotesRequest) returns (.exa.remoting.ListRemotesResponse)
+    rpc ListConnectedRemotes (.exa.remoting.ListConnectedRemotesRequest) returns (.exa.remoting.ListConnectedRemotesResponse)
