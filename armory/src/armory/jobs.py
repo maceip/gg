@@ -1,11 +1,13 @@
 """Durable capability jobs executed through one policy-approved path."""
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 import json
 import os
 from pathlib import Path
 import re
+import stat
+import threading
 from typing import Any
 
 import jsonschema
@@ -17,6 +19,7 @@ from .registry import Registry
 from .storage import Store
 
 _ARTIFACT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+MAX_ARTIFACT_FILE_BYTES = 10_000_000
 
 
 def _validate_int(value: Any, name: str, minimum: int, maximum: int) -> int:
@@ -34,12 +37,25 @@ class Jobs:
         self.registry = registry
         self.workspace = workspace
         self.workspace.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.running: dict[str, object] = {}
+        self._lock = threading.RLock()
+        self.running: dict[str, Future] = {}
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="armory-job")
         self.adapters: AdapterRegistry = build_default_adapters(registry.arsenal)
 
     def register_adapter(self, adapter_id: str, adapter: AdapterCallable) -> None:
         self.adapters.register(adapter_id, adapter)
+
+    def _evict(self, job_id: str) -> None:
+        with self._lock:
+            self.running.pop(job_id, None)
+
+    @staticmethod
+    def _cleanup_empty_workspace(workspace: Path) -> None:
+        try:
+            if workspace.exists() and not any(workspace.iterdir()):
+                workspace.rmdir()
+        except OSError:
+            pass
 
     def submit(self, owner: str, capability_id: str, arguments: dict) -> dict:
         capability = self.registry.capability(capability_id)
@@ -54,8 +70,10 @@ class Jobs:
         job = self.store.create(owner, capability_id, safe_arguments)
         job_workspace = self.workspace / job
         job_workspace.mkdir(mode=0o700)
-        future = self.executor.submit(self._run, owner, job, capability_id, arguments, job_workspace)
-        self.running[job] = future
+        with self._lock:
+            future = self.executor.submit(self._run, owner, job, capability_id, arguments, job_workspace)
+            self.running[job] = future
+            future.add_done_callback(lambda _fut, jid=job: self._evict(jid))
         self.store.audit(owner, "job.submitted", {"job": job, "capability": capability_id})
         return {"job_id": job, "status": "queued", "get": {"capability": "jobs.get", "arguments": {"job_id": job}}}
 
@@ -67,11 +85,31 @@ class Jobs:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(payload)
 
-    def _run(self, owner: str, job: str, capability_id: str, arguments: dict, workspace: Path) -> None:
-        if not self.store.claim(job, owner):
-            return
+    def _execute_with_timeout(self, adapter: AdapterCallable, arguments: dict, workspace: Path, timeout: int) -> dict:
+        runner = ThreadPoolExecutor(max_workers=1, thread_name_prefix="armory-adapter")
+        fut = runner.submit(adapter, arguments, workspace)
         try:
-            result = self.adapters[self.registry.capability(capability_id).adapter](arguments, workspace)
+            result = fut.result(timeout=timeout)
+        except FuturesTimeoutError as exc:
+            fut.cancel()
+            runner.shutdown(wait=False, cancel_futures=True)
+            raise ArmoryError(f"Job exceeded capability max_timeout ({timeout}s)") from exc
+        except Exception:
+            runner.shutdown(wait=True)
+            raise
+        runner.shutdown(wait=True)
+        return result
+
+    def _run(self, owner: str, job: str, capability_id: str, arguments: dict, workspace: Path) -> None:
+        try:
+            if not self.store.claim(job, owner):
+                if self.store.is_cancel_requested(job):
+                    if self.store.finish(job, "cancelled", error="Cancelled by owning session"):
+                        self.store.audit(owner, "job.completed", {"job": job, "status": "cancelled"})
+                return
+            capability = self.registry.capability(capability_id)
+            adapter = self.adapters[capability.adapter]
+            result = self._execute_with_timeout(adapter, arguments, workspace, capability.max_timeout)
             if self.store.is_cancel_requested(job):
                 self.store.finish(job, "cancelled", error="Cancelled by owning session")
                 status = "cancelled"
@@ -88,8 +126,8 @@ class Jobs:
             )
             self.store.audit(owner, "job.failed", {"job": job})
         finally:
-            if workspace.exists() and not any(workspace.iterdir()):
-                workspace.rmdir()
+            self._evict(job)
+            self._cleanup_empty_workspace(workspace)
 
     def cancel(self, owner: str, job_id: str) -> dict:
         if not isinstance(job_id, str) or len(job_id) != 32:
@@ -97,9 +135,14 @@ class Jobs:
         if not self.store.request_cancel(job_id, owner):
             self.store.get(job_id, owner)
             return {"job_id": job_id, "status": "not_cancellable"}
-        future = self.running.get(job_id)
-        if future is not None:
-            future.cancel()
+        with self._lock:
+            future = self.running.get(job_id)
+        if future is not None and future.cancel():
+            if self.store.finish(job_id, "cancelled", error="Cancelled by owning session"):
+                self.store.audit(owner, "job.completed", {"job": job_id, "status": "cancelled"})
+            self._evict(job_id)
+            self._cleanup_empty_workspace(self.workspace / job_id)
+            return {"job_id": job_id, "status": "cancelled"}
         return {"job_id": job_id, "status": "cancel_requested"}
 
     def get(self, owner: str, job_id: str) -> dict:
@@ -128,15 +171,33 @@ class Jobs:
             raise ArmoryError(f"No artifacts available for job {job_id}")
         if raw_path.is_symlink():
             raise ArmoryError("Artifact cannot be a symlink")
-        if not raw_path.is_file():
-            raise ArmoryError(f"Artifact not found for job {job_id}: {name}")
 
-        resolved = raw_path.resolve()
+        nofollow = getattr(os, "O_NOFOLLOW", 0)
         try:
+            fd = os.open(raw_path, os.O_RDONLY | nofollow)
+        except FileNotFoundError as exc:
+            raise ArmoryError(f"Artifact not found for job {job_id}: {name}") from exc
+        except OSError as exc:
+            raise ArmoryError("Artifact cannot be safely read") from exc
+
+        try:
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode):
+                raise ArmoryError("Artifact must be a regular file")
+            if st.st_size > MAX_ARTIFACT_FILE_BYTES:
+                raise ArmoryError("Artifact exceeds maximum readable size")
+            resolved = raw_path.resolve()
             resolved.relative_to(job_dir)
-            data = resolved.read_text(encoding="utf-8", errors="replace")
+            with os.fdopen(fd, "r", encoding="utf-8", errors="replace") as handle:
+                fd = -1
+                data = handle.read(MAX_ARTIFACT_FILE_BYTES)
+        except ArmoryError:
+            raise
         except (OSError, ValueError) as exc:
             raise ArmoryError("Artifact cannot be safely read") from exc
+        finally:
+            if fd != -1:
+                os.close(fd)
 
         chunk = data[offset : offset + length]
         return {
@@ -150,6 +211,8 @@ class Jobs:
         }
 
     def close(self) -> None:
-        for future in list(self.running.values()):
+        with self._lock:
+            futures = list(self.running.values())
+        for future in futures:
             future.cancel()
         self.executor.shutdown(wait=True)

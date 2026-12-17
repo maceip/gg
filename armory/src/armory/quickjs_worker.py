@@ -1,52 +1,170 @@
 """Package child: no filesystem or networking exposed to guest JavaScript."""
 from __future__ import annotations
-import json, sys
 
-BOOT = r'''
-const __binding=globalThis.__armory_binding;
-delete globalThis.__armory_binding;
-const __call=(name,value)=>JSON.parse(__binding(name,JSON.stringify(value===undefined?{}:value)));
-const armory=Object.freeze({
- catalog:Object.freeze({search:(query='',kind=null,limit=50,offset=0)=>__call('catalog.search',{query,kind,limit,offset}),get:(project)=>__call('catalog.get',{project}),manifest:()=>__call('catalog.manifest',{})}),
- docs:Object.freeze({get:(project,offset=0,length=12000)=>__call('docs.get',{project,offset,length})}),
- capabilities:Object.freeze({call:(capability,args)=>__call('capabilities.call',{capability,args})}),
- jobs:Object.freeze({get:(job_id)=>__call('jobs.get',{job_id})}),
- artifacts:Object.freeze({read:(job_id,name='result.json',offset=0,length=65536)=>__call('artifacts.read',{job_id,name,offset,length})})
-});
-(async()=>{try{
- const value=await(async()=>{ USER_SOURCE
- })();
- __binding('__result',JSON.stringify({ok:true,value:value===undefined?null:value}));
-}catch(error){__binding('__result',JSON.stringify({ok:false,error:String(error&&error.message||error)}));}})();
-'''
+import json
+import sys
+
+MAX_LINE_BYTES = 1_100_000
+
+BOOT = r"""
+(() => {
+  const hostCall = globalThis.__armory_host_call;
+  const hostFinish = globalThis.__armory_finish;
+  const getSource = globalThis.__armory_get_source;
+  delete globalThis.__armory_host_call;
+  delete globalThis.__armory_finish;
+  delete globalThis.__armory_get_source;
+
+  const jsonStringify = JSON.stringify;
+  const jsonParse = JSON.parse;
+  const safeString = String;
+  const ErrorCtor = Error;
+  const objectFreeze = Object.freeze;
+  const objectCreate = Object.create;
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+  const makeEnvelope = (ok, key, val) => {
+    const obj = objectCreate(null);
+    obj.ok = ok;
+    obj[key] = val;
+    return obj;
+  };
+
+  const call = (name, value) => {
+    const raw = hostCall(name, jsonStringify(value === undefined ? {} : value));
+    const reply = jsonParse(raw);
+    if (!reply || !reply.ok) {
+      throw new ErrorCtor(reply && reply.error ? safeString(reply.error) : 'Host binding error');
+    }
+    return jsonParse(reply.payload);
+  };
+
+  const armory = objectFreeze({
+    catalog: objectFreeze({
+      search: (query = '', kind = null, limit = 50, offset = 0) => call('catalog.search', { query, kind, limit, offset }),
+      get: (project) => call('catalog.get', { project }),
+      manifest: () => call('catalog.manifest', {}),
+    }),
+    docs: objectFreeze({
+      get: (project, offset = 0, length = 12000) => call('docs.get', { project, offset, length }),
+    }),
+    capabilities: objectFreeze({
+      call: (capability, args) => call('capabilities.call', { capability, args }),
+    }),
+    jobs: objectFreeze({
+      get: (job_id) => call('jobs.get', { job_id }),
+    }),
+    artifacts: objectFreeze({
+      read: (job_id, name = 'result.json', offset = 0, length = 65536) => call('artifacts.read', { job_id, name, offset, length }),
+    }),
+  });
+
+  const userSource = getSource();
+
+  (async () => {
+    try {
+      const guestFn = new AsyncFunction('armory', userSource);
+      const value = await guestFn(armory);
+      let serialized;
+      try {
+        serialized = jsonStringify(makeEnvelope(true, 'value', value === undefined ? null : value));
+      } catch (_serErr) {
+        serialized = jsonStringify(makeEnvelope(false, 'error', 'Guest return value is not JSON-serializable'));
+      }
+      hostFinish(serialized);
+    } catch (error) {
+      let message = 'Guest exception';
+      try {
+        message = safeString(error && error.message ? error.message : error);
+      } catch (_strErr) {
+        message = 'Guest exception';
+      }
+      hostFinish(jsonStringify(makeEnvelope(false, 'error', message)));
+    }
+  })();
+})();
+"""
 
 
-def send(message):
-    sys.stdout.write(json.dumps(message,separators=(",",":"))+"\n")
+def send(message: dict) -> None:
+    sys.stdout.write(json.dumps(message, separators=(",", ":")) + "\n")
     sys.stdout.flush()
 
 
-def run():
+def _read_bounded_line() -> str | None:
+    line = sys.stdin.readline(MAX_LINE_BYTES + 1)
+    if not line:
+        return None
+    if len(line) > MAX_LINE_BYTES or (len(line) == MAX_LINE_BYTES + 1 and not line.endswith("\n")):
+        raise ValueError("Host message exceeded size limit")
+    if not line.endswith("\n") and len(line) >= MAX_LINE_BYTES:
+        raise ValueError("Host message exceeded size limit")
+    return line
+
+
+def run() -> None:
     try:
-        request=json.loads(sys.stdin.readline())
+        raw_line = _read_bounded_line()
+        if raw_line is None:
+            return
+        request = json.loads(raw_line)
+        if not isinstance(request, dict) or not isinstance(request.get("code"), str):
+            send({"type": "request", "name": "__fatal", "payload": "Malformed initial code payload"})
+            return
+        user_source = request["code"]
+
         import quickjs
-        context=quickjs.Context()
-        context.set_memory_limit(64*1024*1024)
-        context.set_max_stack_size(256*1024)
-        def binding(name,payload):
-            send({"type":"request","name":name,"payload":payload})
-            data=json.loads(sys.stdin.readline())
+
+        context = quickjs.Context()
+        context.set_memory_limit(64 * 1024 * 1024)
+        context.set_max_stack_size(256 * 1024)
+
+        source_consumed = False
+        finished = False
+
+        def get_source() -> str:
+            nonlocal source_consumed
+            if source_consumed:
+                return ""
+            source_consumed = True
+            return user_source
+
+        def host_call(name: str, payload: str) -> str:
+            if not isinstance(name, str) or name.startswith("__"):
+                return json.dumps({"ok": False, "error": "Reserved or invalid host binding name"})
+            if not isinstance(payload, str):
+                return json.dumps({"ok": False, "error": "Host binding payload must be JSON text"})
+            send({"type": "request", "name": name, "payload": payload})
+            resp_line = _read_bounded_line()
+            if resp_line is None:
+                return json.dumps({"ok": False, "error": "Host closed sandbox channel"})
+            try:
+                data = json.loads(resp_line)
+            except json.JSONDecodeError:
+                return json.dumps({"ok": False, "error": "Malformed host response"})
+            if not isinstance(data, dict):
+                return json.dumps({"ok": False, "error": "Malformed host response"})
             if data.get("error"):
-                raise quickjs.JSException(data["error"])
-            return data["payload"]
-        context.add_callable("__armory_binding",binding)
-        context.eval(BOOT.replace("USER_SOURCE",request["code"]))
+                return json.dumps({"ok": False, "error": str(data["error"])})
+            return json.dumps({"ok": True, "payload": str(data.get("payload", "null"))})
+
+        def host_finish(payload: str) -> None:
+            nonlocal finished
+            if finished:
+                return
+            finished = True
+            send({"type": "request", "name": "__result", "payload": str(payload)})
+
+        context.add_callable("__armory_get_source", get_source)
+        context.add_callable("__armory_host_call", host_call)
+        context.add_callable("__armory_finish", host_finish)
+        context.eval(BOOT)
         while context.execute_pending_job():
             pass
     except Exception as exc:
-        import traceback
-        send({"type":"request","name":"__fatal","payload":traceback.format_exc(limit=8)[:5000]})
+        # Never leak raw host stack traces or filesystem paths through __fatal.
+        send({"type": "request", "name": "__fatal", "payload": f"Code runner error ({type(exc).__name__})"})
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     run()
