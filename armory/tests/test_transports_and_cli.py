@@ -217,6 +217,84 @@ async def test_websocket_localhost_empty_origins_and_tls_validation(service, tmp
     with pytest.raises(ValueError, match="symlink"):
         build_tls_context(cert_file, sym_key)
 
+    # Regression: invalid PEM cert/key raises clean ValueError (not uncaught ssl.SSLError).
+    with pytest.raises(ValueError, match="Invalid TLS certificate/key pair"):
+        build_tls_context(cert_file, key_file)
+
+
+async def test_websocket_duplicate_origin_and_authorization_headers_fail_closed(service):
+    # Regression: duplicate Origin or Authorization headers must return 403 / 401 (never HTTP 500 MultipleValuesError).
+    from websockets.datastructures import Headers
+
+    token = secrets.token_urlsafe(40)
+    origin = "http://localhost"
+
+    async def send_raw_handshake(port: int, raw_headers: list[tuple[str, str]]) -> str:
+        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        try:
+            lines = [
+                "GET / HTTP/1.1",
+                f"Host: 127.0.0.1:{port}",
+                "Upgrade: websocket",
+                "Connection: Upgrade",
+                "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==",
+                "Sec-WebSocket-Version: 13",
+            ] + [f"{k}: {v}" for k, v in raw_headers]
+            writer.write(("\r\n".join(lines) + "\r\n\r\n").encode("ascii"))
+            await writer.drain()
+            status_line = (await reader.readline()).decode("ascii", errors="replace").strip()
+            return status_line
+        finally:
+            writer.close()
+            await writer.wait_closed()
+
+    async with websocket_server(service, "127.0.0.1", 0, token, {origin}) as server:
+        port = server.sockets[0].getsockname()[1]
+
+        dup_origin_status = await send_raw_handshake(
+            port,
+            [
+                ("Origin", origin),
+                ("Origin", "https://evil.example"),
+                ("Authorization", f"Bearer {token}"),
+            ],
+        )
+        assert "403" in dup_origin_status, dup_origin_status
+
+        dup_auth_status = await send_raw_handshake(
+            port,
+            [
+                ("Origin", origin),
+                ("Authorization", f"Bearer {token}"),
+                ("Authorization", "Bearer other-token"),
+            ],
+        )
+        assert "401" in dup_auth_status, dup_auth_status
+
+    # Defense-in-depth handler check with duplicate websockets.datastructures.Headers.
+    for dup_headers, expected_reason in (
+        (
+            Headers([("Origin", origin), ("Origin", origin), ("Authorization", f"Bearer {token}")]),
+            "Origin not allowed",
+        ),
+        (
+            Headers([("Origin", origin), ("Authorization", f"Bearer {token}"), ("Authorization", f"Bearer {token}")]),
+            "Unauthorized",
+        ),
+    ):
+        closed: list[tuple[int, str]] = []
+
+        class FakeDupConn:
+            request = SimpleNamespace(headers=dup_headers)
+            id = SimpleNamespace(hex="cafe1234")
+
+            async def close(self, code: int, reason: str) -> None:
+                closed.append((code, reason))
+
+        handler = _build_handler(service, token, frozenset({origin}))
+        await handler(FakeDupConn())  # type: ignore[arg-type]
+        assert closed == [(1008, expected_reason)]
+
 
 # ---------------------------------------------------------------------------
 # S2-04: CLI Security, Token Handling, Origins & Default Arsenal Resolution
@@ -314,6 +392,38 @@ def test_cli_origins_env_arsenal_and_pre_service_validation(tmp_path: Path, monk
     )
     assert proc.returncode == 1
     assert "32 characters" in proc.stderr
+    assert not (arsenal_dir / "armory" / ".data").exists()
+
+    # Regression: invalid PEM --cert/--key exits 1 cleanly without raw Python traceback or creating .data/.
+    good_tok = tmp_path / "good.token"
+    token_write(good_tok)
+    bad_cert = tmp_path / "bad.crt"
+    bad_cert.write_text("not a pem cert\n", encoding="utf-8")
+    bad_key = tmp_path / "bad.key"
+    bad_key.write_text("not a pem key\n", encoding="utf-8")
+    os.chmod(bad_key, 0o600)
+
+    pem_proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "armory.cli",
+            "--arsenal",
+            str(arsenal_dir),
+            "websocket",
+            "--token-file",
+            str(good_tok),
+            "--cert",
+            str(bad_cert),
+            "--key",
+            str(bad_key),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert pem_proc.returncode == 1
+    assert "Invalid TLS certificate/key pair" in pem_proc.stderr
+    assert "Traceback" not in pem_proc.stderr
     assert not (arsenal_dir / "armory" / ".data").exists()
 
 

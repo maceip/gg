@@ -66,8 +66,21 @@ def build_tls_context(cert: Path | None, key: Path | None) -> ssl.SSLContext | N
 
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_cert_chain(str(cert), str(key))
+    try:
+        context.load_cert_chain(str(cert), str(key))
+    except (ssl.SSLError, OSError) as exc:
+        raise ValueError(f"Invalid TLS certificate/key pair: {exc}") from exc
     return context
+
+
+def _single_header(headers, name: str) -> str | None:
+    if hasattr(headers, "get_all"):
+        values = headers.get_all(name)
+        if len(values) != 1:
+            return None
+        return values[0]
+    value = headers.get(name)
+    return value if isinstance(value, str) else None
 
 
 def _build_process_request(token: str, allowed_origins: frozenset[str]):
@@ -76,10 +89,10 @@ def _build_process_request(token: str, allowed_origins: frozenset[str]):
     def process_request(connection: ServerConnection, request: Request | None) -> Response | None:
         if request is None:
             return connection.respond(HTTPStatus.BAD_REQUEST, "Missing handshake request\n")
-        origin = request.headers.get("Origin")
+        origin = _single_header(request.headers, "Origin")
         if origin not in allowed_origins:
             return connection.respond(HTTPStatus.FORBIDDEN, "Origin not allowed\n")
-        auth = request.headers.get("Authorization", "")
+        auth = _single_header(request.headers, "Authorization") or ""
         if not hmac.compare_digest(auth, expected_auth):
             return connection.respond(HTTPStatus.UNAUTHORIZED, "Unauthorized\n")
         return None
@@ -96,10 +109,11 @@ def _build_handler(service: Service, token: str, allowed_origins: frozenset[str]
         if request is None:
             await connection.close(1008, "Missing handshake request")
             return
-        if request.headers.get("Origin") not in allowed_origins:
+        if _single_header(request.headers, "Origin") not in allowed_origins:
             await connection.close(1008, "Origin not allowed")
             return
-        if not hmac.compare_digest(request.headers.get("Authorization", ""), expected_auth):
+        auth = _single_header(request.headers, "Authorization") or ""
+        if not hmac.compare_digest(auth, expected_auth):
             await connection.close(1008, "Unauthorized")
             return
 

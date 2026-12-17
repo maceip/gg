@@ -204,7 +204,7 @@ def main() -> None:
             ws_token = _token(args)
             ws_origins = parse_origins(args.origin)
             build_tls_context(args.cert, args.key)
-        except (ValueError, ArmoryError) as exc:
+        except (ValueError, ArmoryError, OSError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             sys.exit(1)
 
