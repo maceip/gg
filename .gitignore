@@ -1,0 +1,4 @@
+# Preserve the pre-existing arsenal as independent, untracked repositories.
+/*/
+!/armory/
+.DS_Store
