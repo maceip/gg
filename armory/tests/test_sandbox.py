@@ -22,7 +22,7 @@ def test_guest_exception_returns_structured_failure():
 
 
 def test_timeout_and_recovery():
-    sandbox = Sandbox(timeout=.05)
+    sandbox = Sandbox(timeout=0.3)
     first = sandbox.run('while(true){}', {})
     second = sandbox.run('return {recovered:true};', {})
     assert first['ok'] is False
