@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "count": 35,
+  "projects": [
+    {
+      "id": "AdStrike",
+      "url": "https://github.com/capture0x/AdStrike.git",
+      "commit": "0b316598c492aaa3b5eecfd5cc704f9b7c4c15af",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "active_directory"
+    },
+    {
+      "id": "Adalanche",
+      "url": "https://github.com/lkarlslund/Adalanche.git",
+      "commit": "ca46c3ad64b8f6de19f2f87ce77b26737aecc57a",
+      "branch": "master",
+      "kind": "analysis_service",
+      "platform_class": "active_directory"
+    },
+    {
+      "id": "AgentMirror",
+      "url": "https://github.com/RuoJi6/AgentMirror.git",
+      "commit": "7dfad331dd68f27f9aa71d49049272847690e0c2",
+      "branch": "main",
+      "kind": "defensive_service",
+      "platform_class": "honeypot_deception"
+    },
+    {
+      "id": "Awesome-Offensive-AI-Agentic-Landscape",
+      "url": "https://github.com/Yeti-791/Awesome-Offensive-AI-Agentic-Landscape.git",
+      "commit": "4eb54c1e691c6054331b43bc25f54eb1befa92ea",
+      "branch": "main",
+      "kind": "reference",
+      "platform_class": "ai_agent_landscape"
+    },
+    {
+      "id": "BloodHound",
+      "url": "https://github.com/SpecterOps/BloodHound.git",
+      "commit": "98a0990562d171670aebd2f8272ed8dea159cd6c",
+      "branch": "main",
+      "kind": "analysis_service",
+      "platform_class": "active_directory"
+    },
+    {
+      "id": "BounceBack",
+      "url": "https://github.com/D00Movenok/BounceBack.git",
+      "commit": "029c9d4fe55c59b1e772b9b394c573a14ed58bb5",
+      "branch": "main",
+      "kind": "paired_service",
+      "platform_class": "tunnel_proxy"
+    },
+    {
+      "id": "BreachWeave",
+      "url": "https://github.com/m-sec-org/BreachWeave.git",
+      "commit": "bc2d9502a2625c5ef354adc30243bd091341cc51",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "Certipy",
+      "url": "https://github.com/ly4k/Certipy.git",
+      "commit": "3ae34426c58d266a1979ff9607514c3d7fe1aa21",
+      "branch": "main",
+      "kind": "cli",
+      "platform_class": "active_directory"
+    },
+    {
+      "id": "Dark-Moon",
+      "url": "https://github.com/ASCIT31/Dark-Moon.git",
+      "commit": "69b83b2a05b7397b3deef50ece878aa8349e9941",
+      "branch": "master",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "Havoc",
+      "url": "https://github.com/HavocFramework/Havoc.git",
+      "commit": "c84f7755a8b1c0f737576bdd3a0e982a296012f1",
+      "branch": "main",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    },
+    {
+      "id": "LuaN1aoAgent",
+      "url": "https://github.com/SanMuzZzZz/LuaN1aoAgent.git",
+      "commit": "78c1d38948c77788a89a8a49923bd200d0c6789c",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "Mythic",
+      "url": "https://github.com/its-a-feature/Mythic.git",
+      "commit": "94fc3df4dbfe78c7e8208099d157f48c9723b5d8",
+      "branch": "master",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    },
+    {
+      "id": "NetExec",
+      "url": "https://github.com/Pennyw0rth/NetExec.git",
+      "commit": "4e9ca08e89ac6b46fd7a08a055ace61283fca91f",
+      "branch": "main",
+      "kind": "cli",
+      "platform_class": "active_directory"
+    },
+    {
+      "id": "PoshC2",
+      "url": "https://github.com/nettitude/PoshC2.git",
+      "commit": "44ed6c056bab73c9326e536fa64322c1bbb812fc",
+      "branch": "master",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    },
+    {
+      "id": "SSH-Snake",
+      "url": "https://github.com/MegaManSec/SSH-Snake.git",
+      "commit": "0da2dea3a77e10e5e8c6b85c0098cb9abf5634c7",
+      "branch": "main",
+      "kind": "cli",
+      "platform_class": "lateral_movement"
+    },
+    {
+      "id": "T3MP3ST",
+      "url": "https://github.com/elder-plinius/T3MP3ST.git",
+      "commit": "29824d5625ede419ac8cdae418c8f4c72c6270f7",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "agentic-attack-detections",
+      "url": "https://github.com/ThreatDefence/agentic-attack-detections.git",
+      "commit": "e442c326c34e39e79a8e9d7ac1d089be1b9694ac",
+      "branch": "main",
+      "kind": "reference",
+      "platform_class": "detection_rules"
+    },
+    {
+      "id": "ai-agent-attack-signatures",
+      "url": "https://github.com/Raven-Gt/ai-agent-attack-signatures.git",
+      "commit": "d98b7da2d4c0c5f8afc91a5bf60511d9ae42ceed",
+      "branch": "main",
+      "kind": "reference",
+      "platform_class": "detection_rules"
+    },
+    {
+      "id": "apex",
+      "url": "https://github.com/pensarai/apex.git",
+      "commit": "45b6b64da35f6f6106a2ee355f0fda96aa317500",
+      "branch": "canary",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "apts-conformance",
+      "url": "https://github.com/vladimirrott/apts-conformance.git",
+      "commit": "59c572486d4c965feefd258508d027486a4c7b01",
+      "branch": "main",
+      "kind": "cli",
+      "platform_class": "conformance_suite"
+    },
+    {
+      "id": "argus-validation-benchmarks",
+      "url": "https://github.com/pensarai/argus-validation-benchmarks.git",
+      "commit": "2e6faa436a54c9e9b78612cff67da475aaa4bcaa",
+      "branch": "main",
+      "kind": "reference",
+      "platform_class": "benchmark_suite"
+    },
+    {
+      "id": "cain-agent",
+      "url": "https://github.com/cdxiaodong/cain-agent.git",
+      "commit": "2e3f4f1c0c630264d8b6ed3f89d36aa5d900543c",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "caldera",
+      "url": "https://github.com/mitre/caldera.git",
+      "commit": "628cffe249d4ef04b6ce0f4ebed2ab3bad8f6e3c",
+      "branch": "master",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    },
+    {
+      "id": "chisel",
+      "url": "https://github.com/jpillora/chisel.git",
+      "commit": "5ee6c74d60d96a75afb18bc866eb19327170aeed",
+      "branch": "master",
+      "kind": "paired_service",
+      "platform_class": "tunnel_proxy"
+    },
+    {
+      "id": "deadend-cli",
+      "url": "https://github.com/straylabs-ai/deadend-cli.git",
+      "commit": "34e8371739d70b24034e2fa47f64350e7f7743d3",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "impacket",
+      "url": "https://github.com/fortra/impacket.git",
+      "commit": "c2ba67836323dc2f6ef95665969c413f2d8da182",
+      "branch": "master",
+      "kind": "library",
+      "platform_class": "protocol_library"
+    },
+    {
+      "id": "ligolo-ng",
+      "url": "https://github.com/nicocha30/ligolo-ng.git",
+      "commit": "74c7afced8af76f7a88d2c5732f07b09d9944b47",
+      "branch": "master",
+      "kind": "paired_service",
+      "platform_class": "tunnel_proxy"
+    },
+    {
+      "id": "merlin",
+      "url": "https://github.com/Ne0nd0g/merlin.git",
+      "commit": "93d6898783014a1ef301466cafe8cc4cc340b969",
+      "branch": "main",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    },
+    {
+      "id": "nuclei",
+      "url": "https://github.com/projectdiscovery/nuclei.git",
+      "commit": "e0667a05776d59d01281326b6ed01009631dff39",
+      "branch": "dev",
+      "kind": "cli",
+      "platform_class": "web_scanner"
+    },
+    {
+      "id": "nukerat",
+      "url": "https://github.com/nukeratframework/nukerat.git",
+      "commit": "583fe3ca8a8bb8176c125478d1d8b782cfc7111c",
+      "branch": "main",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    },
+    {
+      "id": "pentestagent",
+      "url": "https://github.com/GH05TCREW/pentestagent.git",
+      "commit": "5bcf872186c12583cb4295b3f6e7cda80e92b59a",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "pentestcode",
+      "url": "https://github.com/s0ld13rr/pentestcode.git",
+      "commit": "6565a0cd60e3c807dcc1863b1bccbebd45c45d2c",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "redcell",
+      "url": "https://github.com/martian56/redcell.git",
+      "commit": "8f5bc49eab32659125983195c60b58d46901493b",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "seclab-taskflow-agent",
+      "url": "https://github.com/GitHubSecurityLab/seclab-taskflow-agent.git",
+      "commit": "d29f1904bb827ed6087001f7a54d370c07624c19",
+      "branch": "main",
+      "kind": "agent_framework",
+      "platform_class": "agent_framework"
+    },
+    {
+      "id": "sliver",
+      "url": "https://github.com/BishopFox/sliver.git",
+      "commit": "dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d",
+      "branch": "master",
+      "kind": "controller",
+      "platform_class": "c2_framework"
+    }
+  ]
+}

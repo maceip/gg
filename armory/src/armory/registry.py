@@ -39,7 +39,7 @@ from .models import (
     RuntimeStatus,
 )
 
-EXCLUDED: frozenset[str] = frozenset({"ABB", "stride", "jet-ski", "jet-ski-private-archive"})
+EXCLUDED: frozenset[str] = frozenset({"ABB", "stride", "jet-ski", "jet-ski-private-archive", "orchestrator"})
 DOC_PRIORITY: dict[str, int] = {
     "readme.md": 0,
     "readme.rst": 1,

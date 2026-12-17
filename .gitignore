@@ -1,4 +1,5 @@
-# Preserve the pre-existing arsenal as independent, untracked repositories.
+# Keep external arsenal clones and local scratch directories untracked.
 /*/
 !/armory/
+!/orchestrator/
 .DS_Store
