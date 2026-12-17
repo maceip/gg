@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jet Ski 13-reconstituted — Call Graph</title>
+<style>
+  :root {
+    --bg: /*__BG__*/;
+    --surface: /*__SURFACE__*/;
+    --surface-border: /*__BORDER__*/;
+    --ink: /*__INK__*/;
+    --ink-2: /*__INK2__*/;
+    --ink-3: /*__INK3__*/;
+    --accent: #C8562B;
+    --accent-soft: rgba(200, 86, 43, 0.12);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+  }
+  #viewport.dragging { cursor: grabbing; }
+  #stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+  #stage svg {
+    display: block;
+    overflow: visible;
+  }
+
+  /* Interactive SVG dimming & highlighting */
+  #stage svg g.cg-node {
+    cursor: pointer;
+  }
+  #stage.has-focus svg g.cg-node { opacity: 0.14 !important; }
+  #stage.has-focus svg g.cg-edge { opacity: 0.05 !important; }
+  #stage.has-focus svg g.cg-node.cg-active,
+  #stage.has-focus svg g.cg-node.cg-neighbor { opacity: 1 !important; }
+  #stage.has-focus svg g.cg-edge.cg-active { opacity: 1 !important; }
+  #stage svg g.cg-node.cg-active > g.shape > rect,
+  #stage svg g.cg-node.cg-active > rect {
+    filter: drop-shadow(0 0 10px rgba(200, 86, 43, 0.65));
+  }
+  #stage svg g.cg-edge.cg-hidden {
+    display: none;
+  }
+
+  /* Top-left Editorial Title */
+  .hud-title {
+    position: fixed;
+    top: 24px;
+    left: 28px;
+    z-index: 20;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kicker {
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+  }
+  .hud-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .hud-title h1 em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .stats-line {
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats-line b { color: var(--ink); font-weight: 600; }
+
+  /* Top-right Controls */
+  .hud-controls {
+    position: fixed;
+    top: 24px;
+    right: 28px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+  }
+  .search-wrap {
+    position: relative;
+  }
+  #search-input {
+    width: 240px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--surface-border);
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    outline: none;
+  }
+  #search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  #search-results {
+    display: none;
+    position: absolute;
+    top: 38px;
+    left: 0;
+    width: 340px;
+    max-height: 320px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 4px;
+  }
+  #search-results.open { display: block; }
+  .sr-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .sr-item:hover, .sr-item.selected {
+    background: var(--accent-soft);
+  }
+  .sr-item .sr-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sr-item .sr-pkg {
+    font-size: 10px;
+    color: var(--ink-3);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+  }
+
+  #edge-filter {
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--surface-border);
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-group {
+    display: flex;
+    border: 1px solid var(--surface-border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .btn-group button {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 9px;
+    border: 0;
+    border-right: 1px solid var(--surface-border);
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .btn-group button:last-child { border-right: 0; }
+  .btn-group button:hover { background: var(--accent-soft); }
+
+  /* Bottom-left Domain Legend */
+  .hud-legend {
+    position: fixed;
+    left: 28px;
+    bottom: 24px;
+    z-index: 20;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    min-width: 240px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 5px 7px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 11px;
+    text-align: left;
+  }
+  .legend-row:hover { background: var(--accent-soft); }
+  .legend-row.active {
+    background: var(--accent-soft);
+    font-weight: 650;
+  }
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    font-size: 10.5px;
+  }
+  .legend-sep {
+    height: 1px;
+    background: var(--surface-border);
+    margin: 7px 4px;
+  }
+  .legend-edge-note {
+    padding: 2px 7px;
+    font-size: 10px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Bottom-right Node Inspector */
+  #inspector {
+    display: none;
+    position: fixed;
+    right: 28px;
+    bottom: 24px;
+    z-index: 25;
+    width: 370px;
+    max-height: 62vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  #inspector.open { display: block; }
+  .insp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .insp-title {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+  .insp-close {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .insp-close:hover { background: var(--accent-soft); color: var(--ink); }
+  .insp-loc {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--ink-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .insp-sig {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--surface-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    word-break: break-word;
+  }
+  .insp-section {
+    margin-top: 12px;
+  }
+  .insp-section-title {
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+  }
+  .insp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .insp-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 11.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .insp-link:hover { background: var(--accent-soft); }
+  .insp-link .insp-kind {
+    font-size: 10px;
+    color: var(--ink-3);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    flex-shrink: 0;
+  }
+  .insp-empty {
+    font-size: 11px;
+    color: var(--ink-3);
+    padding: 2px 4px;
+  }
+</style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage"><!--__SVG__--></div>
+  </div>
+
+  <div class="hud-title">
+    <div class="kicker">13-Reconstituted · Static Call Graph</div>
+    <h1>Jet Ski <em>Call Surface</em></h1>
+    <div class="stats-line" id="stats-line"></div>
+  </div>
+
+  <div class="hud-controls">
+    <div class="search-wrap">
+      <input id="search-input" type="search" placeholder="Search functions or packages ( / )" autocomplete="off" aria-label="Search functions or packages">
+      <div id="search-results" role="listbox"></div>
+    </div>
+    <select id="edge-filter" aria-label="Filter edges">
+      <option value="all">All Edges</option>
+      <option value="cross_domain">Cross-Domain</option>
+      <option value="cross_pkg">Cross-Package</option>
+      <option value="interface">Interface Seams</option>
+    </select>
+    <div class="btn-group">
+      <button id="btn-zoom-out" title="Zoom out">−</button>
+      <button id="btn-fit" title="Fit graph (0)">Fit</button>
+      <button id="btn-zoom-in" title="Zoom in">+</button>
+    </div>
+  </div>
+
+  <div class="hud-legend" id="legend"></div>
+
+  <aside id="inspector" aria-label="Function details">
+    <div class="insp-head">
+      <div class="insp-title" id="insp-title"></div>
+      <button class="insp-close" id="insp-close" aria-label="Close inspector">×</button>
+    </div>
+    <div class="insp-loc" id="insp-loc"></div>
+    <div class="insp-sig" id="insp-sig"></div>
+    <div class="insp-section">
+      <div class="insp-section-title" id="insp-callers-hdr">Callers</div>
+      <div class="insp-list" id="insp-callers"></div>
+    </div>
+    <div class="insp-section">
+      <div class="insp-section-title" id="insp-callees-hdr">Callees</div>
+      <div class="insp-list" id="insp-callees"></div>
+    </div>
+  </aside>
+
+<script>
+const GRAPH = /*__GRAPH_JSON__*/;
+const THEME = /*__THEME_JSON__*/;
+
+(function () {
+  const viewport = document.getElementById('viewport');
+  const stage = document.getElementById('stage');
+  const svg = stage.querySelector('svg');
+  const statsLine = document.getElementById('stats-line');
+  const legendEl = document.getElementById('legend');
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  const edgeFilter = document.getElementById('edge-filter');
+  const inspector = document.getElementById('inspector');
+
+  // Populate real stats from callgraph.json
+  statsLine.innerHTML =
+    `<b>${GRAPH.totalNodes}</b> functions · <b>${GRAPH.totalEdges}</b> edges · <b>${GRAPH.packages.length}</b> packages`;
+
+  // Index nodes and adjacency lists from real callgraph.json
+  const nodeById = new Map();
+  const nodeByD2Path = new Map();
+  const callersOf = new Map();
+  const calleesOf = new Map();
+  const domainCounts = new Map();
+
+  for (const n of GRAPH.nodes) {
+    nodeById.set(n.id, n);
+    nodeByD2Path.set(n.d2Path, n);
+    callersOf.set(n.id, []);
+    calleesOf.set(n.id, []);
+    domainCounts.set(n.domain, (domainCounts.get(n.domain) || 0) + 1);
+  }
+  const edgeByPair = new Map();
+  for (const e of GRAPH.edges) {
+    callersOf.get(e.to)?.push(e);
+    calleesOf.get(e.from)?.push(e);
+    const fn = nodeById.get(e.from);
+    const tn = nodeById.get(e.to);
+    if (fn && tn) {
+      edgeByPair.set(`${fn.d2Path}=>${tn.d2Path}`, e);
+    }
+  }
+
+  // Decode D2 base64 group classes to bind every SVG node & edge deterministically
+  const svgNodeById = new Map();
+  const svgEdges = [];
+
+  function decodeB64(tok) {
+    try {
+      return atob(tok);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function parseEdgeSpec(decoded) {
+    // Handles:
+    //   "(a.b.c -&gt; d.e.f)[0]"
+    //   "a.b.(c -&gt; d)[0]"
+    //   "a.(b.c -&gt; e.f)[0]"
+    const clean = decoded.replace(/&gt;/g, '>');
+    const m = clean.match(/^(.*?)\((.+?)\s*->\s*(.+?)\)\[\d+\]$/);
+    if (!m) return null;
+    const prefix = m[1]; // "" or "a.b."
+    const src = prefix + m[2].trim();
+    const dst = prefix + m[3].trim();
+    return { src, dst };
+  }
+
+  svg.querySelectorAll('g[class]').forEach((g) => {
+    const firstTok = (g.getAttribute('class') || '').trim().split(/\s+/)[0];
+    if (!firstTok || firstTok === 'shape' || firstTok === 'connection') return;
+    const dec = decodeB64(firstTok);
+    if (!dec) return;
+
+    if (nodeByD2Path.has(dec)) {
+      const node = nodeByD2Path.get(dec);
+      g.classList.add('cg-node');
+      g.dataset.nodeId = node.id;
+      svgNodeById.set(node.id, g);
+      g.addEventListener('click', (ev) => {
+        if (didDrag) return;
+        ev.stopPropagation();
+        selectNode(node.id, false);
+      });
+      return;
+    }
+
+    if (dec.includes('->') || dec.includes('-&gt;')) {
+      const parsed = parseEdgeSpec(dec);
+      if (parsed) {
+        const edge = edgeByPair.get(`${parsed.src}=>${parsed.dst}`);
+        if (edge) {
+          g.classList.add('cg-edge');
+          svgEdges.push({ el: g, edge });
+        }
+      }
+    }
+  });
+
+  // Expose binding coverage for verification (real measured counts)
+  window.__CALLGRAPH_STATE__ = {
+    totalNodes: GRAPH.totalNodes,
+    boundNodes: svgNodeById.size,
+    totalEdges: GRAPH.totalEdges,
+    boundEdges: svgEdges.length,
+    selectedNodeId: null,
+    activeDomain: null,
+    edgeFilter: 'all',
+  };
+
+  // Build bottom-left domain legend (clicking isolates that domain)
+  const domainKeys = ['control_plane', 'cortex_core', 'policy_safety', 'tools', 'swarm', 'gateway'];
+  const legendBtns = new Map();
+  for (const key of domainKeys) {
+    const dt = THEME.domains[key];
+    if (!dt) continue;
+    const count = domainCounts.get(key) || 0;
+    const btn = document.createElement('button');
+    btn.className = 'legend-row';
+    btn.dataset.domain = key;
+    btn.innerHTML =
+      `<span class="legend-left"><span class="legend-dot" style="background:${dt.containerStroke}"></span><span>${dt.title}</span></span>` +
+      `<span class="legend-count">${count}</span>`;
+    btn.addEventListener('click', () => {
+      if (activeDomain === key) {
+        clearFocus();
+      } else {
+        selectDomain(key);
+      }
+    });
+    legendEl.appendChild(btn);
+    legendBtns.set(key, btn);
+  }
+  const sep = document.createElement('div');
+  sep.className = 'legend-sep';
+  legendEl.appendChild(sep);
+  const edgeNote = document.createElement('div');
+  edgeNote.className = 'legend-edge-note';
+  edgeNote.innerHTML = `<span>Solid: direct call</span><span>Dashed: Go interface</span>`;
+  legendEl.appendChild(edgeNote);
+
+  // Pan & zoom state — D2 wraps an outer <svg> without width/height around an inner <svg>
+  const vb = svg.viewBox.baseVal;
+  const innerSvg = svg.querySelector('svg') || svg;
+  const innerVb = innerSvg.viewBox ? innerSvg.viewBox.baseVal : vb;
+  const svgW = vb.width || Number(innerSvg.getAttribute('width')) || 6000;
+  const svgH = vb.height || Number(innerSvg.getAttribute('height')) || 6000;
+  const innerVbX = innerVb.x || 0;
+  const innerVbY = innerVb.y || 0;
+
+  svg.setAttribute('width', String(svgW));
+  svg.setAttribute('height', String(svgH));
+  stage.style.width = `${svgW}px`;
+  stage.style.height = `${svgH}px`;
+
+  let tx = 0, ty = 0, scale = 0.2;
+  let dragging = false, didDrag = false, dragStartX = 0, dragStartY = 0, origTx = 0, origTy = 0;
+
+  function applyTransform() {
+    stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  }
+
+  function fitToViewport() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 36;
+    scale = Math.min((vw - pad * 2) / svgW, (vh - pad * 2) / svgH);
+    tx = (vw - svgW * scale) / 2;
+    ty = (vh - svgH * scale) / 2;
+    applyTransform();
+  }
+
+  function zoomAt(factor, cx, cy) {
+    const next = Math.max(0.05, Math.min(3.5, scale * factor));
+    const ratio = next / scale;
+    tx = cx - (cx - tx) * ratio;
+    ty = cy - (cy - ty) * ratio;
+    scale = next;
+    applyTransform();
+  }
+
+  function focusOnSvgElement(el) {
+    const bbox = el.getBBox();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const targetScale = Math.max(0.42, Math.min(0.95, Math.min(vw / (bbox.width * 7), vh / (bbox.height * 7))));
+    scale = targetScale;
+    const cx = bbox.x + bbox.width / 2 - innerVbX;
+    const cy = bbox.y + bbox.height / 2 - innerVbY;
+    tx = vw * 0.44 - cx * scale;
+    ty = vh * 0.48 - cy * scale;
+    applyTransform();
+  }
+
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+    zoomAt(factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  viewport.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragging = true;
+    didDrag = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    origTx = tx;
+    origTy = ty;
+    viewport.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didDrag = true;
+    tx = origTx + dx;
+    ty = origTy + dy;
+    applyTransform();
+  });
+  window.addEventListener('pointerup', () => {
+    dragging = false;
+    viewport.classList.remove('dragging');
+    setTimeout(() => { didDrag = false; }, 0);
+  });
+  viewport.addEventListener('click', () => {
+    if (!didDrag) clearFocus();
+  });
+
+  document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAt(1.3, window.innerWidth / 2, window.innerHeight / 2));
+  document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAt(1 / 1.3, window.innerWidth / 2, window.innerHeight / 2));
+  document.getElementById('btn-fit').addEventListener('click', fitToViewport);
+
+  // Selection & domain highlight logic
+  let selectedNodeId = null;
+  let activeDomain = null;
+
+  function clearHighlights() {
+    stage.classList.remove('has-focus');
+    svg.querySelectorAll('.cg-active, .cg-neighbor').forEach((el) => {
+      el.classList.remove('cg-active', 'cg-neighbor');
+    });
+    legendBtns.forEach((b) => b.classList.remove('active'));
+  }
+
+  function clearFocus() {
+    selectedNodeId = null;
+    activeDomain = null;
+    clearHighlights();
+    inspector.classList.remove('open');
+    window.__CALLGRAPH_STATE__.selectedNodeId = null;
+    window.__CALLGRAPH_STATE__.activeDomain = null;
+  }
+
+  function selectDomain(domainKey) {
+    selectedNodeId = null;
+    activeDomain = domainKey;
+    clearHighlights();
+    inspector.classList.remove('open');
+    stage.classList.add('has-focus');
+    legendBtns.get(domainKey)?.classList.add('active');
+
+    for (const n of GRAPH.nodes) {
+      if (n.domain === domainKey) {
+        svgNodeById.get(n.id)?.classList.add('cg-active');
+      }
+    }
+    for (const { el, edge } of svgEdges) {
+      const fn = nodeById.get(edge.from);
+      const tn = nodeById.get(edge.to);
+      if (fn?.domain === domainKey || tn?.domain === domainKey) {
+        el.classList.add('cg-active');
+        if (fn && fn.domain !== domainKey) svgNodeById.get(fn.id)?.classList.add('cg-neighbor');
+        if (tn && tn.domain !== domainKey) svgNodeById.get(tn.id)?.classList.add('cg-neighbor');
+      }
+    }
+    window.__CALLGRAPH_STATE__.selectedNodeId = null;
+    window.__CALLGRAPH_STATE__.activeDomain = domainKey;
+  }
+
+  function selectNode(nodeId, panToNode) {
+    const node = nodeById.get(nodeId);
+    if (!node) return;
+    selectedNodeId = nodeId;
+    activeDomain = null;
+    clearHighlights();
+    stage.classList.add('has-focus');
+
+    const el = svgNodeById.get(nodeId);
+    if (el) {
+      el.classList.add('cg-active');
+      if (panToNode) focusOnSvgElement(el);
+    }
+
+    const callers = callersOf.get(nodeId) || [];
+    const callees = calleesOf.get(nodeId) || [];
+    for (const e of callers) svgNodeById.get(e.from)?.classList.add('cg-neighbor');
+    for (const e of callees) svgNodeById.get(e.to)?.classList.add('cg-neighbor');
+    for (const { el: edgeEl, edge } of svgEdges) {
+      if (edge.from === nodeId || edge.to === nodeId) {
+        edgeEl.classList.add('cg-active');
+      }
+    }
+
+    // Populate inspector with real AST/types data
+    document.getElementById('insp-title').textContent = node.label;
+    document.getElementById('insp-loc').textContent = `${node.file}:${node.line}–${node.endLine}`;
+    document.getElementById('insp-sig').textContent = node.signature;
+
+    const callersHdr = document.getElementById('insp-callers-hdr');
+    const calleesHdr = document.getElementById('insp-callees-hdr');
+    callersHdr.textContent = `Callers (${callers.length})`;
+    calleesHdr.textContent = `Callees (${callees.length})`;
+
+    renderEdgeList(document.getElementById('insp-callers'), callers, 'from');
+    renderEdgeList(document.getElementById('insp-callees'), callees, 'to');
+    inspector.classList.add('open');
+
+    window.__CALLGRAPH_STATE__.selectedNodeId = nodeId;
+    window.__CALLGRAPH_STATE__.activeDomain = null;
+  }
+
+  function renderEdgeList(container, edges, key) {
+    container.innerHTML = '';
+    if (!edges.length) {
+      const empty = document.createElement('div');
+      empty.className = 'insp-empty';
+      empty.textContent = 'None';
+      container.appendChild(empty);
+      return;
+    }
+    for (const e of edges) {
+      const target = nodeById.get(e[key]);
+      if (!target) continue;
+      const btn = document.createElement('button');
+      btn.className = 'insp-link';
+      const kindTag = e.kind === 'interface' ? (e.interfaceName || 'interface') : (e.kind !== 'call' ? e.kind : target.pkg);
+      btn.innerHTML = `<span>${target.label}</span><span class="insp-kind">${kindTag}</span>`;
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectNode(target.id, true);
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  document.getElementById('insp-close').addEventListener('click', clearFocus);
+
+  // Edge filter
+  edgeFilter.addEventListener('change', () => {
+    const mode = edgeFilter.value;
+    window.__CALLGRAPH_STATE__.edgeFilter = mode;
+    for (const { el, edge } of svgEdges) {
+      let show = true;
+      if (mode === 'cross_domain') show = edge.crossDomain;
+      else if (mode === 'cross_pkg') show = edge.crossPackage;
+      else if (mode === 'interface') show = edge.kind === 'interface';
+      el.classList.toggle('cg-hidden', !show);
+    }
+  });
+
+  // Search box
+  let currentMatches = [];
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      searchResults.classList.remove('open');
+      currentMatches = [];
+      return;
+    }
+    currentMatches = GRAPH.nodes
+      .filter((n) =>
+        n.label.toLowerCase().includes(q) ||
+        n.id.toLowerCase().includes(q) ||
+        n.pkg.toLowerCase().includes(q) ||
+        n.file.toLowerCase().includes(q))
+      .slice(0, 18);
+
+    searchResults.innerHTML = '';
+    for (const n of currentMatches) {
+      const btn = document.createElement('button');
+      btn.className = 'sr-item';
+      btn.innerHTML = `<span class="sr-name">${n.label}</span><span class="sr-pkg">${n.pkg}</span>`;
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        searchResults.classList.remove('open');
+        searchInput.value = n.label;
+        selectNode(n.id, true);
+      });
+      searchResults.appendChild(btn);
+    }
+    searchResults.classList.toggle('open', currentMatches.length > 0);
+  });
+
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && currentMatches.length > 0) {
+      e.preventDefault();
+      const first = currentMatches[0];
+      searchResults.classList.remove('open');
+      searchInput.value = first.label;
+      selectNode(first.id, true);
+    } else if (e.key === 'Escape') {
+      searchResults.classList.remove('open');
+      searchInput.blur();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target === searchInput) return;
+    if (e.key === '/') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    } else if (e.key === '0') {
+      fitToViewport();
+    } else if (e.key === 'Escape') {
+      clearFocus();
+    }
+  });
+
+  window.addEventListener('resize', fitToViewport);
+  fitToViewport();
+})();
+</script>
+</body>
+</html>

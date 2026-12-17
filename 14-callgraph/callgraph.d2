@@ -1,0 +1,5682 @@
+# Jet Ski 13-reconstituted — Complete Static Call Graph
+# Generated directly from Go AST + go/types static analysis of ../13-reconstituted
+# Edit theme.json and run ./build.sh to restyle palette, typography, and edge weights.
+
+direction: right
+style.fill: "#F6F3EC"
+
+control_plane: "CONTROL PLANE & CLI" {
+  style: {
+    fill: "#FBF3EE"
+    stroke: "#C8562B"
+    stroke-width: 3
+    border-radius: 16
+    font-color: "#7E2E10"
+    font-size: 32
+    bold: true
+  }
+
+  cmd_jetskictl: "cmd/jetskictl" {
+    style: {
+      fill: "#F5E6DD"
+      stroke: "#D99A80"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#8A3717"
+      font-size: 20
+      bold: true
+    }
+    main: "main" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    firstArg: "firstArg" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    serve: "serve" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    buildManager: "buildManager" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    gatewayModel_Complete: "gatewayModel.Complete" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#C8562B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#281C17"
+        font-size: 14
+      }
+    }
+    promptsAdapter_CompleteJudgePrompt: "promptsAdapter.CompleteJudgePrompt" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#C8562B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#281C17"
+        font-size: 14
+      }
+    }
+    models: "models" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    call: "call" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    memberCmd: "memberCmd" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    memberRunner_RunTask: "memberRunner.RunTask" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#C8562B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#281C17"
+        font-size: 14
+      }
+    }
+    envOr: "envOr" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    envBool: "envBool" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    logf: "logf" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+  }
+
+  language_server: "language_server" {
+    style: {
+      fill: "#F5E6DD"
+      stroke: "#D99A80"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#8A3717"
+      font-size: 20
+      bold: true
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#C8562B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#281C17"
+        font-size: 14
+      }
+    }
+    Server_Handler: "Server.Handler" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Server_dispatch: "Server.dispatch" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Server_invoke: "Server.invoke" {
+      style: {
+        fill: "#C8562B"
+        stroke: "#7E2E10"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Server_Methods: "Server.Methods" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#C8562B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#281C17"
+        font-size: 14
+      }
+    }
+    Server_logf: "Server.logf" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    str: "str" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    strOr: "strOr" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    number: "number" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    stringsOf: "stringsOf" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    parseSpecs: "parseSpecs" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    orEmpty: "orEmpty" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    writeJSON: "writeJSON" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+    writeError: "writeError" {
+      style: {
+        fill: "#FDF7F4"
+        stroke: "#D7A38E"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#664538"
+        font-size: 13
+      }
+    }
+  }
+
+}
+
+cortex_core: "CORTEX ENGINE & CASCADE" {
+  style: {
+    fill: "#EFF5F8"
+    stroke: "#2C6784"
+    stroke-width: 3
+    border-radius: 16
+    font-color: "#163E52"
+    font-size: 32
+    bold: true
+  }
+
+  cortex: "cortex" {
+    style: {
+      fill: "#E2EDF3"
+      stroke: "#83ACC2"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#1C4D66"
+      font-size: 20
+      bold: true
+    }
+    jsonUnmarshal: "jsonUnmarshal" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    jsonMarshal: "jsonMarshal" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    NewManager: "NewManager" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Engine_trace: "Engine.trace" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    NewManagerWithBoard: "NewManagerWithBoard" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Engine_SystemPrompt: "Engine.SystemPrompt" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_Config: "Manager.Config" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_Engine: "Manager.Engine" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_NewAgentConversation: "Manager.NewAgentConversation" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Engine_RunTurn: "Engine.RunTurn" {
+      style: {
+        fill: "#2C6784"
+        stroke: "#163E52"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Manager_GetTrajectory: "Manager.GetTrajectory" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_HandleUserInteraction: "Manager.HandleUserInteraction" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_ForkConversation: "Manager.ForkConversation" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_RevertToStep: "Manager.RevertToStep" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_SaveTrajectory: "Manager.SaveTrajectory" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_LoadTrajectory: "Manager.LoadTrajectory" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    ParseToolCalls: "ParseToolCalls" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_DeleteTrajectory: "Manager.DeleteTrajectory" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    normalize: "normalize" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    Manager_ResidentTrajectoryCount: "Manager.ResidentTrajectoryCount" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_ConversationSummary: "Manager.ConversationSummary" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    renderResult: "renderResult" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    Manager_InvokeSubagent: "Manager.InvokeSubagent" {
+      style: {
+        fill: "#2C6784"
+        stroke: "#163E52"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    remoteMission: "remoteMission" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    Manager_SetRemoteBoard: "Manager.SetRemoteBoard" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_RemoteArmed: "Manager.RemoteArmed" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_InviteMember: "Manager.InviteMember" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_ManageSubagents: "Manager.ManageSubagents" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_EnsureSwarm: "Manager.EnsureSwarm" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_SwarmStatus: "Manager.SwarmStatus" {
+      style: {
+        fill: "#2C6784"
+        stroke: "#163E52"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Manager_BoardPost: "Manager.BoardPost" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_BoardRead: "Manager.BoardRead" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_IsAllFullyIdle: "Manager.IsAllFullyIdle" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_Shutdown: "Manager.Shutdown" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Manager_CostTokens: "Manager.CostTokens" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+  }
+
+  cortex_config: "cortex/config" {
+    style: {
+      fill: "#E2EDF3"
+      stroke: "#83ACC2"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#1C4D66"
+      font-size: 20
+      bold: true
+    }
+    Default: "Default" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    CascadeConfig_ResolvedModelTier: "CascadeConfig.ResolvedModelTier" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+  }
+
+  cortex_core_planexecute: "cortex/core/planexecute" {
+    style: {
+      fill: "#E2EDF3"
+      stroke: "#83ACC2"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#1C4D66"
+      font-size: 20
+      bold: true
+    }
+    AllowAll: "AllowAll" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Executor_EnterPlanMode: "Executor.EnterPlanMode" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Executor_ExitPlanMode: "Executor.ExitPlanMode" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Executor_Handoff: "Executor.Handoff" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Executor_Handback: "Executor.Handback" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Executor_Review: "Executor.Review" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Executor_InvocationsSinceHandoff: "Executor.InvocationsSinceHandoff" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+  }
+
+  cortex_modelutils: "cortex/modelutils" {
+    style: {
+      fill: "#E2EDF3"
+      stroke: "#83ACC2"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#1C4D66"
+      font-size: 20
+      bold: true
+    }
+    ErrUnsupportedModel_Error: "ErrUnsupportedModel.Error" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    ErrParentUnspecified_Error: "ErrParentUnspecified.Error" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    ParseModelTier: "ParseModelTier" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    FormatModelTier: "FormatModelTier" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    ModelTierConfigFromTieredConfig: "ModelTierConfigFromTieredConfig" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    cfgOrErr: "cfgOrErr" {
+      style: {
+        fill: "#F4F9FB"
+        stroke: "#96BACE"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#3E5B6B"
+        font-size: 13
+      }
+    }
+    ErrNoModelForTier_Error: "ErrNoModelForTier.Error" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    ResolveModelTierFromConfig: "ResolveModelTierFromConfig" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+  }
+
+  cortex_trajectory: "cortex/trajectory" {
+    style: {
+      fill: "#E2EDF3"
+      stroke: "#83ACC2"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#1C4D66"
+      font-size: 20
+      bold: true
+    }
+    Step_IsTerminal: "Step.IsTerminal" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_Append: "Trajectory.Append" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_Count: "Trajectory.Count" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_Last: "Trajectory.Last" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_Snapshot: "Trajectory.Snapshot" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_RevertPreview: "Trajectory.RevertPreview" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_RevertToStep: "Trajectory.RevertToStep" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_Save: "Trajectory.Save" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Load: "Load" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    Trajectory_Delete: "Trajectory.Delete" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+    ResidentCount: "ResidentCount" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#2C6784"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#142731"
+        font-size: 14
+      }
+    }
+  }
+
+}
+
+policy_safety: "POLICY GUARDIAN · VETTING · ADMIN" {
+  style: {
+    fill: "#FBF0F4"
+    stroke: "#AA3B60"
+    stroke-width: 3
+    border-radius: 16
+    font-color: "#6F1B37"
+    font-size: 32
+    bold: true
+  }
+
+  admin_controls: "admin_controls" {
+    style: {
+      fill: "#F4E1E8"
+      stroke: "#D28DA4"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#822645"
+      font-size: 20
+      bold: true
+    }
+    ErrCertPair_Error: "ErrCertPair.Error" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Load: "Load" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    LoadJSON: "LoadJSON" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Settings_HasGovernanceControls: "Settings.HasGovernanceControls" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Settings_HasPolicyControls: "Settings.HasPolicyControls" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Settings_IsURLAdminBlocked: "Settings.IsURLAdminBlocked" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Settings_MultiagentDisabled: "Settings.MultiagentDisabled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Settings_OverrideCascadeConfig: "Settings.OverrideCascadeConfig" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    boolOr: "boolOr" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+  }
+
+  cortex_policyguardian: "cortex/policyguardian" {
+    style: {
+      fill: "#F4E1E8"
+      stroke: "#D28DA4"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#822645"
+      font-size: 20
+      bold: true
+    }
+    PrefilterSeverity: "PrefilterSeverity" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    GuardVerdict_String: "GuardVerdict.String" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Guardian_Check: "Guardian.Check" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    argString: "argString" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+    orDefault: "orDefault" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+  }
+
+  cortex_policyguardian_fastpath: "cortex/policyguardian/fastpath" {
+    style: {
+      fill: "#F4E1E8"
+      stroke: "#D28DA4"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#822645"
+      font-size: 20
+      bold: true
+    }
+    Default: "Default" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_ClassifyShell: "Fastpath.ClassifyShell" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_DestructionCheck: "Fastpath.DestructionCheck" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_DataFlowCheck: "Fastpath.DataFlowCheck" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_HasDownloadedCodeExec: "Fastpath.HasDownloadedCodeExec" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_HasUserConstraint: "Fastpath.HasUserConstraint" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    HasDotDotSegment: "HasDotDotSegment" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_VetCommand: "Fastpath.VetCommand" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Fastpath_VetFileWrite: "Fastpath.VetFileWrite" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    startsWithAny: "startsWithAny" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+    shellSplit: "shellSplit" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+    programName: "programName" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+  }
+
+  cortex_vetting: "cortex/vetting" {
+    style: {
+      fill: "#F4E1E8"
+      stroke: "#D28DA4"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#822645"
+      font-size: 20
+      bold: true
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    Suite_AskJudge: "Suite.AskJudge" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+    isJudgeApproval: "isJudgeApproval" {
+      style: {
+        fill: "#FCF5F7"
+        stroke: "#D9A0B3"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#6B3A4A"
+        font-size: 13
+      }
+    }
+    Suite_JudgeDestruction: "Suite.JudgeDestruction" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AA3B60"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#30151F"
+        font-size: 14
+      }
+    }
+  }
+
+}
+
+tools: "WORKSPACE TOOLS" {
+  style: {
+    fill: "#FBF6EB"
+    stroke: "#AF771B"
+    stroke-width: 3
+    border-radius: 16
+    font-color: "#6F490B"
+    font-size: 32
+    bold: true
+  }
+
+  cortex_tools: "cortex/tools" {
+    style: {
+      fill: "#F3E9D6"
+      stroke: "#D4B16E"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#815711"
+      font-size: 20
+      bold: true
+    }
+    New: "New" {
+      style: {
+        fill: "#AF771B"
+        stroke: "#6F490B"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Registry_Register: "Registry.Register" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AF771B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#2C200D"
+        font-size: 14
+      }
+    }
+    Registry_Names: "Registry.Names" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AF771B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#2C200D"
+        font-size: 14
+      }
+    }
+    Registry_Dispatch: "Registry.Dispatch" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#AF771B"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#2C200D"
+        font-size: 14
+      }
+    }
+    Registry_resolve: "Registry.resolve" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+    argstr: "argstr" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+    readFile: "readFile" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+    writeFile: "writeFile" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+    listDir: "listDir" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+    search: "search" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+    runCommand: "runCommand" {
+      style: {
+        fill: "#FDF9F0"
+        stroke: "#DCBF88"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#685028"
+        font-size: 13
+      }
+    }
+  }
+
+}
+
+swarm: "SUBAGENTS & NATIVE SWARM" {
+  style: {
+    fill: "#F1F5EC"
+    stroke: "#566F2E"
+    stroke-width: 3
+    border-radius: 16
+    font-color: "#344717"
+    font-size: 32
+    bold: true
+  }
+
+  cortex_core_native_swarm_board: "cortex/core/native_swarm/board" {
+    style: {
+      fill: "#E5ECDB"
+      stroke: "#9BB07A"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#40551E"
+      font-size: 20
+      bold: true
+    }
+    Member_MarkKilled: "Member.MarkKilled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Member_Live: "Member.Live" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Member_Sees: "Member.Sees" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_AddMember: "Board.AddMember" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_SetCoordinator: "Board.SetCoordinator" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_Coordinator: "Board.Coordinator" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_Swarm: "Board.Swarm" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_MessageCount: "Board.MessageCount" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_Roster: "Board.Roster" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_MarkKilled: "Board.MarkKilled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_Post: "Board.Post" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_Read: "Board.Read" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_UnreadCount: "Board.UnreadCount" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Board_Messages: "Board.Messages" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    NewRateLimiter: "NewRateLimiter" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    RateLimiter_Allow: "RateLimiter.Allow" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+  }
+
+  cortex_core_native_swarm_board_abbstore: "cortex/core/native_swarm/board/abbstore" {
+    style: {
+      fill: "#E5ECDB"
+      stroke: "#9BB07A"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#40551E"
+      font-size: 20
+      bold: true
+    }
+    IsCode: "IsCode" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    IsKilled: "IsKilled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    IsNoneReady: "IsNoneReady" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    IsFenceLost: "IsFenceLost" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    OpError_Error: "OpError.Error" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    NewClient: "NewClient" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_URL: "Client.URL" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Key: "Client.Key" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Call: "Client.Call" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Client_CallCtx: "Client.CallCtx" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_WhoAmI: "Client.WhoAmI" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Open: "Open" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_MakeTask: "Client.MakeTask" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_InviteMember: "Client.InviteMember" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_adopt: "Store.adopt" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Client_Join: "Client.Join" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Claim: "Client.Claim" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    boardTitle: "boardTitle" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_Swarm: "Store.Swarm" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Renew: "Client.Renew" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_AddMember: "Store.AddMember" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Client_Note: "Client.Note" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Done: "Client.Done" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Release: "Client.Release" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_Block: "Client.Block" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_TaskState: "Client.TaskState" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Client_WaitReady: "Client.WaitReady" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_SetCoordinator: "Store.SetCoordinator" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_AdminClient: "Store.AdminClient" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_Coordinator: "Store.Coordinator" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_Roster: "Store.Roster" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_MarkKilled: "Store.MarkKilled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_Post: "Store.Post" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_Read: "Store.Read" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_UnreadCount: "Store.UnreadCount" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_MessageCount: "Store.MessageCount" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_Messages: "Store.Messages" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Store_fetchFrom: "Store.fetchFrom" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    decode: "decode" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    decodeKind: "decodeKind" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_call: "Store.call" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    doCallCtx: "doCallCtx" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_nextIDem: "Store.nextIDem" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_chanCount: "Store.chanCount" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_channelList: "Store.channelList" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    parseID: "parseID" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    slug: "slug" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    roleOr: "roleOr" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    sortedKeys: "sortedKeys" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    rStr: "rStr" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    rInt: "rInt" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    rMap: "rMap" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    rList: "rList" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    loadState: "loadState" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_persistLocked: "Store.persistLocked" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Store_persist: "Store.persist" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+  }
+
+  cortex_core_native_swarm_member: "cortex/core/native_swarm/member" {
+    style: {
+      fill: "#E5ECDB"
+      stroke: "#9BB07A"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#40551E"
+      font-size: 20
+      bold: true
+    }
+    FuncRunner_RunTask: "FuncRunner.RunTask" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Member_Actor: "Member.Actor" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Member_BoardID: "Member.BoardID" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Member_Run: "Member.Run" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Member_work: "Member.work" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Member_renewLoop: "Member.renewLoop" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Member_settleFailure: "Member.settleFailure" {
+      style: {
+        fill: "#566F2E"
+        stroke: "#344717"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    Member_settleSuccess: "Member.settleSuccess" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Member_waitReady: "Member.waitReady" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Member_establish: "Member.establish" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    Member_setIdentity: "Member.setIdentity" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    memberState_save: "memberState.save" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    killedErr: "killedErr" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    truncate: "truncate" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    sleepCtx: "sleepCtx" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+  }
+
+  cortex_core_native_swarm_nativeswarm: "cortex/core/native_swarm/nativeswarm" {
+    style: {
+      fill: "#E5ECDB"
+      stroke: "#9BB07A"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#40551E"
+      font-size: 20
+      bold: true
+    }
+    ChooseBackend: "ChooseBackend" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+  }
+
+  cortex_subagents: "cortex/subagents" {
+    style: {
+      fill: "#E5ECDB"
+      stroke: "#9BB07A"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#40551E"
+      font-size: 20
+      bold: true
+    }
+    Spec_Validate: "Spec.Validate" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    isReservedTier: "isReservedTier" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    splitWords: "splitWords" {
+      style: {
+        fill: "#F5F8F0"
+        stroke: "#AFC192"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#495B2E"
+        font-size: 13
+      }
+    }
+    NewHub: "NewHub" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_Spawn: "Hub.Spawn" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_Count: "Hub.Count" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_Get: "Hub.Get" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_List: "Hub.List" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_Kill: "Hub.Kill" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_MarkKilled: "Hub.MarkKilled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_KillAll: "Hub.KillAll" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Hub_IsKilled: "Hub.IsKilled" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Decision_ShouldSpawn: "Decision.ShouldSpawn" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+    Decide: "Decide" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#566F2E"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#1C270E"
+        font-size: 14
+      }
+    }
+  }
+
+}
+
+gateway: "MODEL GATEWAY & PROVIDER CODECS" {
+  style: {
+    fill: "#F0F1F8"
+    stroke: "#474E88"
+    stroke-width: 3
+    border-radius: 16
+    font-color: "#262B54"
+    font-size: 32
+    bold: true
+  }
+
+  gateway: "gateway" {
+    style: {
+      fill: "#E3E6F2"
+      stroke: "#9095C4"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#33396A"
+      font-size: 20
+      bold: true
+    }
+    HTTPModel_openaiCatalog: "HTTPModel.openaiCatalog" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_anthropicCatalog: "HTTPModel.anthropicCatalog" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_geminiCatalog: "HTTPModel.geminiCatalog" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_ConfigureTLS: "HTTPModel.ConfigureTLS" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    HTTPModel_openaiComplete: "HTTPModel.openaiComplete" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_anthropicComplete: "HTTPModel.anthropicComplete" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_TLSFromEnv: "HTTPModel.TLSFromEnv" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    HTTPModel_geminiComplete: "HTTPModel.geminiComplete" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    New: "New" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    NewWithSpec: "NewWithSpec" {
+      style: {
+        fill: "#474E88"
+        stroke: "#262B54"
+        stroke-width: 2
+        border-radius: 9
+        font-color: "#FFFFFF"
+        font-size: 16
+        bold: true
+        shadow: true
+      }
+    }
+    truncate: "truncate" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    NewWithTiers: "NewWithTiers" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    orDefault: "orDefault" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    splitSpec: "splitSpec" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    DetectProvider: "DetectProvider" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    TiersFromEnv: "TiersFromEnv" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    HTTPModel_trace: "HTTPModel.trace" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_resolveModel: "HTTPModel.resolveModel" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    envOfTier: "envOfTier" {
+      style: {
+        fill: "#F4F5FA"
+        stroke: "#A4A8D1"
+        stroke-width: 1
+        stroke-dash: 4
+        border-radius: 7
+        font-color: "#474C72"
+        font-size: 13
+      }
+    }
+    HTTPModel_Catalog: "HTTPModel.Catalog" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+    HTTPModel_Complete: "HTTPModel.Complete" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#474E88"
+        stroke-width: 2
+        border-radius: 8
+        font-color: "#191C34"
+        font-size: 14
+      }
+    }
+  }
+
+}
+
+# --- CALL EDGES ---
+policy_safety.admin_controls.Settings_HasGovernanceControls -> policy_safety.admin_controls.boolOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.admin_controls.Settings_HasPolicyControls -> policy_safety.admin_controls.boolOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.admin_controls.Settings_MultiagentDisabled -> policy_safety.admin_controls.boolOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.admin_controls.Settings_OverrideCascadeConfig -> policy_safety.admin_controls.boolOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.admin_controls.Load -> policy_safety.admin_controls.LoadJSON {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.gatewayModel_Complete -> gateway.gateway.HTTPModel_Complete {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberRunner_RunTask -> cortex_core.cortex.Manager_HandleUserInteraction {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberRunner_RunTask -> cortex_core.cortex.Manager_NewAgentConversation {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.promptsAdapter_CompleteJudgePrompt -> gateway.gateway.HTTPModel_Complete {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> cortex_core.cortex.Manager_Engine {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> cortex_core.cortex.Manager_SetRemoteBoard {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> cortex_core.cortex.NewManagerWithBoard {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> cortex_core.cortex_config.Default {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> swarm.cortex_core_native_swarm_board.Board_Swarm: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> swarm.cortex_core_native_swarm_board_abbstore.Store_AdminClient {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> swarm.cortex_core_native_swarm_board_abbstore.Store_Swarm: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+control_plane.cmd_jetskictl.buildManager -> swarm.cortex_core_native_swarm_nativeswarm.ChooseBackend {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.call -> control_plane.cmd_jetskictl.envOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.main -> control_plane.cmd_jetskictl.call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.main -> control_plane.cmd_jetskictl.firstArg {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.main -> control_plane.cmd_jetskictl.memberCmd {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.main -> control_plane.cmd_jetskictl.models {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.main -> control_plane.cmd_jetskictl.serve {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> control_plane.cmd_jetskictl.envBool {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> control_plane.cmd_jetskictl.envOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> control_plane.cmd_jetskictl.logf {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> cortex_core.cortex.Manager_Engine {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> cortex_core.cortex.NewManager {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> cortex_core.cortex_config.Default {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> swarm.cortex_core_native_swarm_member.Member_Run {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> swarm.cortex_core_native_swarm_member.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> policy_safety.cortex_policyguardian.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> tools.cortex_tools.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> policy_safety.cortex_vetting.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> gateway.gateway.HTTPModel_ConfigureTLS {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.memberCmd -> gateway.gateway.NewWithSpec {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.models -> control_plane.cmd_jetskictl.envOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.models -> gateway.gateway.HTTPModel_Catalog {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.models -> gateway.gateway.HTTPModel_TLSFromEnv {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.models -> gateway.gateway.NewWithSpec {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.serve -> control_plane.cmd_jetskictl.buildManager {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.serve -> control_plane.cmd_jetskictl.envBool {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.serve -> control_plane.cmd_jetskictl.envOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.serve -> control_plane.cmd_jetskictl.logf {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.cmd_jetskictl.serve -> policy_safety.cortex_policyguardian.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.serve -> tools.cortex_tools.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.serve -> policy_safety.cortex_vetting.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.serve -> gateway.gateway.HTTPModel_ConfigureTLS {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.serve -> gateway.gateway.NewWithSpec {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cmd_jetskictl.serve -> control_plane.language_server.Server_Handler {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+control_plane.cmd_jetskictl.serve -> control_plane.language_server.New {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> control_plane.cmd_jetskictl.gatewayModel_Complete: "cortex.Model" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> cortex_core.cortex.Engine_SystemPrompt {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> cortex_core.cortex.Engine_trace {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> cortex_core.cortex.ParseToolCalls {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> cortex_core.cortex.renderResult {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> policy_safety.cortex_policyguardian.GuardVerdict_String {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> policy_safety.cortex_policyguardian.Guardian_Check {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> tools.cortex_tools.Registry_Dispatch {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Engine_RunTurn -> cortex_core.cortex_trajectory.Trajectory_Append {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Engine_SystemPrompt -> tools.cortex_tools.Registry_Names {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_BoardPost -> swarm.cortex_core_native_swarm_board.Board_Post: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_BoardPost -> swarm.cortex_core_native_swarm_board_abbstore.Store_Post: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_BoardRead -> swarm.cortex_core_native_swarm_board.Board_Read: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_BoardRead -> swarm.cortex_core_native_swarm_board_abbstore.Store_Read: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_ConversationSummary -> cortex_core.cortex.Manager_GetTrajectory {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Manager_ConversationSummary -> cortex_core.cortex_trajectory.Trajectory_Count {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ConversationSummary -> cortex_core.cortex_trajectory.Trajectory_Snapshot {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_DeleteTrajectory -> cortex_core.cortex_trajectory.Trajectory_Delete {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_EnsureSwarm -> swarm.cortex_core_native_swarm_board.Board_AddMember: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_EnsureSwarm -> swarm.cortex_core_native_swarm_board.Board_Coordinator: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_EnsureSwarm -> swarm.cortex_core_native_swarm_board.Board_SetCoordinator: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_EnsureSwarm -> swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_EnsureSwarm -> swarm.cortex_core_native_swarm_board_abbstore.Store_Coordinator: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_EnsureSwarm -> swarm.cortex_core_native_swarm_board_abbstore.Store_SetCoordinator: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_ForkConversation -> cortex_core.cortex_trajectory.Step_IsTerminal {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ForkConversation -> cortex_core.cortex_trajectory.Trajectory_Count {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ForkConversation -> cortex_core.cortex_trajectory.Trajectory_Last {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ForkConversation -> cortex_core.cortex_trajectory.Trajectory_Snapshot {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ForkConversation -> cortex_core.cortex_trajectory.New {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_HandleUserInteraction -> cortex_core.cortex.Engine_RunTurn {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Manager_HandleUserInteraction -> cortex_core.cortex_trajectory.Trajectory_Count {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_HandleUserInteraction -> cortex_core.cortex_trajectory.Trajectory_Snapshot {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_InviteMember -> swarm.cortex_core_native_swarm_board_abbstore.Client_InviteMember: "cortex.RemoteBoard" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> policy_safety.admin_controls.Settings_MultiagentDisabled {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> cortex_core.cortex.remoteMission {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> swarm.cortex_core_native_swarm_board.Board_AddMember: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> swarm.cortex_core_native_swarm_board.Board_Swarm: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> swarm.cortex_core_native_swarm_board_abbstore.Client_MakeTask: "cortex.RemoteBoard" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> swarm.cortex_core_native_swarm_board_abbstore.Store_Swarm: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_InvokeSubagent -> swarm.cortex_subagents.Hub_Spawn {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_LoadTrajectory -> cortex_core.cortex_trajectory.Load {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ManageSubagents -> swarm.cortex_core_native_swarm_board.Board_MarkKilled: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_ManageSubagents -> swarm.cortex_core_native_swarm_board_abbstore.Client_TaskState: "cortex.RemoteBoard" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_ManageSubagents -> swarm.cortex_core_native_swarm_board_abbstore.Store_MarkKilled: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_ManageSubagents -> swarm.cortex_subagents.Hub_KillAll {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_ManageSubagents -> swarm.cortex_subagents.Hub_List {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_ManageSubagents -> swarm.cortex_subagents.Hub_MarkKilled {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_NewAgentConversation -> cortex_core.cortex_trajectory.New {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_ResidentTrajectoryCount -> cortex_core.cortex_trajectory.ResidentCount {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_RevertToStep -> cortex_core.cortex.Manager_GetTrajectory {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Manager_RevertToStep -> cortex_core.cortex_trajectory.Trajectory_RevertToStep {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_SaveTrajectory -> cortex_core.cortex.Manager_GetTrajectory {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Manager_SaveTrajectory -> cortex_core.cortex_trajectory.Trajectory_Save {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.Manager_Shutdown -> swarm.cortex_subagents.Hub_KillAll {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> cortex_core.cortex.Manager_EnsureSwarm {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board.Board_Coordinator: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board.Board_MessageCount: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board.Board_Roster: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board.Board_Swarm: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board_abbstore.Store_Coordinator: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board_abbstore.Store_MessageCount: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board_abbstore.Store_Roster: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.Manager_SwarmStatus -> swarm.cortex_core_native_swarm_board_abbstore.Store_Swarm: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+cortex_core.cortex.NewManager -> cortex_core.cortex.NewManagerWithBoard {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.NewManager -> swarm.cortex_core_native_swarm_board.New {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.NewManagerWithBoard -> policy_safety.admin_controls.Settings_OverrideCascadeConfig {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.NewManagerWithBoard -> cortex_core.cortex.New {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.NewManagerWithBoard -> cortex_core.cortex_core_planexecute.New {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex.NewManagerWithBoard -> swarm.cortex_subagents.NewHub {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex.ParseToolCalls -> cortex_core.cortex.jsonUnmarshal {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.ParseToolCalls -> cortex_core.cortex.normalize {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex.renderResult -> cortex_core.cortex.jsonMarshal {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex_config.CascadeConfig_ResolvedModelTier -> cortex_core.cortex_modelutils.ResolveModelTierFromConfig {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_board.Board_MarkKilled -> swarm.cortex_core_native_swarm_board.Member_MarkKilled {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board.Board_Post -> swarm.cortex_core_native_swarm_board.RateLimiter_Allow {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board.Board_UnreadCount -> swarm.cortex_core_native_swarm_board.Member_Sees {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board.New -> swarm.cortex_core_native_swarm_board.NewRateLimiter {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Block -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Call -> swarm.cortex_core_native_swarm_board_abbstore.Client_CallCtx {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_CallCtx -> swarm.cortex_core_native_swarm_board_abbstore.doCallCtx {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Claim -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Claim -> swarm.cortex_core_native_swarm_board_abbstore.rInt {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Claim -> swarm.cortex_core_native_swarm_board_abbstore.rMap {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Claim -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Done -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_InviteMember -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_InviteMember -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Join -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Join -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_MakeTask -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_MakeTask -> swarm.cortex_core_native_swarm_board_abbstore.rMap {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_MakeTask -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Note -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Release -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_Renew -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_TaskState -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_TaskState -> swarm.cortex_core_native_swarm_board_abbstore.rMap {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_TaskState -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_WaitReady -> swarm.cortex_core_native_swarm_board_abbstore.Client_CallCtx {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_WaitReady -> swarm.cortex_core_native_swarm_board_abbstore.rInt {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_WhoAmI -> swarm.cortex_core_native_swarm_board_abbstore.Client_Call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_WhoAmI -> swarm.cortex_core_native_swarm_board_abbstore.rMap {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Client_WhoAmI -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember -> swarm.cortex_core_native_swarm_board_abbstore.Store_persistLocked {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember -> swarm.cortex_core_native_swarm_board_abbstore.roleOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember -> swarm.cortex_core_native_swarm_board_abbstore.slug {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AddMember -> swarm.cortex_core_native_swarm_board_abbstore.sortedKeys {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_AdminClient -> swarm.cortex_core_native_swarm_board_abbstore.NewClient {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_MarkKilled -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_MarkKilled -> swarm.cortex_core_native_swarm_board_abbstore.Store_persistLocked {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_MessageCount -> swarm.cortex_core_native_swarm_board_abbstore.Store_chanCount {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Messages -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Messages -> swarm.cortex_core_native_swarm_board_abbstore.Store_channelList {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Messages -> swarm.cortex_core_native_swarm_board_abbstore.decode {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Post -> swarm.cortex_core_native_swarm_board.RateLimiter_Allow {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Post -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Post -> swarm.cortex_core_native_swarm_board_abbstore.Store_nextIDem {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Post -> swarm.cortex_core_native_swarm_board_abbstore.parseID {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Post -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Post -> swarm.cortex_core_native_swarm_board_abbstore.slug {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Read -> swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_Read -> swarm.cortex_core_native_swarm_board_abbstore.Store_persistLocked {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_SetCoordinator -> swarm.cortex_core_native_swarm_board_abbstore.Store_persistLocked {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_UnreadCount -> swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_adopt -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_adopt -> swarm.cortex_core_native_swarm_board_abbstore.boardTitle {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_adopt -> swarm.cortex_core_native_swarm_board_abbstore.loadState {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_adopt -> swarm.cortex_core_native_swarm_board_abbstore.rMap {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_adopt -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_call -> swarm.cortex_core_native_swarm_board_abbstore.doCallCtx {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_chanCount -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_chanCount -> swarm.cortex_core_native_swarm_board_abbstore.rInt {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_chanCount -> swarm.cortex_core_native_swarm_board_abbstore.rList {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_channelList -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_channelList -> swarm.cortex_core_native_swarm_board_abbstore.rList {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_channelList -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom -> swarm.cortex_core_native_swarm_board_abbstore.Store_call {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom -> swarm.cortex_core_native_swarm_board_abbstore.decode {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom -> swarm.cortex_core_native_swarm_board_abbstore.parseID {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom -> swarm.cortex_core_native_swarm_board_abbstore.rList {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_fetchFrom -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Store_persist -> swarm.cortex_core_native_swarm_board_abbstore.Store_persistLocked {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.IsFenceLost -> swarm.cortex_core_native_swarm_board_abbstore.IsCode {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.IsKilled -> swarm.cortex_core_native_swarm_board_abbstore.IsCode {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.IsNoneReady -> swarm.cortex_core_native_swarm_board_abbstore.IsCode {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Open -> swarm.cortex_core_native_swarm_board.NewRateLimiter {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Open -> swarm.cortex_core_native_swarm_board_abbstore.Store_adopt {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Open -> swarm.cortex_core_native_swarm_board_abbstore.Store_persist {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.Open -> swarm.cortex_core_native_swarm_board_abbstore.slug {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.decode -> swarm.cortex_core_native_swarm_board_abbstore.decodeKind {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.decode -> swarm.cortex_core_native_swarm_board_abbstore.parseID {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.decode -> swarm.cortex_core_native_swarm_board_abbstore.rInt {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.decode -> swarm.cortex_core_native_swarm_board_abbstore.rList {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.decode -> swarm.cortex_core_native_swarm_board_abbstore.rMap {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.decode -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_board_abbstore.doCallCtx -> swarm.cortex_core_native_swarm_board_abbstore.rStr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_board_abbstore.Client_Claim {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_board_abbstore.Client_URL {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_board_abbstore.IsKilled {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_board_abbstore.IsNoneReady {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.Member_Actor {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.Member_BoardID {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.Member_establish {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.Member_waitReady {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.Member_work {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.killedErr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_Run -> swarm.cortex_core_native_swarm_member.sleepCtx {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_establish -> swarm.cortex_core_native_swarm_board_abbstore.Client_Join {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_establish -> swarm.cortex_core_native_swarm_board_abbstore.Client_WhoAmI {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_establish -> swarm.cortex_core_native_swarm_board_abbstore.IsKilled {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_establish -> swarm.cortex_core_native_swarm_board_abbstore.NewClient {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_establish -> swarm.cortex_core_native_swarm_member.Member_setIdentity {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_establish -> swarm.cortex_core_native_swarm_member.memberState_save {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_renewLoop -> swarm.cortex_core_native_swarm_board_abbstore.Client_Renew {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_board_abbstore.Client_Block {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_board_abbstore.Client_Note {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_board_abbstore.Client_Release {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_board_abbstore.IsFenceLost {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_board_abbstore.IsKilled {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_member.killedErr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleFailure -> swarm.cortex_core_native_swarm_member.truncate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleSuccess -> swarm.cortex_core_native_swarm_board_abbstore.Client_Done {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleSuccess -> swarm.cortex_core_native_swarm_board_abbstore.IsFenceLost {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleSuccess -> swarm.cortex_core_native_swarm_board_abbstore.IsKilled {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleSuccess -> swarm.cortex_core_native_swarm_member.killedErr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_settleSuccess -> swarm.cortex_core_native_swarm_member.truncate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_waitReady -> swarm.cortex_core_native_swarm_board_abbstore.Client_WaitReady {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_waitReady -> swarm.cortex_core_native_swarm_board_abbstore.IsKilled {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_waitReady -> swarm.cortex_core_native_swarm_member.killedErr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> control_plane.cmd_jetskictl.memberRunner_RunTask: "member.Runner" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_board_abbstore.Client_Note {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_board_abbstore.Client_Release {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_board_abbstore.IsFenceLost {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_board_abbstore.IsKilled {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_member.FuncRunner_RunTask: "member.Runner" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_member.Member_renewLoop: "go" {
+  style: {
+    stroke: "#C8562B"
+    stroke-width: 3
+    opacity: 0.95
+    stroke-dash: 4
+    font-color: "#7E2E10"
+    font-size: 12
+    bold: true
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_member.Member_settleFailure {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_member.Member_settleSuccess {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_member.killedErr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_member.Member_work -> swarm.cortex_core_native_swarm_member.truncate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_core_native_swarm_nativeswarm.ChooseBackend -> swarm.cortex_core_native_swarm_board.New {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.cortex_core_native_swarm_nativeswarm.ChooseBackend -> swarm.cortex_core_native_swarm_board_abbstore.Open {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_core_planexecute.New -> cortex_core.cortex_core_planexecute.AllowAll {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+cortex_core.cortex_modelutils.ModelTierConfigFromTieredConfig -> cortex_core.cortex_modelutils.cfgOrErr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex_modelutils.ResolveModelTierFromConfig -> cortex_core.cortex_modelutils.ParseModelTier {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian.Guardian_Check -> policy_safety.cortex_policyguardian.PrefilterSeverity {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian.Guardian_Check -> policy_safety.cortex_policyguardian.argString {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian.Guardian_Check -> policy_safety.cortex_policyguardian.orDefault {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian.Guardian_Check -> policy_safety.cortex_policyguardian_fastpath.Fastpath_VetCommand {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+policy_safety.cortex_policyguardian.Guardian_Check -> policy_safety.cortex_policyguardian_fastpath.Fastpath_VetFileWrite {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+policy_safety.cortex_policyguardian.Guardian_Check -> policy_safety.cortex_vetting.Suite_AskJudge: "policyguardian.Judge" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+policy_safety.cortex_policyguardian.New -> policy_safety.cortex_policyguardian_fastpath.Default {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_ClassifyShell -> policy_safety.cortex_policyguardian_fastpath.programName {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_ClassifyShell -> policy_safety.cortex_policyguardian_fastpath.shellSplit {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_VetCommand -> policy_safety.cortex_policyguardian_fastpath.Fastpath_DataFlowCheck {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_VetCommand -> policy_safety.cortex_policyguardian_fastpath.Fastpath_DestructionCheck {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_VetCommand -> policy_safety.cortex_policyguardian_fastpath.Fastpath_HasDownloadedCodeExec {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_VetCommand -> policy_safety.cortex_policyguardian_fastpath.Fastpath_HasUserConstraint {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_VetFileWrite -> policy_safety.cortex_policyguardian_fastpath.HasDotDotSegment {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_policyguardian_fastpath.Fastpath_VetFileWrite -> policy_safety.cortex_policyguardian_fastpath.startsWithAny {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_subagents.Hub_MarkKilled -> swarm.cortex_core_native_swarm_board.Board_MarkKilled: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+swarm.cortex_subagents.Hub_MarkKilled -> swarm.cortex_core_native_swarm_board_abbstore.Store_MarkKilled: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+swarm.cortex_subagents.Hub_MarkKilled -> swarm.cortex_subagents.Hub_Kill {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_subagents.Hub_Spawn -> swarm.cortex_subagents.Spec_Validate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_subagents.Spec_Validate -> swarm.cortex_subagents.isReservedTier {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+swarm.cortex_subagents.Spec_Validate -> swarm.cortex_subagents.splitWords {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.New -> tools.cortex_tools.Registry_Register {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.New -> tools.cortex_tools.listDir {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+tools.cortex_tools.New -> tools.cortex_tools.readFile {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+tools.cortex_tools.New -> tools.cortex_tools.runCommand {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+tools.cortex_tools.New -> tools.cortex_tools.search {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+tools.cortex_tools.New -> tools.cortex_tools.writeFile {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+tools.cortex_tools.listDir -> tools.cortex_tools.Registry_resolve {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.listDir -> tools.cortex_tools.argstr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.readFile -> tools.cortex_tools.Registry_resolve {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.readFile -> tools.cortex_tools.argstr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.runCommand -> tools.cortex_tools.argstr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.search -> tools.cortex_tools.Registry_resolve {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.search -> tools.cortex_tools.argstr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.writeFile -> tools.cortex_tools.Registry_resolve {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+tools.cortex_tools.writeFile -> tools.cortex_tools.argstr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+cortex_core.cortex_trajectory.Trajectory_RevertToStep -> cortex_core.cortex_trajectory.Trajectory_RevertPreview {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_vetting.Suite_AskJudge -> control_plane.cmd_jetskictl.promptsAdapter_CompleteJudgePrompt: "vetting.Completer" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 2
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#6F1B37"
+    font-size: 12
+    italic: true
+  }
+}
+policy_safety.cortex_vetting.Suite_AskJudge -> policy_safety.cortex_vetting.isJudgeApproval {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+policy_safety.cortex_vetting.Suite_JudgeDestruction -> policy_safety.cortex_vetting.Suite_AskJudge {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Catalog -> gateway.gateway.HTTPModel_anthropicCatalog {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Catalog -> gateway.gateway.HTTPModel_geminiCatalog {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Catalog -> gateway.gateway.HTTPModel_openaiCatalog {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Complete -> gateway.gateway.HTTPModel_anthropicComplete {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Complete -> gateway.gateway.HTTPModel_geminiComplete {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Complete -> gateway.gateway.HTTPModel_openaiComplete {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_Complete -> gateway.gateway.HTTPModel_resolveModel {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_TLSFromEnv -> gateway.gateway.HTTPModel_ConfigureTLS {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_anthropicComplete -> gateway.gateway.HTTPModel_trace {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_anthropicComplete -> gateway.gateway.orDefault {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_anthropicComplete -> gateway.gateway.truncate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_geminiComplete -> gateway.gateway.HTTPModel_trace {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_geminiComplete -> gateway.gateway.orDefault {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_geminiComplete -> gateway.gateway.truncate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_openaiComplete -> gateway.gateway.HTTPModel_trace {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_openaiComplete -> gateway.gateway.orDefault {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_openaiComplete -> gateway.gateway.truncate {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_resolveModel -> gateway.gateway.envOfTier {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.HTTPModel_resolveModel -> gateway.gateway.splitSpec {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.New -> gateway.gateway.NewWithSpec {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.NewWithSpec -> gateway.gateway.DetectProvider {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.NewWithSpec -> gateway.gateway.TiersFromEnv {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.NewWithSpec -> gateway.gateway.splitSpec {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+gateway.gateway.NewWithTiers -> gateway.gateway.NewWithSpec {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_Handler -> control_plane.language_server.Server_dispatch {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 2
+    opacity: 0.82
+    stroke-dash: 3
+  }
+}
+control_plane.language_server.Server_Handler -> control_plane.language_server.writeError {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_Handler -> control_plane.language_server.writeJSON {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_dispatch -> control_plane.language_server.Server_invoke {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_dispatch -> control_plane.language_server.Server_logf {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_dispatch -> control_plane.language_server.orEmpty {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_dispatch -> control_plane.language_server.writeError {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_dispatch -> control_plane.language_server.writeJSON {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_BoardPost {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_BoardRead {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_Config {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_ConversationSummary {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_CostTokens {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_DeleteTrajectory {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_ForkConversation {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_GetTrajectory {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_HandleUserInteraction {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_InviteMember {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_InvokeSubagent {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_IsAllFullyIdle {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_LoadTrajectory {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_ManageSubagents {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_NewAgentConversation {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_RevertToStep {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_SaveTrajectory {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex.Manager_SwarmStatus {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> cortex_core.cortex_modelutils.ParseModelTier {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> gateway.gateway.HTTPModel_Catalog {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.Server_invoke -> control_plane.language_server.number {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_invoke -> control_plane.language_server.parseSpecs {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_invoke -> control_plane.language_server.str {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_invoke -> control_plane.language_server.strOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.Server_invoke -> control_plane.language_server.stringsOf {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
+control_plane.language_server.parseSpecs -> swarm.cortex_subagents.Spec_Validate {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.language_server.str -> control_plane.language_server.strOr {
+  style: {
+    stroke: "#978E83"
+    stroke-width: 1
+    opacity: 0.50
+  }
+}
