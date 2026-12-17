@@ -7,7 +7,7 @@ name = "armory-mcp"
 version = "0.1.0"
 description = "Authorization-aware local Code Mode MCP arsenal control plane"
 readme = "README.md"
-requires-python = ">=3.14,<3.15"
+requires-python = ">=3.11,<3.15"
 license = { text = "Apache-2.0" }
 dependencies = [
   "mcp>=1.26,<2",

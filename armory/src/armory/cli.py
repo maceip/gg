@@ -18,9 +18,11 @@ async def serve(service: Service,args):
         from .websocket_transport import serve_websocket
         await serve_websocket(service,args.host,args.port,_token(args),set(args.origin.split(",")),args.cert,args.key)
     else:
+        import secrets
         from mcp.server.stdio import stdio_server
-        app=make_server(service)
-        async with stdio_server() as (read,write): await app.run(read,write,app.create_initialization_options())
+        owner = f"stdio-{secrets.token_hex(16)}"
+        app = make_server(service, owner)
+        async with stdio_server() as (read, write): await app.run(read, write, app.create_initialization_options())
 
 def _token(args):
     if not args.token_file: raise ValueError("--token-file is required for WebSocket")
@@ -48,7 +50,9 @@ def main():
         try: print(json.dumps(service.registry.search(args.query),indent=2))
         finally: service.store.close()
         return
-    try: asyncio.run(serve(service,args))
-    finally: pass
+    try:
+        asyncio.run(serve(service, args))
+    finally:
+        asyncio.run(service.close())
 
 if __name__=="__main__": main()

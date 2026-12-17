@@ -37,7 +37,9 @@ def make_server(service: Service, owner: str="studio-local") -> Server:
             elif name=="armory_job_get": result=service.jobs.get(owner,arguments["job_id"])
             elif name=="armory_job_cancel": result=service.jobs.cancel(owner,arguments["job_id"])
             elif name=="armory_engage":
-                service.registry.capability(arguments["capability"])
+                capability=service.registry.capability(arguments["capability"])
+                if not capability.targets:
+                    raise ValueError("Only target-bearing capabilities can be engaged")
                 result=service.policy.issue(arguments["target"],arguments["capability"],arguments.get("minutes",10))
             elif name=="armory_engagement_plan": result=service.plan(arguments["objective"])
             else: raise ValueError("Unknown tool")

@@ -60,8 +60,10 @@ class Store:
 
     def finish(self, job_id: str, status: str, result: dict | None = None, error: str | None = None) -> None:
         with self.lock:
-            self.db.execute("UPDATE jobs SET status=?, result=?, error=?, updated=? WHERE id=? AND status='running'",
-                            (status, json.dumps(result) if result is not None else None, error, now(), job_id))
+            self.db.execute(
+                "UPDATE jobs SET status=?, result=?, error=?, updated=? WHERE id=? AND status IN ('running','cancel_requested')",
+                (status, json.dumps(result) if result is not None else None, error, now(), job_id),
+            )
             self.db.commit()
 
     def request_cancel(self, job_id: str, owner: str) -> bool:

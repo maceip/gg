@@ -15,7 +15,7 @@ class Registry:
     def _load(self) -> None:
         if not self.arsenal.is_dir():
             raise ArmoryError(f"Arsenal directory does not exist: {self.arsenal}")
-        names = {p.name for p in self.arsenal.iterdir() if p.is_dir()} - EXCLUDED
+        names = {p.name for p in self.arsenal.iterdir() if p.is_dir() and not p.name.startswith('.') and p.name not in EXCLUDED and p.name != 'armory'}
         missing = set(CLASSIFICATIONS) - names
         if missing:
             raise ArmoryError(f"Classified project directories missing: {', '.join(sorted(missing))}")
