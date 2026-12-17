@@ -2,11 +2,28 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from ..errors import ArmoryError
+from .inspect import ArsenalProjectInspector, NucleiPlanAdapter
 from .nuclei import NucleiWeb
-from .offline import ArgusManifestValidator, LocalSignatureSearch
+from .offline import (
+    AgenticDetectionsIocSearch,
+    AgenticDetectionsRuleReader,
+    AgenticDetectionsRuleSearch,
+    AptsHarnessValidator,
+    AptsRequirementsCatalog,
+    ArgusBenchmarkCatalog,
+    ArgusBenchmarkInspector,
+    ArgusManifestValidator,
+    ImpacketExamplesCatalog,
+    LandscapeSearch,
+    LocalSignatureSearch,
+    SignatureRuleCatalog,
+)
+
+if TYPE_CHECKING:
+    from ..registry import Registry
 
 AdapterCallable = Callable[[dict[str, Any], Path], dict[str, Any]]
 
@@ -38,19 +55,45 @@ class AdapterRegistry:
         return sorted(self._adapters)
 
 
-def build_default_adapters(arsenal: Path) -> AdapterRegistry:
-    registry = AdapterRegistry()
-    registry.register("offline_manifest", ArgusManifestValidator(arsenal))
-    registry.register("local_signatures", LocalSignatureSearch(arsenal))
-    registry.register("nuclei_web", NucleiWeb(arsenal))
-    return registry
+def build_default_adapters(arsenal: Path, *, registry: Registry | None = None) -> AdapterRegistry:
+    adapters = AdapterRegistry()
+    # 14 real offline dataset, schema, introspection, and planning adapters
+    adapters.register("offline_manifest", ArgusManifestValidator(arsenal))
+    adapters.register("argus_benchmarks", ArgusBenchmarkCatalog(arsenal))
+    adapters.register("argus_benchmark_inspect", ArgusBenchmarkInspector(arsenal))
+    adapters.register("local_signatures", LocalSignatureSearch(arsenal))
+    adapters.register("signatures_catalog", SignatureRuleCatalog(arsenal))
+    adapters.register("apts_validate", AptsHarnessValidator(arsenal))
+    adapters.register("apts_requirements", AptsRequirementsCatalog(arsenal))
+    adapters.register("detections_iocs", AgenticDetectionsIocSearch(arsenal))
+    adapters.register("detections_rules", AgenticDetectionsRuleSearch(arsenal))
+    adapters.register("detections_read_rule", AgenticDetectionsRuleReader(arsenal))
+    adapters.register("landscape_search", LandscapeSearch(arsenal))
+    adapters.register("impacket_examples", ImpacketExamplesCatalog(arsenal))
+    adapters.register("arsenal_inspect", ArsenalProjectInspector(arsenal, registry=registry))
+    adapters.register("nuclei_plan", NucleiPlanAdapter(arsenal))
+    # 1 gated active network adapter
+    adapters.register("nuclei_web", NucleiWeb(arsenal))
+    return adapters
 
 
 __all__ = [
     "AdapterCallable",
     "AdapterRegistry",
+    "AgenticDetectionsIocSearch",
+    "AgenticDetectionsRuleReader",
+    "AgenticDetectionsRuleSearch",
+    "AptsHarnessValidator",
+    "AptsRequirementsCatalog",
+    "ArgusBenchmarkCatalog",
+    "ArgusBenchmarkInspector",
     "ArgusManifestValidator",
+    "ArsenalProjectInspector",
+    "ImpacketExamplesCatalog",
+    "LandscapeSearch",
     "LocalSignatureSearch",
+    "NucleiPlanAdapter",
     "NucleiWeb",
+    "SignatureRuleCatalog",
     "build_default_adapters",
 ]

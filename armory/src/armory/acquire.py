@@ -237,3 +237,6 @@ class Sources:
             "clean": not dirty,
             "pinned_source_present": True,
         }
+
+    def list(self) -> list[dict[str, Any]]:
+        return self.store.list_acquisitions()

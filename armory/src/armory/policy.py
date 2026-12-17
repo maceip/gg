@@ -4,13 +4,15 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
+import re
 import socket
 from urllib.parse import urlsplit
 
 from .errors import ArmoryError
-from .models import Capability
+from .models import Capability, TargetKind
 from .storage import Store
 
 DEFAULT_PORTS: dict[str, int | None] = {
@@ -24,6 +26,16 @@ DEFAULT_PORTS: dict[str, int | None] = {
     "udp": None,
 }
 DEFAULT_HTTP_SCHEMES: frozenset[str] = frozenset({"http", "https"})
+TCP_ENDPOINT_SCHEMES: frozenset[str] = frozenset({"tcp", "udp", "ssh", "smb", "ldap", "ldaps"})
+_HOSTNAME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$")
+
+
+def schemes_for_target_kind(target_kind: TargetKind) -> frozenset[str]:
+    if target_kind == "http_uri":
+        return DEFAULT_HTTP_SCHEMES
+    if target_kind == "tcp_endpoint":
+        return TCP_ENDPOINT_SCHEMES
+    return DEFAULT_HTTP_SCHEMES
 
 
 class Policy:
@@ -38,11 +50,16 @@ class Policy:
         capability_id: str,
         minutes: int = 10,
         *,
-        allowed_schemes: frozenset[str] = DEFAULT_HTTP_SCHEMES,
+        allowed_schemes: frozenset[str] | None = None,
+        target_kind: TargetKind = "http_uri",
     ) -> dict:
         if isinstance(minutes, bool) or not isinstance(minutes, int) or not 1 <= minutes <= 30:
             raise ArmoryError("Authorization must expire within 1 to 30 minutes")
-        receipt = self.authorize_target(target, allowed_schemes=allowed_schemes)
+        receipt = self.authorize_target(
+            target,
+            allowed_schemes=allowed_schemes,
+            target_kind=target_kind,
+        )
         payload = {
             "target": receipt["normalized_target"],
             "addresses": receipt["addresses"],
@@ -63,15 +80,24 @@ class Policy:
         self,
         target: str,
         *,
-        allowed_schemes: frozenset[str] = DEFAULT_HTTP_SCHEMES,
+        allowed_schemes: frozenset[str] | None = None,
+        target_kind: TargetKind = "http_uri",
     ) -> dict:
         if not isinstance(target, str) or not target.strip():
             raise ArmoryError("Invalid or unresolvable target: target URI must be a non-empty string")
+        raw = target.strip()
+
+        if target_kind == "host_or_ip":
+            return self._authorize_host_or_ip(raw)
+
+        effective_schemes = (
+            allowed_schemes if allowed_schemes is not None else schemes_for_target_kind(target_kind)
+        )
         try:
-            parsed = urlsplit(target)
+            parsed = urlsplit(raw)
             scheme = parsed.scheme.lower()
-            if scheme not in allowed_schemes or scheme not in DEFAULT_PORTS:
-                allowed_list = ", ".join(sorted(allowed_schemes))
+            if scheme not in effective_schemes or scheme not in DEFAULT_PORTS:
+                allowed_list = ", ".join(sorted(effective_schemes))
                 raise ValueError(f"Requires scheme in {{{allowed_list}}} without credentials")
             port = parsed.port or DEFAULT_PORTS[scheme]
             if not parsed.hostname or not port or parsed.username or parsed.password:
@@ -87,15 +113,41 @@ class Policy:
         except (ValueError, OSError) as exc:
             raise ArmoryError(f"Invalid or unresolvable target: {exc}") from exc
 
+    @staticmethod
+    def _authorize_host_or_ip(raw: str) -> dict:
+        if "://" in raw or any(ch in raw for ch in ("/", "?", "#", "@", " ", "\t", "\r", "\n")):
+            raise ArmoryError("Invalid or unresolvable target: host_or_ip must be a bare hostname or IP literal")
+        candidate = raw[1:-1] if (raw.startswith("[") and raw.endswith("]")) else raw
+        try:
+            ip = ipaddress.ip_address(candidate)
+            normalized = f"[{ip.compressed}]" if ip.version == 6 else ip.compressed
+            return {"normalized_target": normalized, "addresses": [ip.compressed]}
+        except ValueError:
+            host = candidate.rstrip(".").lower()
+            if not host or len(host) > 253 or not _HOSTNAME_RE.fullmatch(host):
+                raise ArmoryError("Invalid or unresolvable target: malformed hostname or IP literal")
+            try:
+                addresses = sorted({r[4][0] for r in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)})
+            except OSError as exc:
+                raise ArmoryError(f"Invalid or unresolvable target: {exc}") from exc
+            if not addresses:
+                raise ArmoryError("Invalid or unresolvable target: No resolved addresses")
+            return {"normalized_target": host, "addresses": addresses}
+
     def verify_receipt(
         self,
         capability: Capability,
         inputs: dict,
         *,
         consume: bool = True,
-        allowed_schemes: frozenset[str] = DEFAULT_HTTP_SCHEMES,
+        allowed_schemes: frozenset[str] | None = None,
     ) -> dict:
-        current = self.authorize_target(inputs.get("target", ""), allowed_schemes=allowed_schemes)
+        effective_kind: TargetKind = capability.target_kind if capability.target_kind != "none" else "http_uri"
+        current = self.authorize_target(
+            inputs.get("target", ""),
+            allowed_schemes=allowed_schemes,
+            target_kind=effective_kind,
+        )
         raw_auth = inputs.get("authorization")
         if not isinstance(raw_auth, str) or not raw_auth.strip():
             raise ArmoryError("Malformed authorization receipt")

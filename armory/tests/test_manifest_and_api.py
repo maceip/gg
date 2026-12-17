@@ -25,12 +25,12 @@ def test_docs_manifest_static_and_live(arsenal: Path, service):
     assert live_m["present_on_disk"] == expected_total
     assert live_m["missing_projects"] == []
     assert live_m["unclassified_projects"] == service.registry.unclassified
-    assert len(live_m["capabilities"]) == 3
+    assert len(live_m["capabilities"]) == 15
     by_id = {p["project_id"]: p for p in live_m["projects"]}
     static_by_id = {p["project_id"]: p for p in static_m["projects"]}
     assert by_id["argus-validation-benchmarks"]["status"] == "adapter_ready"
-    assert by_id["nuclei"]["status"] == "adapter_gated"
-    assert by_id["nuclei"]["review_state"] == "gated_review"
+    assert by_id["nuclei"]["status"] == "adapter_ready"
+    assert by_id["nuclei"]["review_state"] == "reviewed_adapter"
     assert by_id["Adalanche"]["docs"] == "Adalanche/readme.MD"
 
     # Regression: static_catalog and live_registry must agree 100% on review_state and capabilities for all 35 projects.
@@ -39,7 +39,7 @@ def test_docs_manifest_static_and_live(arsenal: Path, service):
         assert static_entry["capabilities"] == by_id[project_id]["capabilities"], project_id
     assert static_by_id["argus-validation-benchmarks"]["review_state"] == "reviewed_adapter"
     assert static_by_id["ai-agent-attack-signatures"]["review_state"] == "reviewed_adapter"
-    assert static_by_id["nuclei"]["review_state"] == "gated_review"
+    assert static_by_id["nuclei"]["review_state"] == "reviewed_adapter"
 
 
 async def test_mcp_catalog_search_pagination_and_validation(service):

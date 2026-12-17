@@ -39,9 +39,15 @@ BOOT = r"""
     return jsonParse(reply.payload);
   };
 
+  const isArray = Array.isArray;
   const armory = objectFreeze({
     catalog: objectFreeze({
-      search: (query = '', kind = null, limit = 50, offset = 0) => call('catalog.search', { query, kind, limit, offset }),
+      search: (queryOrFilters = '', kind = null, limit = 50, offset = 0) => {
+        if (queryOrFilters && typeof queryOrFilters === 'object' && !isArray(queryOrFilters)) {
+          return call('catalog.search', queryOrFilters);
+        }
+        return call('catalog.search', { query: queryOrFilters, kind, limit, offset });
+      },
       get: (project) => call('catalog.get', { project }),
       manifest: () => call('catalog.manifest', {}),
     }),
@@ -49,10 +55,13 @@ BOOT = r"""
       get: (project, offset = 0, length = 12000) => call('docs.get', { project, offset, length }),
     }),
     capabilities: objectFreeze({
+      list: (filters = {}) => call('capabilities.list', filters === undefined || filters === null ? {} : filters),
+      get: (capability) => call('capabilities.get', { capability }),
       call: (capability, args) => call('capabilities.call', { capability, args }),
     }),
     jobs: objectFreeze({
       get: (job_id) => call('jobs.get', { job_id }),
+      cancel: (job_id) => call('jobs.cancel', { job_id }),
     }),
     artifacts: objectFreeze({
       read: (job_id, name = 'result.json', offset = 0, length = 65536) => call('artifacts.read', { job_id, name, offset, length }),

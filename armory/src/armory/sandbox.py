@@ -17,9 +17,15 @@ SDK_DECLARATIONS = """declare namespace armory {
  interface CatalogEntry {
   id:string; kind:string; platform_class:string; status:string; runtime_status:string;
   review_state:string; execution_mode:string; present_on_disk:boolean; unclassified:boolean;
-  summary:string; docs:string|null; upstream:string|null;
+  summary:string; docs:string|null; upstream:string|null; commit:string|null;
   prerequisites:string[]; missing_prerequisites:string[];
   mitre_tactics:string[]; mitre_techniques:string[]; nist_phase:string; capabilities:string[];
+ }
+ interface CatalogFilters {
+  query?:string; kind?:string|null; limit?:number; offset?:number;
+  platform_class?:string|null; mitre_tactic?:string|null; mitre_technique?:string|null;
+  nist_phase?:string|null; review_state?:string|null; execution_mode?:string|null;
+  project_id?:string|null;
  }
  interface CatalogSearchResult {
   projects:CatalogEntry[]; capabilities:object[];
@@ -27,19 +33,29 @@ SDK_DECLARATIONS = """declare namespace armory {
   offset:number; limit:number; returned:number; truncated:boolean; next_offset:number|null;
   missing_projects:string[]; unclassified_projects:string[]; boundary:string;
  }
+ interface CapabilityFilters {
+  query?:string; project_id?:string|null; risk?:string|null;
+  platform_class?:string|null; mitre_tactic?:string|null; mitre_technique?:string|null;
+  nist_phase?:string|null; review_state?:string|null; execution_mode?:string|null;
+  limit?:number; offset?:number;
+ }
  interface ArtifactChunk {
   job_id:string; name:string; offset:number; length:number;
   total_characters:number; truncated:boolean; content:string;
  }
  interface Receipt {job_id:string; status:string}
  const catalog:{
-  search(query?:string,kind?:string|null,limit?:number,offset?:number):CatalogSearchResult;
+  search(queryOrFilters?:string|CatalogFilters,kind?:string|null,limit?:number,offset?:number):CatalogSearchResult;
   get(project:string):CatalogEntry;
   manifest():object;
  };
  const docs:{get(project:string,offset?:number,length?:number):{content:string;total_characters:number}};
- const capabilities:{call(capability:string,args:object):Receipt};
- const jobs:{get(jobId:string):object};
+ const capabilities:{
+  list(filters?:CapabilityFilters):{capabilities:object[];total_capabilities:number;total_matched:number;returned:number;truncated:boolean;next_offset:number|null};
+  get(capabilityId:string):object;
+  call(capability:string,args:object):Receipt;
+ };
+ const jobs:{get(jobId:string):object;cancel(jobId:string):{job_id:string;status:string}};
  const artifacts:{read(jobId:string,name?:string,offset?:number,length?:number):ArtifactChunk};
 }
 export {};

@@ -21,15 +21,17 @@ def test_real_arsenal_discovers_all_35_projects_and_excludes_reserved(arsenal: P
         assert registry.project(extra).unclassified is True
         assert registry.project(extra).review_state == "unclassified"
 
-    # Awesome-Offensive-AI-Agentic-Landscape must be canonically cataloged (S1-01).
+    # Awesome-Offensive-AI-Agentic-Landscape must be canonically cataloged with active landscape.search adapter (S1-01).
     landscape = registry.project("Awesome-Offensive-AI-Agentic-Landscape")
     assert landscape.kind == "reference"
     assert landscape.platform_class == "ai_agent_landscape"
     assert landscape.unclassified is False
-    assert landscape.review_state == "cataloged_only"
+    assert landscape.review_state == "reviewed_adapter"
+    assert landscape.status == "adapter_ready"
     assert landscape.present_on_disk is True
     assert landscape.docs == "Awesome-Offensive-AI-Agentic-Landscape/README.md"
     assert str(landscape.upstream) == "https://github.com/Yeti-791/Awesome-Offensive-AI-Agentic-Landscape.git"
+    assert landscape.commit is not None and len(landscape.commit) == 40
 
     # Excluded directories and armory itself must never appear in projects.
     for forbidden in (*EXCLUDED, "armory"):
@@ -58,22 +60,25 @@ def test_corrected_classifications_and_truthful_project_metadata(arsenal: Path):
     assert argus.runtime_status == "ready"
     assert argus.review_state == "reviewed_adapter"
     assert argus.execution_mode == "offline_adapter"
-    assert argus.capabilities == ["argus.validate_manifest"]
+    assert argus.capabilities == ["argus.inspect_benchmark", "argus.list_benchmarks", "argus.validate_manifest"]
 
     sigs = registry.project("ai-agent-attack-signatures")
     assert sigs.status == "adapter_ready"
     assert sigs.runtime_status == "ready"
     assert sigs.review_state == "reviewed_adapter"
-    assert sigs.capabilities == ["signatures.search_local_log"]
+    assert sigs.capabilities == ["signatures.list_rules", "signatures.search_local_log"]
 
     nuclei = registry.project("nuclei")
-    assert nuclei.status == "adapter_gated"
-    assert nuclei.runtime_status == "gated"
-    assert nuclei.review_state == "gated_review"
-    assert nuclei.execution_mode == "scoped_network_adapter"
-    assert nuclei.capabilities == ["nuclei.web_scan"]
+    assert nuclei.status == "adapter_ready"
+    assert nuclei.runtime_status == "ready"
+    assert nuclei.review_state == "reviewed_adapter"
+    assert nuclei.execution_mode == "offline_adapter"
+    assert nuclei.capabilities == ["nuclei.plan_web_scan", "nuclei.web_scan"]
+    assert registry.capability("nuclei.plan_web_scan").reviewed is True
+    assert registry.capability("nuclei.plan_web_scan").runtime_status == "ready"
     assert registry.capability("nuclei.web_scan").reviewed is False
     assert registry.capability("nuclei.web_scan").review_state == "gated_review"
+    assert registry.capability("nuclei.web_scan").runtime_status == "gated"
 
     # Every one of the 35 cataloged projects has real upstream URL and taxonomy populated, and no dead default_executable.
     assert "default_executable" not in Project.model_fields
@@ -148,10 +153,11 @@ def test_present_project_with_missing_capability_dependency_is_not_adapter_ready
     assert registry.capability("signatures.search_local_log").runtime_status == "missing_dependency"
 
     nuclei = registry.project("nuclei")
-    assert nuclei.status == "adapter_gated"
-    assert nuclei.runtime_status == "gated"
-    assert nuclei.review_state == "gated_review"
+    # nuclei.plan_web_scan is an offline argv builder ready on disk, while nuclei.web_scan stays gated.
+    assert nuclei.status == "adapter_ready"
+    assert nuclei.runtime_status == "ready"
     assert registry.capability("nuclei.web_scan").reviewed is False
+    assert registry.capability("nuclei.web_scan").runtime_status == "gated"
 
 
 def test_unclassified_directories_and_symlink_exclusion(tmp_path: Path):
@@ -267,10 +273,20 @@ def test_search_pagination_filtering_and_input_validation(arsenal: Path):
     assert controllers["capabilities"] == []
     assert all(p["kind"] == "controller" for p in controllers["projects"])
 
-    # Reference kind only surfaces reference capabilities (argus + signatures, NOT nuclei).
+    # Reference kind only surfaces reference capabilities (argus, signatures, detections, landscape — NOT nuclei/impacket/apts/armory).
     refs = registry.search(kind="reference")
     cap_ids = {c["id"] for c in refs["capabilities"]}
-    assert cap_ids == {"argus.validate_manifest", "signatures.search_local_log"}
+    assert cap_ids == {
+        "argus.validate_manifest",
+        "argus.list_benchmarks",
+        "argus.inspect_benchmark",
+        "signatures.search_local_log",
+        "signatures.list_rules",
+        "detections.search_iocs",
+        "detections.search_rules",
+        "detections.read_rule",
+        "landscape.search",
+    }
 
     # Invalid kind raises ArmoryError.
     with pytest.raises(ArmoryError, match="Unknown project kind"):
@@ -303,12 +319,17 @@ def test_search_pagination_filtering_and_input_validation(arsenal: Path):
 
     ready = registry.search(query="adapter_ready")
     assert {p["id"] for p in ready["projects"]} == {
+        "Awesome-Offensive-AI-Agentic-Landscape",
+        "agentic-attack-detections",
         "ai-agent-attack-signatures",
+        "apts-conformance",
         "argus-validation-benchmarks",
+        "impacket",
+        "nuclei",
     }
 
-    gated = registry.search(query="adapter_gated")
-    assert [p["id"] for p in gated["projects"]] == ["nuclei"]
+    gated = registry.search(review_state="gated_review")
+    assert [c["id"] for c in gated["capabilities"]] == ["nuclei.web_scan"]
 
     ad = registry.search(query="active_directory")
     assert "BloodHound" in {p["id"] for p in ad["projects"]}

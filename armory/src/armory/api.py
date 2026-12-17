@@ -9,7 +9,14 @@ from mcp.server.lowlevel import Server
 from mcp.types import CallToolResult, TextContent, Tool
 
 from .errors import ArmoryError
-from .models import VALID_KINDS
+from .models import (
+    VALID_CAPABILITY_REVIEW_STATES,
+    VALID_EXECUTION_MODES,
+    VALID_KINDS,
+    VALID_NIST_PHASES,
+    VALID_PLATFORM_CLASSES,
+    VALID_REVIEW_STATES,
+)
 from .service import Service
 
 logger = logging.getLogger(__name__)
@@ -40,6 +47,16 @@ def make_server(service: Service, owner: str | None = None) -> Server:
                 "kind": {"type": ["string", "null"], "enum": [*sorted(VALID_KINDS), None]},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50},
                 "offset": {"type": "integer", "minimum": 0, "default": 0},
+                "platform_class": {"type": ["string", "null"], "enum": [*sorted(VALID_PLATFORM_CLASSES), None]},
+                "mitre_tactic": {"type": ["string", "null"], "maxLength": 100},
+                "mitre_technique": {"type": ["string", "null"], "maxLength": 64},
+                "nist_phase": {"type": ["string", "null"], "enum": [*sorted(VALID_NIST_PHASES), None]},
+                "review_state": {
+                    "type": ["string", "null"],
+                    "enum": [*sorted(VALID_REVIEW_STATES | VALID_CAPABILITY_REVIEW_STATES), None],
+                },
+                "execution_mode": {"type": ["string", "null"], "enum": [*sorted(VALID_EXECUTION_MODES), None]},
+                "project_id": {"type": ["string", "null"], "maxLength": 128},
             },
         },
         "armory_capability_call": {
@@ -143,7 +160,13 @@ def make_server(service: Service, owner: str | None = None) -> Server:
                 if not capability.targets:
                     raise ArmoryError("Only target-bearing capabilities can be engaged")
                 minutes = arguments.get("minutes", 10)
-                result = service.policy.issue(arguments["target"], arguments["capability"], minutes)
+                target_kind = capability.target_kind if capability.target_kind != "none" else "http_uri"
+                result = service.policy.issue(
+                    arguments["target"],
+                    arguments["capability"],
+                    minutes,
+                    target_kind=target_kind,
+                )
                 service.store.audit(
                     session_owner,
                     "authorization.issued",

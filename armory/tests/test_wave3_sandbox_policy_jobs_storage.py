@@ -145,13 +145,12 @@ def test_sandbox_teardown_survives_process_lookup_and_wait_timeout(monkeypatch):
 def test_storage_schema_audit_atomicity_and_symlink_safe_secret(tmp_path: Path):
     store = Store(tmp_path)
     try:
-        # S3-05: Dead `events` table must not exist.
+        # Active SQLite schema includes jobs, events, receipts, acquisitions, and audit.
         tables = {
             row[0]
             for row in store.db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         }
-        assert "events" not in tables
-        assert {"jobs", "receipts", "acquisitions", "audit"}.issubset(tables)
+        assert {"jobs", "events", "receipts", "acquisitions", "audit"}.issubset(tables)
 
         # S3-05: request_cancel on nonexistent/unowned job returns False and logs ZERO audit rows.
         assert store.request_cancel("0" * 32, "attacker") is False

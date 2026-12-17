@@ -153,7 +153,19 @@ def main() -> None:
     catalog.add_argument("--kind", default=None)
     catalog.add_argument("--limit", type=int, default=50)
     catalog.add_argument("--offset", type=int, default=0)
-    commands.add_parser("manifest")
+    catalog.add_argument("--platform-class", default=None)
+    catalog.add_argument("--mitre-tactic", default=None)
+    catalog.add_argument("--mitre-technique", default=None)
+    catalog.add_argument("--nist-phase", default=None)
+    catalog.add_argument("--review-state", default=None)
+    catalog.add_argument("--execution-mode", default=None)
+    catalog.add_argument("--project-id", default=None)
+    manifest_cmd = commands.add_parser("manifest")
+    manifest_cmd.add_argument("--output", type=Path, default=None)
+    engage_cmd = commands.add_parser("engage")
+    engage_cmd.add_argument("--target", required=True)
+    engage_cmd.add_argument("--capability", required=True)
+    engage_cmd.add_argument("--minutes", type=int, default=10)
     source_cmd = commands.add_parser("source")
     source_sub = source_cmd.add_subparsers(dest="source_command", required=True)
     source_add = source_sub.add_parser("add")
@@ -163,6 +175,7 @@ def main() -> None:
     source_add.add_argument("--init-submodules", action="store_true", default=False)
     source_verify = source_sub.add_parser("verify")
     source_verify.add_argument("--name", required=True)
+    source_sub.add_parser("list")
     args = parser.parse_args()
 
     if args.command == "init":
@@ -184,7 +197,19 @@ def main() -> None:
             registry = Registry(arsenal_root)
             print(
                 json.dumps(
-                    registry.search(query=args.query, kind=args.kind, limit=args.limit, offset=args.offset),
+                    registry.search(
+                        query=args.query,
+                        kind=args.kind,
+                        limit=args.limit,
+                        offset=args.offset,
+                        platform_class=args.platform_class,
+                        mitre_tactic=args.mitre_tactic,
+                        mitre_technique=args.mitre_technique,
+                        nist_phase=args.nist_phase,
+                        review_state=args.review_state,
+                        execution_mode=args.execution_mode,
+                        project_id=args.project_id,
+                    ),
                     indent=2,
                 )
             )
@@ -196,7 +221,47 @@ def main() -> None:
     if args.command == "manifest":
         try:
             registry = Registry(arsenal_root)
-            print(json.dumps(docs_manifest.manifest(registry), indent=2))
+            payload = json.dumps(docs_manifest.manifest(registry), indent=2) + "\n"
+            if args.output is not None:
+                out_path = args.output
+                if out_path.is_symlink():
+                    raise ArmoryError(f"Refusing to write manifest through symlink: {out_path}")
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(payload, encoding="utf-8")
+            else:
+                print(payload, end="")
+        except (ArmoryError, OSError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            sys.exit(1)
+        return
+
+    if args.command == "engage":
+        from .policy import Policy
+        from .storage import Store
+
+        registry = Registry(arsenal_root)
+        try:
+            capability = registry.capability(args.capability)
+            if not capability.targets:
+                raise ArmoryError("Only target-bearing capabilities can be engaged")
+            target_kind = capability.target_kind if capability.target_kind != "none" else "http_uri"
+            store = Store(arsenal_root / "armory" / ".data")
+            try:
+                policy = Policy(store)
+                receipt = policy.issue(args.target, args.capability, args.minutes, target_kind=target_kind)
+                store.audit(
+                    "cli-operator",
+                    "authorization.issued",
+                    {
+                        "capability": args.capability,
+                        "normalized_target": receipt["normalized_target"],
+                        "addresses": receipt["addresses"],
+                        "minutes": args.minutes,
+                    },
+                )
+                print(json.dumps(receipt, indent=2))
+            finally:
+                store.close()
         except ArmoryError as exc:
             print(f"error: {exc}", file=sys.stderr)
             sys.exit(1)
@@ -216,8 +281,10 @@ def main() -> None:
                     args.commit,
                     init_submodules=args.init_submodules,
                 )
-            else:
+            elif args.source_command == "verify":
                 out = sources.verify(args.name)
+            else:
+                out = {"acquisitions": sources.list()}
             print(json.dumps(out, indent=2))
         except ArmoryError as exc:
             print(f"error: {exc}", file=sys.stderr)

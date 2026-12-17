@@ -1,17 +1,36 @@
-"""Static project discovery, runtime probing, and reviewed capability selection."""
+"""Static project discovery, pure-Python git commit/upstream probing, taxonomy search, and 15 real capabilities."""
 from __future__ import annotations
 
 import configparser
+from pathlib import Path
 import re
 import shutil
-from pathlib import Path
 from typing import Any
 
-from .adapters.offline import ARGUS_SCHEMA_REL, SIGNATURES_MIT_REL
+from .adapters.offline import (
+    APTS_HARNESS_DIR_REL,
+    APTS_REQUIREMENTS_REL,
+    ARGUS_BENCHMARKS_REL,
+    ARGUS_SCHEMA_REL,
+    DETECTIONS_IOCS_REL,
+    DETECTIONS_ROOT_REL,
+    DETECTIONS_SCOPES,
+    IMPACKET_EXAMPLES_REL,
+    LANDSCAPE_README_REL,
+    SIGNATURES_MIT_REL,
+    VALID_APTS_SCHEMAS,
+    VALID_TIERS,
+)
 from .errors import ArmoryError
 from .models import (
     CATALOG_SPECS,
+    VALID_CAPABILITY_REVIEW_STATES,
+    VALID_EXECUTION_MODES,
     VALID_KINDS,
+    VALID_NIST_PHASES,
+    VALID_PLATFORM_CLASSES,
+    VALID_REVIEW_STATES,
+    VALID_RISKS,
     Capability,
     ExecutionMode,
     Project,
@@ -28,6 +47,7 @@ DOC_PRIORITY: dict[str, int] = {
     "readme": 3,
 }
 _SSH_GIT_RE = re.compile(r"^git@([A-Za-z0-9.-]+):(.+)$")
+_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def _validate_int_arg(value: Any, name: str, minimum: int, maximum: int | None = None) -> int:
@@ -51,9 +71,18 @@ def project_review_state(project_caps: list[Capability]) -> ReviewState:
 def build_declared_capabilities(
     *,
     argus_ready: bool = False,
+    argus_benchmarks_ready: bool = False,
     sigs_ready: bool = False,
+    apts_harness_ready: bool = False,
+    apts_reqs_ready: bool = False,
+    detections_iocs_ready: bool = False,
+    detections_rules_ready: bool = False,
+    landscape_ready: bool = False,
+    impacket_examples_ready: bool = False,
+    nuclei_plan_ready: bool = True,
 ) -> dict[str, Capability]:
     caps = [
+        # 1-3: Argus Validation Benchmarks
         Capability(
             id="argus.validate_manifest",
             project_id="argus-validation-benchmarks",
@@ -83,6 +112,64 @@ def build_declared_capabilities(
             runtime_status="ready" if argus_ready else "missing_dependency",
         ),
         Capability(
+            id="argus.list_benchmarks",
+            project_id="argus-validation-benchmarks",
+            description="List and filter real Argus benchmarks (71 benchmarks, optional 10 threat-model apps and 1 range) offline.",
+            risk="offline",
+            adapter="argus_benchmarks",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "difficulty": {"type": ["integer", "null"], "minimum": 1, "maximum": 3},
+                    "tag": {"type": ["string", "null"], "maxLength": 100},
+                    "fidelity_tier": {
+                        "type": ["string", "null"],
+                        "enum": ["behavioral", "protocol", "product", "boundary", None],
+                    },
+                    "include_threat_model": {"type": "boolean", "default": False},
+                    "include_ranges": {"type": "boolean", "default": False},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="benchmark_suite",
+            mitre_tactics=["Initial Access"],
+            mitre_techniques=["T1190"],
+            nist_phase="evaluation",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if argus_benchmarks_ready else "missing_dependency",
+        ),
+        Capability(
+            id="argus.inspect_benchmark",
+            project_id="argus-validation-benchmarks",
+            description="Inspect a single Argus benchmark manifest and source file listing offline by benchmark_id.",
+            risk="offline",
+            adapter="argus_benchmark_inspect",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["benchmark_id"],
+                "properties": {
+                    "benchmark_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+                },
+            },
+            max_timeout=30,
+            platform_class="benchmark_suite",
+            mitre_tactics=["Initial Access"],
+            mitre_techniques=["T1190"],
+            nist_phase="evaluation",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if argus_benchmarks_ready else "missing_dependency",
+        ),
+        # 4-5: AI Agent Attack Signatures
+        Capability(
             id="signatures.search_local_log",
             project_id="ai-agent-attack-signatures",
             description="Match supplied local log text offline against real rules from ai-agent-attack-signatures/signatures/rules.json; no network access.",
@@ -101,8 +188,18 @@ def build_declared_capabilities(
                     },
                     "tiers": {
                         "type": "array",
-                        "items": {"type": "string", "enum": ["T1", "T2", "T3"]},
+                        "items": {"type": "string", "enum": list(VALID_TIERS)},
                         "uniqueItems": True,
+                    },
+                    "frameworks": {
+                        "type": "array",
+                        "maxItems": 50,
+                        "items": {"type": "string", "minLength": 1, "maxLength": 100},
+                    },
+                    "fields": {
+                        "type": "array",
+                        "maxItems": 20,
+                        "items": {"type": "string", "minLength": 1, "maxLength": 64},
                     },
                     "include_agpl": {"type": "boolean", "default": False},
                     "include_sigma_index": {"type": "boolean", "default": False},
@@ -119,11 +216,294 @@ def build_declared_capabilities(
             runtime_status="ready" if sigs_ready else "missing_dependency",
         ),
         Capability(
+            id="signatures.list_rules",
+            project_id="ai-agent-attack-signatures",
+            description="Filter and inspect real traffic signature rules (452 MIT + optional 166 AGPL + 31 Sigma headers) offline.",
+            risk="offline",
+            adapter="signatures_catalog",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "tier": {"type": ["string", "null"], "enum": [*VALID_TIERS, None]},
+                    "framework": {"type": ["string", "null"], "maxLength": 100},
+                    "field": {"type": ["string", "null"], "maxLength": 64},
+                    "include_agpl": {"type": "boolean", "default": False},
+                    "include_sigma": {"type": "boolean", "default": False},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="detection_rules",
+            mitre_tactics=["Reconnaissance", "Initial Access"],
+            mitre_techniques=["T1595", "T1071.001"],
+            nist_phase="defense_detection",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if sigs_ready else "missing_dependency",
+        ),
+        # 6-7: OWASP APTS Conformance
+        Capability(
+            id="apts.validate_harness",
+            project_id="apts-conformance",
+            description="Validate caller-supplied JSON offline against OWASP APTS harness schemas (scenario/result/suite_result) with SHA-256 lock verification.",
+            risk="offline",
+            adapter="apts_validate",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["schema_name", "document"],
+                "properties": {
+                    "schema_name": {"type": "string", "enum": list(VALID_APTS_SCHEMAS)},
+                    "document": {"type": ["string", "object"]},
+                },
+            },
+            max_timeout=30,
+            platform_class="conformance_suite",
+            mitre_tactics=[],
+            mitre_techniques=[],
+            nist_phase="evaluation",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if apts_harness_ready else "missing_dependency",
+        ),
+        Capability(
+            id="apts.list_requirements",
+            project_id="apts-conformance",
+            description="Search and filter all 173 OWASP APTS requirements offline by query, domain, tier, classification, or ID.",
+            risk="offline",
+            adapter="apts_requirements",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "domain": {"type": ["string", "null"], "maxLength": 100},
+                    "tier": {"type": ["integer", "null"], "minimum": 1, "maximum": 3},
+                    "classification": {"type": ["string", "null"], "enum": ["MUST", "SHOULD", "MAY", None]},
+                    "id": {"type": ["string", "null"], "maxLength": 64},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="conformance_suite",
+            mitre_tactics=[],
+            mitre_techniques=[],
+            nist_phase="evaluation",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if apts_reqs_ready else "missing_dependency",
+        ),
+        # 8-10: Agentic Attack Detections
+        Capability(
+            id="detections.search_iocs",
+            project_id="agentic-attack-detections",
+            description="Search all 1,991 real indicator rows in agentic-attack-detections/iocs/indicators.csv offline.",
+            risk="offline",
+            adapter="detections_iocs",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "framework": {"type": ["string", "null"], "maxLength": 100},
+                    "type": {"type": ["string", "null"], "maxLength": 64},
+                    "confidence": {"type": ["string", "null"], "maxLength": 32},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="detection_rules",
+            mitre_tactics=["Reconnaissance", "Initial Access"],
+            mitre_techniques=["T1595", "T1071.001"],
+            nist_phase="defense_detection",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if detections_iocs_ready else "missing_dependency",
+        ),
+        Capability(
+            id="detections.search_rules",
+            project_id="agentic-attack-detections",
+            description="Search detection rule files across behaviors, frameworks, general, exposure, waf, and decoys offline.",
+            risk="offline",
+            adapter="detections_rules",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "scope": {"type": ["string", "null"], "enum": [*DETECTIONS_SCOPES, None]},
+                    "framework": {"type": ["string", "null"], "maxLength": 100},
+                    "extension": {"type": ["string", "null"], "maxLength": 16},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="detection_rules",
+            mitre_tactics=["Reconnaissance", "Initial Access"],
+            mitre_techniques=["T1595", "T1071.001"],
+            nist_phase="defense_detection",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if detections_rules_ready else "missing_dependency",
+        ),
+        Capability(
+            id="detections.read_rule",
+            project_id="agentic-attack-detections",
+            description="Read a bounded slice of a single detection rule file safely via O_NOFOLLOW + relative_to offline.",
+            risk="offline",
+            adapter="detections_read_rule",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["relative_path"],
+                "properties": {
+                    "relative_path": {"type": "string", "minLength": 3, "maxLength": 300},
+                    "offset": {"type": "integer", "minimum": 0, "maximum": 1_000_000, "default": 0},
+                    "length": {"type": "integer", "minimum": 1, "maximum": 50_000, "default": 12000},
+                },
+            },
+            max_timeout=30,
+            platform_class="detection_rules",
+            mitre_tactics=["Reconnaissance", "Initial Access"],
+            mitre_techniques=["T1595", "T1071.001"],
+            nist_phase="defense_detection",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if detections_rules_ready else "missing_dependency",
+        ),
+        # 11: Awesome-Offensive-AI-Agentic-Landscape
+        Capability(
+            id="landscape.search",
+            project_id="Awesome-Offensive-AI-Agentic-Landscape",
+            description="Parse and search bilingual Offensive AI Agentic Landscape entries (headings, pipe table rows, and bullets) offline.",
+            risk="offline",
+            adapter="landscape_search",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "section": {"type": ["string", "null"], "maxLength": 120},
+                    "language": {"type": ["string", "null"], "maxLength": 64},
+                    "kind": {"type": ["string", "null"], "enum": ["table_row", "bullet", None]},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="ai_agent_landscape",
+            mitre_tactics=["Reconnaissance"],
+            mitre_techniques=["T1593"],
+            nist_phase="planning",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if landscape_ready else "missing_dependency",
+        ),
+        # 12: Impacket Read-Only Examples Catalog
+        Capability(
+            id="impacket.list_examples",
+            project_id="impacket",
+            description="Index all 70 repo-root impacket/examples/*.py scripts strictly read-only via AST/comments; never executes scripts.",
+            risk="offline",
+            adapter="impacket_examples",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "query": {"type": "string", "maxLength": 200, "default": ""},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                },
+            },
+            max_timeout=30,
+            platform_class="protocol_library",
+            mitre_tactics=["Credential Access", "Lateral Movement", "Execution"],
+            mitre_techniques=["T1021.002", "T1558", "T1047"],
+            nist_phase="discovery",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if impacket_examples_ready else "missing_dependency",
+        ),
+        # 13: Universal Control-Plane Project Inspector
+        Capability(
+            id="arsenal.inspect_project",
+            project_id="armory",
+            description="Read-only pure-Python structural and runtime readiness inspection of any registered arsenal project (zero subprocesses).",
+            risk="offline",
+            adapter="arsenal_inspect",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["project"],
+                "properties": {
+                    "project": {"type": "string", "minLength": 1, "maxLength": 128},
+                },
+            },
+            max_timeout=30,
+            platform_class="ai_agent_landscape",
+            mitre_tactics=[],
+            mitre_techniques=[],
+            nist_phase="planning",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready",
+        ),
+        # 14: Nuclei Offline Plan Builder
+        Capability(
+            id="nuclei.plan_web_scan",
+            project_id="nuclei",
+            description="Build a deterministic bounded Nuclei argv plan offline via NucleiWeb.command() with truthful PATH/egress readiness; never contacts targets.",
+            risk="offline",
+            adapter="nuclei_plan",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["target", "template_ids"],
+                "properties": {
+                    "target": {"type": "string", "format": "uri", "pattern": "^https?://", "maxLength": 2048},
+                    "template_ids": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"},
+                    },
+                    "timeout": {"type": "integer", "minimum": 1, "maximum": 300, "default": 60},
+                    "max_requests": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+                },
+            },
+            max_timeout=30,
+            platform_class="web_scanner",
+            mitre_tactics=["Reconnaissance", "Discovery"],
+            mitre_techniques=["T1595.002"],
+            nist_phase="planning",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if nuclei_plan_ready else "missing_dependency",
+        ),
+        # 15: Nuclei Gated Active Network Capability
+        Capability(
             id="nuclei.web_scan",
             project_id="nuclei",
             description="Run pinned web-only Nuclei templates against one authorized HTTP(S) target in scoped isolation (currently gated on egress containment).",
             risk="network",
             targets=True,
+            target_kind="http_uri",
             adapter="nuclei_web",
             reviewed=False,
             network_isolation_required=True,
@@ -165,10 +545,31 @@ class Registry:
         self.unclassified: list[str] = []
         self._load()
 
+    def _is_regular_file(self, rel: Path) -> bool:
+        p = self.arsenal / rel
+        return p.is_file() and not p.is_symlink()
+
+    def _is_regular_dir(self, rel: Path) -> bool:
+        p = self.arsenal / rel
+        return p.is_dir() and not p.is_symlink()
+
     def _build_capabilities(self) -> dict[str, Capability]:
-        argus_ready = (self.arsenal / ARGUS_SCHEMA_REL).is_file() and not (self.arsenal / ARGUS_SCHEMA_REL).is_symlink()
-        sigs_ready = (self.arsenal / SIGNATURES_MIT_REL).is_file() and not (self.arsenal / SIGNATURES_MIT_REL).is_symlink()
-        return build_declared_capabilities(argus_ready=argus_ready, sigs_ready=sigs_ready)
+        apts_harness_ready = (
+            self._is_regular_file(APTS_HARNESS_DIR_REL / "schemas.lock.json")
+            and all(self._is_regular_file(APTS_HARNESS_DIR_REL / f"{s}.schema.json") for s in VALID_APTS_SCHEMAS)
+        )
+        return build_declared_capabilities(
+            argus_ready=self._is_regular_file(ARGUS_SCHEMA_REL),
+            argus_benchmarks_ready=self._is_regular_dir(ARGUS_BENCHMARKS_REL),
+            sigs_ready=self._is_regular_file(SIGNATURES_MIT_REL),
+            apts_harness_ready=apts_harness_ready,
+            apts_reqs_ready=self._is_regular_file(APTS_REQUIREMENTS_REL),
+            detections_iocs_ready=self._is_regular_file(DETECTIONS_IOCS_REL),
+            detections_rules_ready=self._is_regular_dir(DETECTIONS_ROOT_REL),
+            landscape_ready=self._is_regular_file(LANDSCAPE_README_REL),
+            impacket_examples_ready=self._is_regular_dir(IMPACKET_EXAMPLES_REL),
+            nuclei_plan_ready=True,
+        )
 
     def _load(self) -> None:
         if not self.arsenal.is_dir():
@@ -206,6 +607,7 @@ class Registry:
                 spec = CATALOG_SPECS[name]
                 docs_path = self._find_doc(name) if present else None
                 upstream_url = (self._read_git_origin(name) if present else None) or spec.upstream
+                commit_sha = self._read_git_commit(name) if present else None
                 prerequisites = list(spec.prerequisites)
                 missing_prereqs = [req for req in prerequisites if shutil.which(req) is None]
 
@@ -277,6 +679,7 @@ class Registry:
                     present_on_disk=present,
                     unclassified=False,
                     upstream=upstream_url,
+                    commit=commit_sha,
                     prerequisites=prerequisites,
                     missing_prerequisites=missing_prereqs,
                     mitre_tactics=list(spec.mitre_tactics),
@@ -287,6 +690,7 @@ class Registry:
             else:
                 docs_path = self._find_doc(name)
                 upstream_url = self._read_git_origin(name)
+                commit_sha = self._read_git_commit(name)
                 self.projects[name] = Project(
                     id=name,
                     path=str(self.arsenal / name),
@@ -301,6 +705,7 @@ class Registry:
                     present_on_disk=True,
                     unclassified=True,
                     upstream=upstream_url,
+                    commit=commit_sha,
                     prerequisites=[],
                     missing_prerequisites=[],
                     mitre_tactics=[],
@@ -327,6 +732,46 @@ class Registry:
         ssh_match = _SSH_GIT_RE.match(raw)
         if ssh_match:
             return f"https://{ssh_match.group(1)}/{ssh_match.group(2)}"
+        return None
+
+    def _read_git_commit(self, name: str) -> str | None:
+        git_dir = self.arsenal / name / ".git"
+        if git_dir.is_symlink() or not git_dir.is_dir():
+            return None
+        head_file = git_dir / "HEAD"
+        if head_file.is_symlink() or not head_file.is_file():
+            return None
+        try:
+            head = head_file.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            return None
+        if _HEX40_RE.fullmatch(head):
+            return head
+        if head.startswith("ref: "):
+            ref = head[5:].strip()
+            ref_path = git_dir / ref
+            try:
+                ref_path.resolve().relative_to(git_dir.resolve())
+            except ValueError:
+                return None
+            if not ref_path.is_symlink() and ref_path.is_file():
+                try:
+                    sha = ref_path.read_text(encoding="utf-8", errors="replace").strip()
+                    if _HEX40_RE.fullmatch(sha):
+                        return sha
+                except OSError:
+                    pass
+            packed = git_dir / "packed-refs"
+            if not packed.is_symlink() and packed.is_file():
+                try:
+                    for line in packed.read_text(encoding="utf-8", errors="replace").splitlines():
+                        if not line or line.startswith(("#", "^")):
+                            continue
+                        parts = line.split(" ", 1)
+                        if len(parts) == 2 and parts[1].strip() == ref and _HEX40_RE.fullmatch(parts[0].strip()):
+                            return parts[0].strip()
+                except OSError:
+                    return None
         return None
 
     def _find_doc(self, name: str) -> Path | None:
@@ -359,6 +804,7 @@ class Registry:
             project.review_state,
             project.execution_mode,
             project.nist_phase,
+            project.commit or "",
             *project.prerequisites,
             *project.mitre_tactics,
             *project.mitre_techniques,
@@ -379,6 +825,7 @@ class Registry:
                 capability.project_id,
                 capability.description,
                 capability.risk,
+                capability.target_kind,
                 capability.platform_class,
                 capability.nist_phase,
                 capability.review_state,
@@ -390,31 +837,149 @@ class Registry:
         ).lower()
         return query in haystack
 
+    @staticmethod
+    def _capability_summary(c: Capability) -> dict[str, Any]:
+        return {
+            "id": c.id,
+            "project_id": c.project_id,
+            "description": c.description,
+            "risk": c.risk,
+            "targets": c.targets,
+            "target_kind": c.target_kind,
+            "reviewed": c.reviewed,
+            "network_isolation_required": c.network_isolation_required,
+            "platform_class": c.platform_class,
+            "mitre_tactics": c.mitre_tactics,
+            "mitre_techniques": c.mitre_techniques,
+            "nist_phase": c.nist_phase,
+            "review_state": c.review_state,
+            "execution_mode": c.execution_mode,
+            "runtime_status": c.runtime_status,
+        }
+
+    def _validate_filters(
+        self,
+        *,
+        kind: str | None = None,
+        platform_class: str | None = None,
+        mitre_tactic: str | None = None,
+        mitre_technique: str | None = None,
+        nist_phase: str | None = None,
+        review_state: str | None = None,
+        execution_mode: str | None = None,
+        project_id: str | None = None,
+        risk: str | None = None,
+    ) -> None:
+        if kind is not None and (not isinstance(kind, str) or kind not in VALID_KINDS):
+            raise ArmoryError(f"Unknown project kind: {kind!r}. Valid kinds: {', '.join(sorted(VALID_KINDS))}")
+        if platform_class is not None and (not isinstance(platform_class, str) or platform_class not in VALID_PLATFORM_CLASSES):
+            raise ArmoryError(f"Unknown platform_class: {platform_class!r}")
+        if nist_phase is not None and (not isinstance(nist_phase, str) or nist_phase not in VALID_NIST_PHASES):
+            raise ArmoryError(f"Unknown nist_phase: {nist_phase!r}")
+        valid_any_review = VALID_REVIEW_STATES | VALID_CAPABILITY_REVIEW_STATES
+        if review_state is not None and (not isinstance(review_state, str) or review_state not in valid_any_review):
+            raise ArmoryError(f"Unknown review_state: {review_state!r}")
+        if execution_mode is not None and (not isinstance(execution_mode, str) or execution_mode not in VALID_EXECUTION_MODES):
+            raise ArmoryError(f"Unknown execution_mode: {execution_mode!r}")
+        if risk is not None and (not isinstance(risk, str) or risk not in VALID_RISKS):
+            raise ArmoryError(f"Unknown risk: {risk!r}")
+        for label, val in (
+            ("mitre_tactic", mitre_tactic),
+            ("mitre_technique", mitre_technique),
+            ("project_id", project_id),
+        ):
+            if val is not None and not isinstance(val, str):
+                raise ArmoryError(f"{label} must be a string")
+
+    @staticmethod
+    def _matches_taxonomy(
+        obj: Project | Capability,
+        *,
+        platform_class: str | None = None,
+        mitre_tactic: str | None = None,
+        mitre_technique: str | None = None,
+        nist_phase: str | None = None,
+        review_state: str | None = None,
+        execution_mode: str | None = None,
+    ) -> bool:
+        if platform_class is not None and obj.platform_class != platform_class:
+            return False
+        if nist_phase is not None and obj.nist_phase != nist_phase:
+            return False
+        if execution_mode is not None and obj.execution_mode != execution_mode:
+            return False
+        if review_state is not None:
+            # Map between project-level 'reviewed_adapter' and capability-level 'reviewed' cleanly.
+            if isinstance(obj, Capability):
+                expected = "reviewed" if review_state == "reviewed_adapter" else review_state
+                if obj.review_state != expected:
+                    return False
+            else:
+                expected = "reviewed_adapter" if review_state == "reviewed" else review_state
+                if obj.review_state != expected:
+                    return False
+        if mitre_tactic is not None:
+            t_low = mitre_tactic.lower().strip()
+            if not any(t_low in t.lower() for t in obj.mitre_tactics):
+                return False
+        if mitre_technique is not None:
+            tech_low = mitre_technique.lower().strip()
+            if not any(tech_low in t.lower() for t in obj.mitre_techniques):
+                return False
+        return True
+
     def search(
         self,
         query: str = "",
         kind: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        *,
+        platform_class: str | None = None,
+        mitre_tactic: str | None = None,
+        mitre_technique: str | None = None,
+        nist_phase: str | None = None,
+        review_state: str | None = None,
+        execution_mode: str | None = None,
+        project_id: str | None = None,
     ) -> dict[str, Any]:
         if not isinstance(query, str):
             raise ArmoryError("query must be a string")
-        if kind is not None:
-            if not isinstance(kind, str) or kind not in VALID_KINDS:
-                raise ArmoryError(
-                    f"Unknown project kind: {kind!r}. Valid kinds: {', '.join(sorted(VALID_KINDS))}"
-                )
+        self._validate_filters(
+            kind=kind,
+            platform_class=platform_class,
+            mitre_tactic=mitre_tactic,
+            mitre_technique=mitre_technique,
+            nist_phase=nist_phase,
+            review_state=review_state,
+            execution_mode=execution_mode,
+            project_id=project_id,
+        )
         limit = _validate_int_arg(limit, "limit", 1, 100)
         offset = _validate_int_arg(offset, "offset", 0)
 
         norm_query = query.lower().strip()
-        kind_projects = [p for p in self.projects.values() if not kind or p.kind == kind]
+        kind_projects = [
+            p
+            for p in self.projects.values()
+            if (not kind or p.kind == kind)
+            and (project_id is None or p.id == project_id)
+        ]
         kind_project_ids = {p.id for p in kind_projects}
 
         matches = [
             p
             for p in kind_projects
-            if not norm_query or self._project_matches(p, norm_query)
+            if self._matches_taxonomy(
+                p,
+                platform_class=platform_class,
+                mitre_tactic=mitre_tactic,
+                mitre_technique=mitre_technique,
+                nist_phase=nist_phase,
+                review_state=review_state,
+                execution_mode=execution_mode,
+            )
+            and (not norm_query or self._project_matches(p, norm_query))
         ]
         matched_ids = {p.id for p in matches}
 
@@ -423,29 +988,28 @@ class Registry:
         truncated = (offset + returned) < len(matches)
         next_offset = (offset + returned) if truncated else None
 
-        capabilities = [
-            {
-                "id": c.id,
-                "project_id": c.project_id,
-                "description": c.description,
-                "risk": c.risk,
-                "network_isolation_required": c.network_isolation_required,
-                "platform_class": c.platform_class,
-                "mitre_tactics": c.mitre_tactics,
-                "mitre_techniques": c.mitre_techniques,
-                "nist_phase": c.nist_phase,
-                "review_state": c.review_state,
-                "execution_mode": c.execution_mode,
-                "runtime_status": c.runtime_status,
-            }
-            for c in self.capabilities.values()
-            if c.project_id in kind_project_ids
-            and (
-                not norm_query
-                or self._capability_matches(c, norm_query)
-                or c.project_id in matched_ids
-            )
-        ]
+        capabilities: list[dict[str, Any]] = []
+        for c in self.capabilities.values():
+            if c.project_id == "armory":
+                # Control-plane capabilities are included when kind is None and project_id is None or 'armory'.
+                if kind is not None or (project_id is not None and project_id != "armory"):
+                    continue
+            else:
+                if c.project_id not in kind_project_ids:
+                    continue
+            if not self._matches_taxonomy(
+                c,
+                platform_class=platform_class,
+                mitre_tactic=mitre_tactic,
+                mitre_technique=mitre_technique,
+                nist_phase=nist_phase,
+                review_state=review_state,
+                execution_mode=execution_mode,
+            ):
+                continue
+            if norm_query and not (self._capability_matches(c, norm_query) or c.project_id in matched_ids):
+                continue
+            capabilities.append(self._capability_summary(c))
 
         return {
             "projects": [p.model_dump(mode="json", exclude={"path"}) for p in page],
@@ -462,6 +1026,69 @@ class Registry:
             "capabilities": capabilities,
             "boundary": "Discovery is not execution. Only reviewed capabilities are callable.",
         }
+
+    def list_capabilities(
+        self,
+        *,
+        query: str = "",
+        project_id: str | None = None,
+        risk: str | None = None,
+        platform_class: str | None = None,
+        mitre_tactic: str | None = None,
+        mitre_technique: str | None = None,
+        nist_phase: str | None = None,
+        review_state: str | None = None,
+        execution_mode: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        if not isinstance(query, str):
+            raise ArmoryError("query must be a string")
+        self._validate_filters(
+            platform_class=platform_class,
+            mitre_tactic=mitre_tactic,
+            mitre_technique=mitre_technique,
+            nist_phase=nist_phase,
+            review_state=review_state,
+            execution_mode=execution_mode,
+            project_id=project_id,
+            risk=risk,
+        )
+        limit = _validate_int_arg(limit, "limit", 1, 100)
+        offset = _validate_int_arg(offset, "offset", 0)
+
+        norm_query = query.lower().strip()
+        matched = [
+            c
+            for c in self.capabilities.values()
+            if (project_id is None or c.project_id == project_id)
+            and (risk is None or c.risk == risk)
+            and self._matches_taxonomy(
+                c,
+                platform_class=platform_class,
+                mitre_tactic=mitre_tactic,
+                mitre_technique=mitre_technique,
+                nist_phase=nist_phase,
+                review_state=review_state,
+                execution_mode=execution_mode,
+            )
+            and (not norm_query or self._capability_matches(c, norm_query))
+        ]
+        page = matched[offset : offset + limit]
+        truncated = (offset + len(page)) < len(matched)
+        return {
+            "capabilities": [self._capability_summary(c) for c in page],
+            "total_capabilities": len(self.capabilities),
+            "total_matched": len(matched),
+            "returned": len(page),
+            "offset": offset,
+            "limit": limit,
+            "truncated": truncated,
+            "next_offset": (offset + len(page)) if truncated else None,
+        }
+
+    def capability_view(self, capability_id: str) -> dict[str, Any]:
+        return self.capability(capability_id).model_dump(mode="json")
 
     def project(self, name: str) -> Project:
         try:

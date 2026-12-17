@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,7 +41,7 @@ class Jobs:
         self._lock = threading.RLock()
         self.running: dict[str, Future] = {}
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="armory-job")
-        self.adapters: AdapterRegistry = build_default_adapters(registry.arsenal)
+        self.adapters: AdapterRegistry = build_default_adapters(registry.arsenal, registry=registry)
 
     def register_adapter(self, adapter_id: str, adapter: AdapterCallable) -> None:
         self.adapters.register(adapter_id, adapter)
@@ -77,13 +78,19 @@ class Jobs:
         self.store.audit(owner, "job.submitted", {"job": job, "capability": capability_id})
         return {"job_id": job, "status": "queued", "get": {"capability": "jobs.get", "arguments": {"job_id": job}}}
 
-    def _write_result_artifact(self, workspace: Path, result: dict[str, Any]) -> None:
+    def _write_result_artifact(self, job_id: str, workspace: Path, result: dict[str, Any]) -> None:
         artifact_path = workspace / "result.json"
-        payload = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        payload_bytes = (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
         flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
         fd = os.open(artifact_path, flags, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(payload)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload_bytes)
+        digest = hashlib.sha256(payload_bytes).hexdigest()
+        self.store.record_event(
+            job_id,
+            "artifact_written",
+            {"name": "result.json", "size_bytes": len(payload_bytes), "sha256": digest},
+        )
 
     def _execute_with_timeout(self, adapter: AdapterCallable, arguments: dict, workspace: Path, timeout: int) -> dict:
         runner = ThreadPoolExecutor(max_workers=1, thread_name_prefix="armory-adapter")
@@ -114,7 +121,7 @@ class Jobs:
                 self.store.finish(job, "cancelled", error="Cancelled by owning session")
                 status = "cancelled"
             else:
-                self._write_result_artifact(workspace, result)
+                self._write_result_artifact(job, workspace, result)
                 self.store.finish(job, "succeeded", result=result)
                 status = "succeeded"
             self.store.audit(owner, "job.completed", {"job": job, "status": status})
@@ -145,10 +152,56 @@ class Jobs:
             return {"job_id": job_id, "status": "cancelled"}
         return {"job_id": job_id, "status": "cancel_requested"}
 
-    def get(self, owner: str, job_id: str) -> dict:
+    def list_artifacts(self, owner: str, job_id: str) -> list[dict[str, Any]]:
         if not isinstance(job_id, str) or len(job_id) != 32:
             raise ArmoryError("Invalid job ID")
-        return self.store.get(job_id, owner)
+        self.store.get(job_id, owner)
+        return self._scan_artifacts(job_id)
+
+    def _scan_artifacts(self, job_id: str) -> list[dict[str, Any]]:
+        job_dir = self.workspace / job_id
+        if not job_dir.is_dir() or job_dir.is_symlink():
+            return []
+        nofollow = getattr(os, "O_NOFOLLOW", 0)
+        manifest: list[dict[str, Any]] = []
+        for entry in sorted(job_dir.iterdir(), key=lambda p: p.name):
+            if entry.is_symlink() or not entry.is_file():
+                continue
+            if not _ARTIFACT_NAME_RE.fullmatch(entry.name) or ".." in entry.name:
+                continue
+            try:
+                fd = os.open(entry, os.O_RDONLY | nofollow)
+            except OSError:
+                continue
+            try:
+                st = os.fstat(fd)
+                if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_ARTIFACT_FILE_BYTES:
+                    continue
+                hasher = hashlib.sha256()
+                with os.fdopen(fd, "rb") as handle:
+                    fd = -1
+                    while chunk := handle.read(65536):
+                        hasher.update(chunk)
+                manifest.append(
+                    {
+                        "name": entry.name,
+                        "size_bytes": st.st_size,
+                        "sha256": hasher.hexdigest(),
+                    }
+                )
+            except OSError:
+                continue
+            finally:
+                if fd != -1:
+                    os.close(fd)
+        return manifest
+
+    def get(self, owner: str, job_id: str) -> dict[str, Any]:
+        if not isinstance(job_id, str) or len(job_id) != 32:
+            raise ArmoryError("Invalid job ID")
+        record = self.store.get(job_id, owner)
+        record["artifacts"] = self._scan_artifacts(job_id)
+        return record
 
     def read_artifact(
         self,
@@ -159,7 +212,7 @@ class Jobs:
         length: int = 65536,
     ) -> dict[str, Any]:
         # Enforce strict session ownership and valid 32-char job ID via Store.get().
-        self.get(owner, job_id)
+        self.store.get(job_id, owner)
         if not isinstance(name, str) or not _ARTIFACT_NAME_RE.fullmatch(name) or ".." in name:
             raise ArmoryError("Invalid artifact name")
         offset = _validate_int(offset, "offset", 0, 1_000_000)

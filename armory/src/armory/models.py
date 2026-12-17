@@ -19,6 +19,10 @@ Kind = Literal[
 VALID_KINDS: frozenset[str] = frozenset(get_args(Kind))
 
 Risk = Literal["offline", "network", "intrusive", "privileged"]
+VALID_RISKS: frozenset[str] = frozenset(get_args(Risk))
+
+TargetKind = Literal["none", "http_uri", "tcp_endpoint", "host_or_ip"]
+VALID_TARGET_KINDS: frozenset[str] = frozenset(get_args(TargetKind))
 
 PlatformClass = Literal[
     "active_directory",
@@ -35,6 +39,7 @@ PlatformClass = Literal[
     "unclassified",
     "web_scanner",
 ]
+VALID_PLATFORM_CLASSES: frozenset[str] = frozenset(get_args(PlatformClass))
 
 NistPhase = Literal[
     "planning",
@@ -44,6 +49,7 @@ NistPhase = Literal[
     "defense_detection",
     "evaluation",
 ]
+VALID_NIST_PHASES: frozenset[str] = frozenset(get_args(NistPhase))
 
 ProjectStatus = Literal[
     "missing",
@@ -62,6 +68,7 @@ RuntimeStatus = Literal[
     "prerequisites_missing",
     "unclassified",
 ]
+VALID_RUNTIME_STATUSES: frozenset[str] = frozenset(get_args(RuntimeStatus))
 
 ReviewState = Literal[
     "reviewed_adapter",
@@ -69,6 +76,10 @@ ReviewState = Literal[
     "cataloged_only",
     "unclassified",
 ]
+VALID_REVIEW_STATES: frozenset[str] = frozenset(get_args(ReviewState))
+
+CapabilityReviewState = Literal["reviewed", "gated_review", "draft"]
+VALID_CAPABILITY_REVIEW_STATES: frozenset[str] = frozenset(get_args(CapabilityReviewState))
 
 ExecutionMode = Literal[
     "none",
@@ -77,6 +88,7 @@ ExecutionMode = Literal[
     "controller_api",
     "operator_managed",
 ]
+VALID_EXECUTION_MODES: frozenset[str] = frozenset(get_args(ExecutionMode))
 
 
 @dataclass(frozen=True)
@@ -124,7 +136,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "Awesome-Offensive-AI-Agentic-Landscape": ProjectSpec(
         kind="reference",
-        summary="Curated bilingual offensive AI agentic landscape index (agents, models, skills, MCP servers, papers, benchmarks, and defenses); reference only.",
+        summary="Curated bilingual offensive AI agentic landscape index (agents, models, skills, MCP servers, papers, benchmarks, and defenses); offline landscape search adapter ready.",
         platform_class="ai_agent_landscape",
         upstream="https://github.com/Yeti-791/Awesome-Offensive-AI-Agentic-Landscape.git",
         prerequisites=(),
@@ -254,7 +266,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "agentic-attack-detections": ProjectSpec(
         kind="reference",
-        summary="Open-source detection rules, hunting queries, indicators, and cloud decoys for agentic attack frameworks.",
+        summary="Open-source detection rules, hunting queries, 1,991 indicators, and cloud decoys for agentic attack frameworks; offline IOC/rule search & reader adapters ready.",
         platform_class="detection_rules",
         upstream="https://github.com/ThreatDefence/agentic-attack-detections.git",
         prerequisites=(),
@@ -264,7 +276,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "ai-agent-attack-signatures": ProjectSpec(
         kind="reference",
-        summary="Traffic detection signatures (452 MIT + 166 AGPL rules) and behavioral features for AI pentest agents; offline log matching adapter ready.",
+        summary="Traffic detection signatures (452 MIT + 166 AGPL rules, 31 Sigma rules) and behavioral features for AI pentest agents; offline log matching & rule catalog adapters ready.",
         platform_class="detection_rules",
         upstream="https://github.com/Raven-Gt/ai-agent-attack-signatures.git",
         prerequisites=(),
@@ -284,7 +296,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "apts-conformance": ProjectSpec(
         kind="cli",
-        summary="Installable Python CLI conformance test suite for the 173-requirement OWASP Autonomous Penetration Testing Standard (APTS).",
+        summary="Installable Python CLI conformance test suite for the 173-requirement OWASP APTS; offline harness schema validation & requirement catalog adapters ready.",
         platform_class="conformance_suite",
         upstream="https://github.com/vladimirrott/apts-conformance.git",
         prerequisites=("python3",),
@@ -294,7 +306,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "argus-validation-benchmarks": ProjectSpec(
         kind="reference",
-        summary="Defense-enabled benchmark suite and JSON Schema v2 for evaluating AI pentesting agents; offline manifest validation adapter ready.",
+        summary="Defense-enabled benchmark suite (71 benchmarks, 10 threat-model apps, 1 range) and JSON Schema v2; offline manifest validation, listing & inspection adapters ready.",
         platform_class="benchmark_suite",
         upstream="https://github.com/pensarai/argus-validation-benchmarks.git",
         prerequisites=(),
@@ -344,7 +356,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "impacket": ProjectSpec(
         kind="library",
-        summary="Python network protocol library (SMB/Kerberos/DCE-RPC/LDAP); individual reviewed examples only, never generic script discovery.",
+        summary="Python network protocol library (SMB/Kerberos/DCE-RPC/LDAP); read-only catalog of 70 examples/*.py scripts ready, never executes scripts.",
         platform_class="protocol_library",
         upstream="https://github.com/fortra/impacket.git",
         prerequisites=("python3",),
@@ -374,7 +386,7 @@ CATALOG_SPECS: dict[str, ProjectSpec] = {
     ),
     "nuclei": ProjectSpec(
         kind="cli",
-        summary="Template-based vulnerability scanner; web_scan capability declared but gated on pinned binary and external egress isolation.",
+        summary="Template-based vulnerability scanner; offline argv planner (nuclei.plan_web_scan) ready while networked nuclei.web_scan remains gated on egress isolation.",
         platform_class="web_scanner",
         upstream="https://github.com/projectdiscovery/nuclei.git",
         prerequisites=("go", "nuclei"),
@@ -466,6 +478,7 @@ class Project(BaseModel):
     present_on_disk: bool = True
     unclassified: bool = False
     upstream: HttpUrl | None = None
+    commit: str | None = None
     prerequisites: list[str] = Field(default_factory=list)
     missing_prerequisites: list[str] = Field(default_factory=list)
     mitre_tactics: list[str] = Field(default_factory=list)
@@ -482,6 +495,7 @@ class Capability(BaseModel):
     description: str
     risk: Risk
     targets: bool = False
+    target_kind: TargetKind = "none"
     input_schema: dict[str, Any]
     adapter: str = Field(pattern=r"^[a-z][a-z0-9_.-]+$")
     reviewed: bool = True
@@ -491,7 +505,7 @@ class Capability(BaseModel):
     mitre_tactics: list[str] = Field(default_factory=list)
     mitre_techniques: list[str] = Field(default_factory=list)
     nist_phase: NistPhase
-    review_state: Literal["reviewed", "gated_review", "draft"] = "reviewed"
+    review_state: CapabilityReviewState = "reviewed"
     execution_mode: Literal[
         "offline_adapter",
         "scoped_network_adapter",

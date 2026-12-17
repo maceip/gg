@@ -49,12 +49,37 @@ class Service:
 
     def bindings(self, owner: str) -> dict:
         def catalog_search(data: Any) -> dict[str, Any]:
-            payload = _require_mapping(data, "catalog.search", frozenset({"query", "kind", "limit", "offset"}))
+            payload = _require_mapping(
+                data,
+                "catalog.search",
+                frozenset(
+                    {
+                        "query",
+                        "kind",
+                        "limit",
+                        "offset",
+                        "platform_class",
+                        "mitre_tactic",
+                        "mitre_technique",
+                        "nist_phase",
+                        "review_state",
+                        "execution_mode",
+                        "project_id",
+                    }
+                ),
+            )
             return self.registry.search(
                 query=payload.get("query", ""),
                 kind=payload.get("kind", None),
                 limit=payload.get("limit", 50),
                 offset=payload.get("offset", 0),
+                platform_class=payload.get("platform_class", None),
+                mitre_tactic=payload.get("mitre_tactic", None),
+                mitre_technique=payload.get("mitre_technique", None),
+                nist_phase=payload.get("nist_phase", None),
+                review_state=payload.get("review_state", None),
+                execution_mode=payload.get("execution_mode", None),
+                project_id=payload.get("project_id", None),
             )
 
         def catalog_get(data: Any) -> dict[str, Any]:
@@ -79,6 +104,47 @@ class Service:
                 length=payload.get("length", 12000),
             )
 
+        def capabilities_list(data: Any) -> dict[str, Any]:
+            payload = _require_mapping(
+                data,
+                "capabilities.list",
+                frozenset(
+                    {
+                        "query",
+                        "project_id",
+                        "risk",
+                        "platform_class",
+                        "mitre_tactic",
+                        "mitre_technique",
+                        "nist_phase",
+                        "review_state",
+                        "execution_mode",
+                        "limit",
+                        "offset",
+                    }
+                ),
+            )
+            return self.registry.list_capabilities(
+                query=payload.get("query", ""),
+                project_id=payload.get("project_id", None),
+                risk=payload.get("risk", None),
+                platform_class=payload.get("platform_class", None),
+                mitre_tactic=payload.get("mitre_tactic", None),
+                mitre_technique=payload.get("mitre_technique", None),
+                nist_phase=payload.get("nist_phase", None),
+                review_state=payload.get("review_state", None),
+                execution_mode=payload.get("execution_mode", None),
+                limit=payload.get("limit", 50),
+                offset=payload.get("offset", 0),
+            )
+
+        def capabilities_get(data: Any) -> dict[str, Any]:
+            payload = _require_mapping(data, "capabilities.get", frozenset({"capability"}))
+            capability = _require_key(payload, "capability", "capabilities.get")
+            if not isinstance(capability, str):
+                raise ArmoryError("capabilities.get 'capability' must be a string")
+            return self.registry.capability_view(capability)
+
         def capabilities_call(data: Any) -> dict[str, Any]:
             payload = _require_mapping(data, "capabilities.call", frozenset({"capability", "args"}))
             capability = _require_key(payload, "capability", "capabilities.call")
@@ -91,6 +157,11 @@ class Service:
             payload = _require_mapping(data, "jobs.get", frozenset({"job_id"}))
             job_id = _require_key(payload, "job_id", "jobs.get")
             return self.jobs.get(owner, job_id)
+
+        def jobs_cancel(data: Any) -> dict[str, Any]:
+            payload = _require_mapping(data, "jobs.cancel", frozenset({"job_id"}))
+            job_id = _require_key(payload, "job_id", "jobs.cancel")
+            return self.jobs.cancel(owner, job_id)
 
         def artifacts_read(data: Any) -> dict[str, Any]:
             payload = _require_mapping(
@@ -112,8 +183,11 @@ class Service:
             "catalog.get": catalog_get,
             "catalog.manifest": catalog_manifest,
             "docs.get": docs_get,
+            "capabilities.list": capabilities_list,
+            "capabilities.get": capabilities_get,
             "capabilities.call": capabilities_call,
             "jobs.get": jobs_get,
+            "jobs.cancel": jobs_cancel,
             "artifacts.read": artifacts_read,
         }
 
@@ -127,16 +201,42 @@ class Service:
 
     def plan(self, objective: str) -> dict:
         lower = objective.lower()
+        ready_offline = [
+            {
+                "capability": c.id,
+                "project_id": c.project_id,
+                "purpose": c.description,
+                "nist_phase": c.nist_phase,
+                "execution_mode": c.execution_mode,
+            }
+            for c in self.registry.capabilities.values()
+            if c.risk == "offline" and c.runtime_status == "ready"
+        ]
+        inspection_and_planning = [
+            item for item in ready_offline if item["nist_phase"] == "planning"
+        ]
+        gated_network = [
+            {
+                "capability": c.id,
+                "project_id": c.project_id,
+                "purpose": c.description,
+                "target_kind": c.target_kind,
+                "runtime_status": c.runtime_status,
+                "review_state": c.review_state,
+            }
+            for c in self.registry.capabilities.values()
+            if c.risk != "offline"
+        ]
         return {
             "objective": objective,
-            "available_offline": [
-                {"capability": capability.id, "purpose": capability.description}
-                for capability in self.registry.capabilities.values()
-                if capability.risk == "offline"
-            ],
+            "available_offline": ready_offline,
+            "inspection_and_planning": inspection_and_planning,
+            "gated_network": gated_network,
             "next_recon_step": [
-                "Request armory engage for the exact authorized HTTP(S) target when scoped Nuclei isolation is provisioned."
-            ] if any(term in lower for term in ("recon", "scan", "http", "web")) else [],
+                "Use nuclei.plan_web_scan offline to preview bounded argv, and request armory engage for the exact authorized HTTP(S) target once scoped Nuclei isolation is provisioned."
+            ]
+            if any(term in lower for term in ("recon", "scan", "http", "web"))
+            else [],
             "foothold": "No autonomous foothold or C2 tasking is enabled. Reviewed authenticated controller adapters are required.",
             "authority": "Only work on targets you own or have explicit permission to test. Agent recommendations are not operator authorization.",
         }
