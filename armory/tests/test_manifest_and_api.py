@@ -27,8 +27,19 @@ def test_docs_manifest_static_and_live(arsenal: Path, service):
     assert live_m["unclassified_projects"] == service.registry.unclassified
     assert len(live_m["capabilities"]) == 3
     by_id = {p["project_id"]: p for p in live_m["projects"]}
+    static_by_id = {p["project_id"]: p for p in static_m["projects"]}
     assert by_id["argus-validation-benchmarks"]["status"] == "adapter_ready"
+    assert by_id["nuclei"]["status"] == "adapter_gated"
+    assert by_id["nuclei"]["review_state"] == "gated_review"
     assert by_id["Adalanche"]["docs"] == "Adalanche/readme.MD"
+
+    # Regression: static_catalog and live_registry must agree 100% on review_state and capabilities for all 35 projects.
+    for project_id, static_entry in static_by_id.items():
+        assert static_entry["review_state"] == by_id[project_id]["review_state"], project_id
+        assert static_entry["capabilities"] == by_id[project_id]["capabilities"], project_id
+    assert static_by_id["argus-validation-benchmarks"]["review_state"] == "reviewed_adapter"
+    assert static_by_id["ai-agent-attack-signatures"]["review_state"] == "reviewed_adapter"
+    assert static_by_id["nuclei"]["review_state"] == "gated_review"
 
 
 async def test_mcp_catalog_search_pagination_and_validation(service):
@@ -87,11 +98,12 @@ async def test_sandbox_code_mode_pagination_and_manifest(service):
 
 
 def test_cli_catalog_pagination_and_manifest(arsenal: Path, tmp_path: Path):
-    # Verify CLI catalog and manifest commands without touching armory/.data by running against a minimal arsenal or checking output.
-    # Run against a tmp_path copy of two small dirs to avoid touching armory/.data!
+    # Verify read-only CLI commands never create or mutate armory/.data/.
     (tmp_path / "nuclei").mkdir()
     (tmp_path / "nuclei" / "README.md").write_text("# Nuclei\n", encoding="utf-8")
     (tmp_path / "armory").mkdir()
+    data_dir = tmp_path / "armory" / ".data"
+    assert not data_dir.exists()
 
     cat_proc = subprocess.run(
         [sys.executable, "-m", "armory.cli", "--arsenal", str(tmp_path), "catalog", "--limit", "5", "--offset", "30"],
@@ -103,6 +115,7 @@ def test_cli_catalog_pagination_and_manifest(arsenal: Path, tmp_path: Path):
     assert cat_data["total_projects"] == 35
     assert cat_data["offset"] == 30
     assert cat_data["returned"] == 5
+    assert not data_dir.exists()
 
     man_proc = subprocess.run(
         [sys.executable, "-m", "armory.cli", "--arsenal", str(tmp_path), "manifest"],
@@ -114,3 +127,15 @@ def test_cli_catalog_pagination_and_manifest(arsenal: Path, tmp_path: Path):
     assert man_data["total_projects"] == 35
     assert man_data["present_on_disk"] == 1
     assert "expansion_contract" in man_data
+    assert not data_dir.exists()
+
+    # Invalid catalog arguments exit non-zero cleanly with ArmoryError message on stderr (no traceback).
+    bad_proc = subprocess.run(
+        [sys.executable, "-m", "armory.cli", "--arsenal", str(tmp_path), "catalog", "--kind", "nonexistent"],
+        capture_output=True,
+        text=True,
+    )
+    assert bad_proc.returncode == 1
+    assert "Unknown project kind" in bad_proc.stderr
+    assert "Traceback" not in bad_proc.stderr
+    assert not data_dir.exists()

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from .models import CATALOG_SPECS
-from .registry import Registry
+from .registry import Registry, build_declared_capabilities, project_review_state
 
 EXPANSION_CONTRACT: dict[str, Any] = {
     "schema_version": "1.0",
@@ -55,25 +55,34 @@ def manifest(registry: Registry | None = None, arsenal: Path | None = None) -> d
             "expansion_contract": EXPANSION_CONTRACT,
         }
 
-    projects = [
-        {
-            "project_id": name,
-            "kind": spec.kind,
-            "platform_class": spec.platform_class,
-            "summary": spec.summary,
-            "upstream": spec.upstream,
-            "prerequisites": list(spec.prerequisites),
-            "mitre_tactics": list(spec.mitre_tactics),
-            "mitre_techniques": list(spec.mitre_techniques),
-            "nist_phase": spec.nist_phase,
-            "review_state": "cataloged_only",
-        }
-        for name, spec in sorted(CATALOG_SPECS.items())
-    ]
+    declared_caps = build_declared_capabilities()
+    caps_by_project: dict[str, list] = {}
+    for cap in declared_caps.values():
+        caps_by_project.setdefault(cap.project_id, []).append(cap)
+
+    projects = []
+    for name, spec in sorted(CATALOG_SPECS.items()):
+        project_caps = caps_by_project.get(name, [])
+        projects.append(
+            {
+                "project_id": name,
+                "kind": spec.kind,
+                "platform_class": spec.platform_class,
+                "summary": spec.summary,
+                "upstream": spec.upstream,
+                "prerequisites": list(spec.prerequisites),
+                "mitre_tactics": list(spec.mitre_tactics),
+                "mitre_techniques": list(spec.mitre_techniques),
+                "nist_phase": spec.nist_phase,
+                "review_state": project_review_state(project_caps),
+                "capabilities": sorted(c.id for c in project_caps),
+            }
+        )
     return {
         "schema_version": "1.0",
         "mode": "static_catalog",
         "total_projects": len(projects),
         "projects": projects,
+        "capabilities": [c.model_dump(mode="json") for c in declared_caps.values()],
         "expansion_contract": EXPANSION_CONTRACT,
     }

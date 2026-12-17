@@ -40,6 +40,120 @@ def _validate_int_arg(value: Any, name: str, minimum: int, maximum: int | None =
     return value
 
 
+def project_review_state(project_caps: list[Capability]) -> ReviewState:
+    if any(c.reviewed and c.review_state == "reviewed" for c in project_caps):
+        return "reviewed_adapter"
+    if any(c.review_state == "gated_review" for c in project_caps):
+        return "gated_review"
+    return "cataloged_only"
+
+
+def build_declared_capabilities(
+    *,
+    argus_ready: bool = False,
+    sigs_ready: bool = False,
+) -> dict[str, Capability]:
+    caps = [
+        Capability(
+            id="argus.validate_manifest",
+            project_id="argus-validation-benchmarks",
+            description="Validate a caller-supplied Argus v2 benchmark JSON manifest offline against benchmark-v2.schema.json; no deployment or attack.",
+            risk="offline",
+            adapter="offline_manifest",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["manifest"],
+                "properties": {
+                    "manifest": {
+                        "type": "string",
+                        "maxLength": 1_000_000,
+                        "description": "The manifest JSON text itself; not a path.",
+                    }
+                },
+            },
+            max_timeout=30,
+            platform_class="benchmark_suite",
+            mitre_tactics=["Initial Access"],
+            mitre_techniques=["T1190"],
+            nist_phase="evaluation",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if argus_ready else "missing_dependency",
+        ),
+        Capability(
+            id="signatures.search_local_log",
+            project_id="ai-agent-attack-signatures",
+            description="Match supplied local log text offline against real rules from ai-agent-attack-signatures/signatures/rules.json; no network access.",
+            risk="offline",
+            adapter="local_signatures",
+            reviewed=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["log"],
+                "properties": {
+                    "log": {
+                        "type": "string",
+                        "maxLength": 1_000_000,
+                        "description": "Log text copied by the authorized caller; never a file path.",
+                    },
+                    "tiers": {
+                        "type": "array",
+                        "items": {"type": "string", "enum": ["T1", "T2", "T3"]},
+                        "uniqueItems": True,
+                    },
+                    "include_agpl": {"type": "boolean", "default": False},
+                    "max_matches": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+                },
+            },
+            max_timeout=30,
+            platform_class="detection_rules",
+            mitre_tactics=["Reconnaissance", "Initial Access"],
+            mitre_techniques=["T1595", "T1071.001"],
+            nist_phase="defense_detection",
+            review_state="reviewed",
+            execution_mode="offline_adapter",
+            runtime_status="ready" if sigs_ready else "missing_dependency",
+        ),
+        Capability(
+            id="nuclei.web_scan",
+            project_id="nuclei",
+            description="Run pinned web-only Nuclei templates against one authorized HTTP(S) target in scoped isolation (currently gated on egress containment).",
+            risk="network",
+            targets=True,
+            adapter="nuclei_web",
+            reviewed=False,
+            network_isolation_required=True,
+            input_schema={
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["target", "authorization"],
+                "properties": {
+                    "target": {"type": "string", "format": "uri", "pattern": "^https?://", "maxLength": 2048},
+                    "authorization": {"type": "string", "description": "Exact target authorization receipt from armory engage."},
+                    "template_ids": {
+                        "type": "array",
+                        "maxItems": 20,
+                        "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"},
+                    },
+                    "timeout": {"type": "integer", "minimum": 1, "maximum": 300, "default": 60},
+                    "max_requests": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+                },
+            },
+            platform_class="web_scanner",
+            mitre_tactics=["Reconnaissance", "Discovery"],
+            mitre_techniques=["T1595.002"],
+            nist_phase="discovery",
+            review_state="gated_review",
+            execution_mode="scoped_network_adapter",
+            runtime_status="gated",
+        ),
+    ]
+    return {c.id: c for c in caps}
+
+
 class Registry:
     def __init__(self, arsenal: Path, *, strict: bool = False):
         self.arsenal = arsenal.resolve()
@@ -53,103 +167,7 @@ class Registry:
     def _build_capabilities(self) -> dict[str, Capability]:
         argus_ready = (self.arsenal / ARGUS_SCHEMA_REL).is_file() and not (self.arsenal / ARGUS_SCHEMA_REL).is_symlink()
         sigs_ready = (self.arsenal / SIGNATURES_MIT_REL).is_file() and not (self.arsenal / SIGNATURES_MIT_REL).is_symlink()
-
-        caps = [
-            Capability(
-                id="argus.validate_manifest",
-                project_id="argus-validation-benchmarks",
-                description="Validate a caller-supplied Argus v2 benchmark JSON manifest offline against benchmark-v2.schema.json; no deployment or attack.",
-                risk="offline",
-                adapter="offline_manifest",
-                input_schema={
-                    "type": "object",
-                    "additionalProperties": False,
-                    "required": ["manifest"],
-                    "properties": {
-                        "manifest": {
-                            "type": "string",
-                            "maxLength": 1_000_000,
-                            "description": "The manifest JSON text itself; not a path.",
-                        }
-                    },
-                },
-                max_timeout=30,
-                platform_class="benchmark_suite",
-                mitre_tactics=["Initial Access"],
-                mitre_techniques=["T1190"],
-                nist_phase="evaluation",
-                review_state="reviewed",
-                execution_mode="offline_adapter",
-                runtime_status="ready" if argus_ready else "missing_dependency",
-            ),
-            Capability(
-                id="signatures.search_local_log",
-                project_id="ai-agent-attack-signatures",
-                description="Match supplied local log text offline against real rules from ai-agent-attack-signatures/signatures/rules.json; no network access.",
-                risk="offline",
-                adapter="local_signatures",
-                input_schema={
-                    "type": "object",
-                    "additionalProperties": False,
-                    "required": ["log"],
-                    "properties": {
-                        "log": {
-                            "type": "string",
-                            "maxLength": 1_000_000,
-                            "description": "Log text copied by the authorized caller; never a file path.",
-                        },
-                        "tiers": {
-                            "type": "array",
-                            "items": {"type": "string", "enum": ["T1", "T2", "T3"]},
-                            "uniqueItems": True,
-                        },
-                        "include_agpl": {"type": "boolean", "default": False},
-                        "max_matches": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
-                    },
-                },
-                max_timeout=30,
-                platform_class="detection_rules",
-                mitre_tactics=["Reconnaissance", "Initial Access"],
-                mitre_techniques=["T1595", "T1071.001"],
-                nist_phase="defense_detection",
-                review_state="reviewed",
-                execution_mode="offline_adapter",
-                runtime_status="ready" if sigs_ready else "missing_dependency",
-            ),
-            Capability(
-                id="nuclei.web_scan",
-                project_id="nuclei",
-                description="Run pinned web-only Nuclei templates against one authorized HTTP(S) target in scoped isolation (currently gated on egress containment).",
-                risk="network",
-                targets=True,
-                adapter="nuclei_web",
-                network_isolation_required=True,
-                input_schema={
-                    "type": "object",
-                    "additionalProperties": False,
-                    "required": ["target", "authorization"],
-                    "properties": {
-                        "target": {"type": "string", "format": "uri", "pattern": "^https?://", "maxLength": 2048},
-                        "authorization": {"type": "string", "description": "Exact target authorization receipt from armory engage."},
-                        "template_ids": {
-                            "type": "array",
-                            "maxItems": 20,
-                            "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"},
-                        },
-                        "timeout": {"type": "integer", "minimum": 1, "maximum": 300, "default": 60},
-                        "max_requests": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
-                    },
-                },
-                platform_class="web_scanner",
-                mitre_tactics=["Reconnaissance", "Discovery"],
-                mitre_techniques=["T1595.002"],
-                nist_phase="discovery",
-                review_state="gated_review",
-                execution_mode="scoped_network_adapter",
-                runtime_status="gated",
-            ),
-        ]
-        return {c.id: c for c in caps}
+        return build_declared_capabilities(argus_ready=argus_ready, sigs_ready=sigs_ready)
 
     def _load(self) -> None:
         if not self.arsenal.is_dir():
@@ -198,7 +216,7 @@ class Registry:
                 if not present:
                     status = "missing"
                     runtime_status = "missing"
-                    review_state = "reviewed_adapter" if project_caps else "cataloged_only"
+                    review_state = project_review_state(project_caps)
                     execution_mode = (
                         project_caps[0].execution_mode
                         if project_caps
@@ -211,15 +229,21 @@ class Registry:
                         )
                     )
                 elif project_caps:
-                    status = "adapter_ready"
-                    review_state = "reviewed_adapter"
-                    execution_mode = project_caps[0].execution_mode
-                    if any(c.runtime_status == "ready" for c in project_caps):
+                    review_state = project_review_state(project_caps)
+                    ready_caps = [c for c in project_caps if c.reviewed and c.runtime_status == "ready"]
+                    gated_caps = [c for c in project_caps if c.runtime_status == "gated" or c.review_state == "gated_review"]
+                    if ready_caps:
+                        status = "adapter_ready"
                         runtime_status = "ready"
-                    elif any(c.runtime_status == "gated" for c in project_caps):
+                        execution_mode = ready_caps[0].execution_mode
+                    elif gated_caps:
+                        status = "adapter_gated"
                         runtime_status = "gated"
+                        execution_mode = gated_caps[0].execution_mode
                     else:
+                        status = "discovered"
                         runtime_status = "prerequisites_missing"
+                        execution_mode = project_caps[0].execution_mode
                 else:
                     status = (
                         "controller_required"

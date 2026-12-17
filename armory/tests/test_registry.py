@@ -67,10 +67,13 @@ def test_corrected_classifications_and_truthful_project_metadata(arsenal: Path):
     assert sigs.capabilities == ["signatures.search_local_log"]
 
     nuclei = registry.project("nuclei")
-    assert nuclei.status == "adapter_ready"
+    assert nuclei.status == "adapter_gated"
     assert nuclei.runtime_status == "gated"
+    assert nuclei.review_state == "gated_review"
     assert nuclei.execution_mode == "scoped_network_adapter"
     assert nuclei.capabilities == ["nuclei.web_scan"]
+    assert registry.capability("nuclei.web_scan").reviewed is False
+    assert registry.capability("nuclei.web_scan").review_state == "gated_review"
 
     # Every one of the 35 cataloged projects has real upstream URL and taxonomy populated, and no dead default_executable.
     assert "default_executable" not in Project.model_fields
@@ -121,6 +124,34 @@ def test_partial_checkout_missing_dirs_and_strict_mode(tmp_path: Path):
     # Strict mode still raises when directories are absent.
     with pytest.raises(ArmoryError, match="Classified project directories missing"):
         Registry(tmp_path, strict=True)
+
+
+def test_present_project_with_missing_capability_dependency_is_not_adapter_ready(tmp_path: Path):
+    # Regression: a project on disk whose adapter dataset/schema is absent must NOT report adapter_ready.
+    (tmp_path / "argus-validation-benchmarks").mkdir()
+    (tmp_path / "ai-agent-attack-signatures").mkdir()
+    (tmp_path / "nuclei").mkdir()
+
+    registry = Registry(tmp_path)
+
+    argus = registry.project("argus-validation-benchmarks")
+    assert argus.present_on_disk is True
+    assert argus.status == "discovered"
+    assert argus.runtime_status == "prerequisites_missing"
+    assert argus.review_state == "reviewed_adapter"
+    assert registry.capability("argus.validate_manifest").runtime_status == "missing_dependency"
+
+    sigs = registry.project("ai-agent-attack-signatures")
+    assert sigs.status == "discovered"
+    assert sigs.runtime_status == "prerequisites_missing"
+    assert sigs.review_state == "reviewed_adapter"
+    assert registry.capability("signatures.search_local_log").runtime_status == "missing_dependency"
+
+    nuclei = registry.project("nuclei")
+    assert nuclei.status == "adapter_gated"
+    assert nuclei.runtime_status == "gated"
+    assert nuclei.review_state == "gated_review"
+    assert registry.capability("nuclei.web_scan").reviewed is False
 
 
 def test_unclassified_directories_and_symlink_exclusion(tmp_path: Path):
@@ -274,8 +305,10 @@ def test_search_pagination_filtering_and_input_validation(arsenal: Path):
     assert {p["id"] for p in ready["projects"]} == {
         "ai-agent-attack-signatures",
         "argus-validation-benchmarks",
-        "nuclei",
     }
+
+    gated = registry.search(query="adapter_gated")
+    assert [p["id"] for p in gated["projects"]] == ["nuclei"]
 
     ad = registry.search(query="active_directory")
     assert "BloodHound" in {p["id"] for p in ad["projects"]}

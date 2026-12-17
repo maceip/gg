@@ -50,6 +50,7 @@ ProjectStatus = Literal[
     "discovered",
     "controller_required",
     "operator_managed",
+    "adapter_gated",
     "adapter_ready",
 ]
 
@@ -64,6 +65,7 @@ RuntimeStatus = Literal[
 
 ReviewState = Literal[
     "reviewed_adapter",
+    "gated_review",
     "cataloged_only",
     "unclassified",
 ]
