@@ -15,6 +15,7 @@ from ..errors import ArmoryError
 ARGUS_SCHEMA_REL = Path("argus-validation-benchmarks") / "schemas" / "benchmark-v2.schema.json"
 SIGNATURES_MIT_REL = Path("ai-agent-attack-signatures") / "signatures" / "rules.json"
 SIGNATURES_AGPL_REL = Path("ai-agent-attack-signatures") / "signatures" / "agpl" / "rules-agpl.json"
+SIGMA_RULES_REL = Path("ai-agent-attack-signatures") / "sigma" / "rules"
 VALID_TIERS = ("T1", "T2", "T3")
 
 
@@ -37,10 +38,6 @@ def _check_json_depth(doc: Any, max_depth: int = 64) -> None:
 def _format_jsonschema_error(err: jsonschema.ValidationError) -> str:
     path = ".".join(str(part) for part in err.absolute_path)
     return f"{path}: {err.message}" if path else err.message
-
-
-def _is_nonblank_str(value: Any) -> bool:
-    return isinstance(value, str) and bool(value.strip())
 
 
 class ArgusManifestValidator:
@@ -233,6 +230,45 @@ def _compile_rule(rule: dict[str, Any]) -> _CompiledRule | None:
     return None
 
 
+def _parse_sigma_header(path: Path, rel_path: str) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    meta: dict[str, Any] = {
+        "relative_path": rel_path,
+        "title": None,
+        "id": None,
+        "status": None,
+        "level": None,
+        "date": None,
+        "tags": [],
+        "logsource": {},
+    }
+    section: str | None = None
+    for raw_line in text.splitlines():
+        if not raw_line.strip() or raw_line.lstrip().startswith("#"):
+            continue
+        if not raw_line.startswith((" ", "\t")):
+            section = None
+            if ":" not in raw_line:
+                continue
+            key, val = raw_line.split(":", 1)
+            key = key.strip()
+            val = val.strip()
+            if key in {"title", "id", "status", "level", "date"}:
+                meta[key] = val.strip("\"'") if val else None
+            elif key in {"tags", "logsource"}:
+                section = key
+        elif section == "tags":
+            stripped = raw_line.strip()
+            if stripped.startswith("- "):
+                meta["tags"].append(stripped[2:].strip().strip("\"'"))
+        elif section == "logsource":
+            stripped = raw_line.strip()
+            if ":" in stripped:
+                lk, lv = stripped.split(":", 1)
+                meta["logsource"][lk.strip()] = lv.strip().strip("\"'")
+    return meta
+
+
 class LocalSignatureSearch:
     """Match supplied local log text against real rules from ai-agent-attack-signatures."""
 
@@ -240,7 +276,23 @@ class LocalSignatureSearch:
         self.arsenal = arsenal.resolve()
         self.mit_rules_path = self.arsenal / SIGNATURES_MIT_REL
         self.agpl_rules_path = self.arsenal / SIGNATURES_AGPL_REL
+        self.sigma_rules_dir = self.arsenal / SIGMA_RULES_REL
         self._cache: dict[Path, _LoadedRuleSet] = {}
+        self._sigma_cache: list[dict[str, Any]] | None = None
+
+    def list_sigma_rules(self) -> list[dict[str, Any]]:
+        if self._sigma_cache is not None:
+            return list(self._sigma_cache)
+        if not self.sigma_rules_dir.is_dir() or self.sigma_rules_dir.is_symlink():
+            return []
+        entries: list[dict[str, Any]] = []
+        for path in sorted(self.sigma_rules_dir.rglob("*.yml")):
+            if path.is_symlink() or not path.is_file():
+                continue
+            rel = str(path.relative_to(self.arsenal))
+            entries.append(_parse_sigma_header(path, rel))
+        self._sigma_cache = entries
+        return list(entries)
 
     def _load_ruleset(self, path: Path, rel_label: str) -> _LoadedRuleSet:
         if path in self._cache:
@@ -279,10 +331,33 @@ class LocalSignatureSearch:
         return loaded
 
     def __call__(self, inputs: dict[str, Any], workspace: Path) -> dict[str, Any]:
-        text = inputs["log"]
-        include_agpl = bool(inputs.get("include_agpl", False))
+        if not isinstance(inputs, dict):
+            raise ArmoryError("Signature search inputs must be a JSON object")
+        text = inputs.get("log")
+        if not isinstance(text, str):
+            raise ArmoryError("log must be a string")
+
+        include_agpl = inputs.get("include_agpl", False)
+        if not isinstance(include_agpl, bool):
+            raise ArmoryError("include_agpl must be a boolean")
+
+        include_sigma_index = inputs.get("include_sigma_index", False)
+        if not isinstance(include_sigma_index, bool):
+            raise ArmoryError("include_sigma_index must be a boolean")
+
         requested_tiers = inputs.get("tiers")
-        tiers = set(requested_tiers) if requested_tiers else set(VALID_TIERS)
+        if requested_tiers is None:
+            tiers = set(VALID_TIERS)
+        else:
+            if not isinstance(requested_tiers, list) or not requested_tiers:
+                raise ArmoryError(f"tiers must be a non-empty list from {', '.join(VALID_TIERS)}")
+            invalid_tiers = [t for t in requested_tiers if not isinstance(t, str) or t not in VALID_TIERS]
+            if invalid_tiers:
+                raise ArmoryError(
+                    f"Invalid signature tier(s): {', '.join(repr(t) for t in invalid_tiers)}. Valid tiers: {', '.join(VALID_TIERS)}"
+                )
+            tiers = set(requested_tiers)
+
         max_matches = inputs.get("max_matches", 100)
         if isinstance(max_matches, bool) or not isinstance(max_matches, int) or not 1 <= max_matches <= 500:
             raise ArmoryError("max_matches must be an integer between 1 and 500")
@@ -327,7 +402,8 @@ class LocalSignatureSearch:
                             }
                         )
 
-        return {
+        sigma_rules = self.list_sigma_rules()
+        result: dict[str, Any] = {
             "matches": matches,
             "match_count": total_match_count,
             "returned_matches": len(matches),
@@ -340,8 +416,12 @@ class LocalSignatureSearch:
                 "total_rules_loaded": sum(rs.total_rules for rs in rulesets),
                 "evaluated_rules": evaluated_rules,
                 "skipped_uncompiled_rules": sum(rs.skipped_uncompiled for rs in rulesets),
+                "sigma_rules_indexed": len(sigma_rules),
                 "tiers_included": sorted(tiers),
                 "include_agpl": include_agpl,
             },
             "effect": "Offline signature matching against ai-agent-attack-signatures rules; matches are leads, not proof of compromise.",
         }
+        if include_sigma_index:
+            result["sigma_rules"] = sigma_rules
+        return result

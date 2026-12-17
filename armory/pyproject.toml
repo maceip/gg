@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Authorization-aware local Code Mode MCP arsenal control plane"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = [
   "mcp>=1.26,<2",
   "pydantic>=2.11,<3",

@@ -154,6 +154,15 @@ def main() -> None:
     catalog.add_argument("--limit", type=int, default=50)
     catalog.add_argument("--offset", type=int, default=0)
     commands.add_parser("manifest")
+    source_cmd = commands.add_parser("source")
+    source_sub = source_cmd.add_subparsers(dest="source_command", required=True)
+    source_add = source_sub.add_parser("add")
+    source_add.add_argument("--name", required=True)
+    source_add.add_argument("--url", required=True)
+    source_add.add_argument("--commit", required=True)
+    source_add.add_argument("--init-submodules", action="store_true", default=False)
+    source_verify = source_sub.add_parser("verify")
+    source_verify.add_argument("--name", required=True)
     args = parser.parse_args()
 
     if args.command == "init":
@@ -191,6 +200,30 @@ def main() -> None:
         except ArmoryError as exc:
             print(f"error: {exc}", file=sys.stderr)
             sys.exit(1)
+        return
+
+    if args.command == "source":
+        from .acquire import Sources
+        from .storage import Store
+
+        store = Store(arsenal_root / "armory" / ".data")
+        try:
+            sources = Sources(arsenal_root, store)
+            if args.source_command == "add":
+                out = sources.add(
+                    args.url,
+                    args.name,
+                    args.commit,
+                    init_submodules=args.init_submodules,
+                )
+            else:
+                out = sources.verify(args.name)
+            print(json.dumps(out, indent=2))
+        except ArmoryError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            sys.exit(1)
+        finally:
+            store.close()
         return
 
     ws_token: str | None = None

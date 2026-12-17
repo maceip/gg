@@ -105,6 +105,7 @@ def build_declared_capabilities(
                         "uniqueItems": True,
                     },
                     "include_agpl": {"type": "boolean", "default": False},
+                    "include_sigma_index": {"type": "boolean", "default": False},
                     "max_matches": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
                 },
             },
