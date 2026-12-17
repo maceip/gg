@@ -46,7 +46,7 @@ async def test_offline_job_through_service(service):
     code = (
         'const job = await armory.capabilities.call("argus.validate_manifest", {manifest: "{}"}); '
         'let current = await armory.jobs.get(job.job_id); '
-        'for(let i=0;i<50 && current.status === "queued";i++){ current = await armory.jobs.get(job.job_id); } '
+        'for(let i=0;i<70 && (current.status === "queued" || current.status === "running");i++){ current = await armory.jobs.get(job.job_id); } '
         'return current;'
     )
     result = await service.execute('test', code)
@@ -55,13 +55,15 @@ async def test_offline_job_through_service(service):
     assert result['result']['result']['valid'] is False
 
 
-def test_local_signature_search():
+def test_local_signature_search(arsenal):
     from pathlib import Path
     from armory.adapters.offline import LocalSignatureSearch
-    search = LocalSignatureSearch()
+    search = LocalSignatureSearch(arsenal)
     assert search({'log': 'nothing here'}, Path('.'))['matches'] == []
-    matched = search({'log': 'Authorization: Bearer redacted'}, Path('.'))
-    assert matched['match_count'] == 1
+    matched = search({'log': 'User-Agent: @mixedbread-ai/unstructured\nGET /doesnotexist_probe HTTP/1.1'}, Path('.'))
+    assert matched['match_count'] >= 2
+    assert matched['dataset']['total_rules_loaded'] == 452
+    assert any(m['signature_id'] == 'IOC-001' for m in matched['matches'])
 
 
 def test_nuclei_command_is_bounded_argv():

@@ -4,9 +4,25 @@ import json, os, signal, subprocess, sys, threading
 from .errors import ArmoryError
 
 SDK_DECLARATIONS = """declare namespace armory {
- interface CatalogEntry {id:string; kind:string; status:string; summary:string}
+ interface CatalogEntry {
+  id:string; kind:string; platform_class:string; status:string; runtime_status:string;
+  review_state:string; execution_mode:string; present_on_disk:boolean; unclassified:boolean;
+  summary:string; docs:string|null; upstream:string|null;
+  prerequisites:string[]; missing_prerequisites:string[];
+  mitre_tactics:string[]; mitre_techniques:string[]; nist_phase:string; capabilities:string[];
+ }
+ interface CatalogSearchResult {
+  projects:CatalogEntry[]; capabilities:object[];
+  total_projects:number; total_matched:number; count:number;
+  offset:number; limit:number; returned:number; truncated:boolean; next_offset:number|null;
+  missing_projects:string[]; unclassified_projects:string[]; boundary:string;
+ }
  interface Receipt {job_id:string; status:string}
- const catalog:{search(query?:string,kind?:string|null,limit?:number):{projects:CatalogEntry[];capabilities:object[];count:number};get(project:string):object};
+ const catalog:{
+  search(query?:string,kind?:string|null,limit?:number,offset?:number):CatalogSearchResult;
+  get(project:string):CatalogEntry;
+  manifest():object;
+ };
  const docs:{get(project:string,offset?:number,length?:number):{content:string;total_characters:number}};
  const capabilities:{call(capability:string,args:object):Receipt};
  const jobs:{get(jobId:string):object};

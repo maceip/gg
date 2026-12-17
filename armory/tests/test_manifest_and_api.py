@@ -1,0 +1,116 @@
+"""Tests for docs_manifest, CLI, MCP API, and QuickJS pagination wiring."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from armory import docs_manifest
+from armory.api import make_server
+from armory.sandbox import SDK_DECLARATIONS
+
+
+def test_docs_manifest_static_and_live(arsenal: Path, service):
+    static_m = docs_manifest.manifest()
+    assert static_m["mode"] == "static_catalog"
+    assert static_m["total_projects"] == 35
+    assert "expansion_contract" in static_m
+    assert "Awesome-Offensive-AI-Agentic-Landscape" in {p["project_id"] for p in static_m["projects"]}
+
+    expected_total = 35 + len(service.registry.unclassified)
+    live_m = docs_manifest.manifest(service.registry)
+    assert live_m["mode"] == "live_registry"
+    assert live_m["total_projects"] == expected_total
+    assert live_m["present_on_disk"] == expected_total
+    assert live_m["missing_projects"] == []
+    assert live_m["unclassified_projects"] == service.registry.unclassified
+    assert len(live_m["capabilities"]) == 3
+    by_id = {p["project_id"]: p for p in live_m["projects"]}
+    assert by_id["argus-validation-benchmarks"]["status"] == "adapter_ready"
+    assert by_id["Adalanche"]["docs"] == "Adalanche/readme.MD"
+
+
+async def test_mcp_catalog_search_pagination_and_validation(service):
+    app = make_server(service, owner="test-mcp")
+    # Inspect tool schema exported via MCP
+    from mcp.types import ListToolsRequest, CallToolRequest, CallToolRequestParams
+
+    list_handler = app.request_handlers[ListToolsRequest]
+    list_res = await list_handler(ListToolsRequest(method="tools/list"))
+    tools_by_name = {t.name: t for t in list_res.root.tools}
+    search_props = tools_by_name["armory_catalog_search"].inputSchema["properties"]
+    assert search_props["limit"]["default"] == 50
+    assert search_props["offset"]["default"] == 0
+    assert "cli" in search_props["kind"]["enum"]
+
+    call_handler = app.request_handlers[CallToolRequest]
+    page1_res = await call_handler(
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(
+                name="armory_catalog_search",
+                arguments={"limit": 10, "offset": 30},
+            ),
+        )
+    )
+    # MCP low-level server wraps dict return as TextContent JSON or structuredContent
+    expected_total = len(service.registry.projects)
+    assert not page1_res.root.isError
+    payload = json.loads(page1_res.root.content[0].text)
+    assert payload["total_projects"] == expected_total
+    assert payload["offset"] == 30
+    assert payload["returned"] == expected_total - 30
+    assert payload["truncated"] is False
+
+
+async def test_sandbox_code_mode_pagination_and_manifest(service):
+    assert "offset?:number" in SDK_DECLARATIONS
+    expected_total = len(service.registry.projects)
+    tail_offset = expected_total - 5
+    code = (
+        f'const page = await armory.catalog.search("", null, 5, {tail_offset}); '
+        'const nuclei = await armory.catalog.get("nuclei"); '
+        'const manifest = await armory.catalog.manifest(); '
+        'return {returned: page.returned, truncated: page.truncated, ids: page.projects.map(p => p.id), '
+        'nucleiUpstream: nuclei.upstream, manifestCount: manifest.total_projects};'
+    )
+    res = await service.execute("test-cm", code, sdk=True)
+    assert res["ok"], res
+    val = res["result"]
+    assert val["returned"] == 5
+    assert val["truncated"] is False
+    assert val["ids"] == sorted(service.registry.projects)[tail_offset:]
+    assert val["nucleiUpstream"] == "https://github.com/projectdiscovery/nuclei.git"
+    assert val["manifestCount"] == expected_total
+    assert "CatalogSearchResult" in res["sdk_declarations"]
+
+
+def test_cli_catalog_pagination_and_manifest(arsenal: Path, tmp_path: Path):
+    # Verify CLI catalog and manifest commands without touching armory/.data by running against a minimal arsenal or checking output.
+    # Run against a tmp_path copy of two small dirs to avoid touching armory/.data!
+    (tmp_path / "nuclei").mkdir()
+    (tmp_path / "nuclei" / "README.md").write_text("# Nuclei\n", encoding="utf-8")
+    (tmp_path / "armory").mkdir()
+
+    cat_proc = subprocess.run(
+        [sys.executable, "-m", "armory.cli", "--arsenal", str(tmp_path), "catalog", "--limit", "5", "--offset", "30"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    cat_data = json.loads(cat_proc.stdout)
+    assert cat_data["total_projects"] == 35
+    assert cat_data["offset"] == 30
+    assert cat_data["returned"] == 5
+
+    man_proc = subprocess.run(
+        [sys.executable, "-m", "armory.cli", "--arsenal", str(tmp_path), "manifest"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    man_data = json.loads(man_proc.stdout)
+    assert man_data["total_projects"] == 35
+    assert man_data["present_on_disk"] == 1
+    assert "expansion_contract" in man_data

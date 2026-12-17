@@ -2,6 +2,7 @@
 from __future__ import annotations
 import asyncio
 from pathlib import Path
+from . import docs_manifest
 from .errors import ArmoryError
 from .registry import Registry
 from .policy import Policy
@@ -11,18 +12,20 @@ from .storage import Store
 
 
 class Service:
-    def __init__(self, arsenal: Path):
+    def __init__(self, arsenal: Path, *, data_dir: Path | None = None, strict: bool = False):
         self.arsenal = arsenal
-        self.registry = Registry(arsenal)
-        self.store = Store(arsenal / "armory" / ".data")
+        self.registry = Registry(arsenal, strict=strict)
+        state_root = data_dir if data_dir is not None else (arsenal / "armory" / ".data")
+        self.store = Store(state_root)
         self.policy = Policy(self.store)
-        self.jobs = Jobs(self.store, self.policy, self.registry, arsenal / "armory" / ".data" / "workspaces")
+        self.jobs = Jobs(self.store, self.policy, self.registry, state_root / "workspaces")
         self.sandbox = Sandbox()
 
     def bindings(self, owner: str) -> dict:
         return {
             "catalog.search": lambda data: self.registry.search(**data),
-            "catalog.get": lambda data: self.registry.project(data["project"]).model_dump(mode="json", exclude={"path", "upstream"}),
+            "catalog.get": lambda data: self.registry.project(data["project"]).model_dump(mode="json", exclude={"path"}),
+            "catalog.manifest": lambda data: docs_manifest.manifest(self.registry),
             "docs.get": lambda data: self.registry.read_doc(**data),
             "capabilities.call": lambda data: self.jobs.submit(owner, data["capability"], data["args"]),
             "jobs.get": lambda data: self.jobs.get(owner, data["job_id"]),

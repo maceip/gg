@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import jsonschema
-from .adapters import ArgusManifestValidator, LocalSignatureSearch, NucleiWeb
+from .adapters import AdapterCallable, AdapterRegistry, build_default_adapters
 from .errors import ArmoryError
 from .storage import Store
 from .policy import Policy
@@ -20,11 +20,10 @@ class Jobs:
         self.workspace.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.running: dict[str, object] = {}
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="armory-job")
-        self.adapters = {
-            "offline_manifest": ArgusManifestValidator(),
-            "local_signatures": LocalSignatureSearch(),
-            "nuclei_web": NucleiWeb(registry.arsenal),
-        }
+        self.adapters: AdapterRegistry = build_default_adapters(registry.arsenal)
+
+    def register_adapter(self, adapter_id: str, adapter: AdapterCallable) -> None:
+        self.adapters.register(adapter_id, adapter)
 
     def submit(self, owner: str, capability_id: str, arguments: dict) -> dict:
         capability = self.registry.capability(capability_id)

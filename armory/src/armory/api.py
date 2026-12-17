@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 from mcp.server.lowlevel import Server
 from mcp.types import CallToolResult, TextContent, Tool
+from .models import VALID_KINDS
 from .service import Service
 
 
@@ -10,7 +11,7 @@ def make_server(service: Service, owner: str="studio-local") -> Server:
     app=Server("armory",version="0.1.0",instructions="Discovery is not execution. Active actions require explicit operator authorization. Use armory code to compose bounded capability calls.")
     schemas={
       "armory_code_execute":{"type":"object","additionalProperties":False,"required":["code"],"properties":{"code":{"type":"string","maxLength":200000},"sdk":{"type":"boolean","default":False}}},
-      "armory_catalog_search":{"type":"object","additionalProperties":False,"properties":{"query":{"type":"string","maxLength":200},"kind":{"type":["string","null"]},"limit":{"type":"integer","minimum":1,"maximum":100,"default":30}}},
+      "armory_catalog_search":{"type":"object","additionalProperties":False,"properties":{"query":{"type":"string","maxLength":200},"kind":{"type":["string","null"],"enum":[*sorted(VALID_KINDS),None]},"limit":{"type":"integer","minimum":1,"maximum":100,"default":50},"offset":{"type":"integer","minimum":0,"default":0}}},
       "armory_capability_call":{"type":"object","additionalProperties":False,"required":["capability","arguments"],"properties":{"capability":{"type":"string"},"arguments":{"type":"object"}}},
       "armory_job_get":{"type":"object","additionalProperties":False,"required":["job_id"],"properties":{"job_id":{"type":"string","minLength":32,"maxLength":32}}},
       "armory_job_cancel":{"type":"object","additionalProperties":False,"required":["job_id"],"properties":{"job_id":{"type":"string","minLength":32,"maxLength":32}}},

@@ -7,7 +7,7 @@ const __binding=globalThis.__armory_binding;
 delete globalThis.__armory_binding;
 const __call=(name,value)=>JSON.parse(__binding(name,JSON.stringify(value===undefined?{}:value)));
 const armory=Object.freeze({
- catalog:Object.freeze({search:(query='',kind=null,limit=30)=>__call('catalog.search',{query,kind,limit}),get:(project)=>__call('catalog.get',{project})}),
+ catalog:Object.freeze({search:(query='',kind=null,limit=50,offset=0)=>__call('catalog.search',{query,kind,limit,offset}),get:(project)=>__call('catalog.get',{project}),manifest:()=>__call('catalog.manifest',{})}),
  docs:Object.freeze({get:(project,offset=0,length=12000)=>__call('docs.get',{project,offset,length})}),
  capabilities:Object.freeze({call:(capability,args)=>__call('capabilities.call',{capability,args})}),
  jobs:Object.freeze({get:(job_id)=>__call('jobs.get',{job_id})}),
