@@ -11,7 +11,7 @@ const armory=Object.freeze({
  docs:Object.freeze({get:(project,offset=0,length=12000)=>__call('docs.get',{project,offset,length})}),
  capabilities:Object.freeze({call:(capability,args)=>__call('capabilities.call',{capability,args})}),
  jobs:Object.freeze({get:(job_id)=>__call('jobs.get',{job_id})}),
- artifacts:Object.freeze({read:(job_id)=>__call('artifacts.read',{job_id})})
+ artifacts:Object.freeze({read:(job_id,name='result.json',offset=0,length=65536)=>__call('artifacts.read',{job_id,name,offset,length})})
 });
 (async()=>{try{
  const value=await(async()=>{ USER_SOURCE

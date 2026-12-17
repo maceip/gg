@@ -1,14 +1,30 @@
 """Durable capability jobs executed through one policy-approved path."""
 from __future__ import annotations
-import json
+
 from concurrent.futures import ThreadPoolExecutor
+import json
+import os
 from pathlib import Path
+import re
+from typing import Any
+
 import jsonschema
+
 from .adapters import AdapterCallable, AdapterRegistry, build_default_adapters
 from .errors import ArmoryError
-from .storage import Store
 from .policy import Policy
 from .registry import Registry
+from .storage import Store
+
+_ARTIFACT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def _validate_int(value: Any, name: str, minimum: int, maximum: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ArmoryError(f"{name} must be an integer")
+    if not minimum <= value <= maximum:
+        raise ArmoryError(f"{name} must be between {minimum} and {maximum}")
+    return value
 
 
 class Jobs:
@@ -43,6 +59,14 @@ class Jobs:
         self.store.audit(owner, "job.submitted", {"job": job, "capability": capability_id})
         return {"job_id": job, "status": "queued", "get": {"capability": "jobs.get", "arguments": {"job_id": job}}}
 
+    def _write_result_artifact(self, workspace: Path, result: dict[str, Any]) -> None:
+        artifact_path = workspace / "result.json"
+        payload = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(artifact_path, flags, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+
     def _run(self, owner: str, job: str, capability_id: str, arguments: dict, workspace: Path) -> None:
         if not self.store.claim(job, owner):
             return
@@ -52,17 +76,24 @@ class Jobs:
                 self.store.finish(job, "cancelled", error="Cancelled by owning session")
                 status = "cancelled"
             else:
+                self._write_result_artifact(workspace, result)
                 self.store.finish(job, "succeeded", result=result)
                 status = "succeeded"
             self.store.audit(owner, "job.completed", {"job": job, "status": status})
         except Exception as exc:
-            self.store.finish(job, "failed", error=str(exc) if isinstance(exc, ArmoryError) else "Adapter execution failed; see service diagnostics")
+            self.store.finish(
+                job,
+                "failed",
+                error=str(exc) if isinstance(exc, ArmoryError) else "Adapter execution failed; see service diagnostics",
+            )
             self.store.audit(owner, "job.failed", {"job": job})
         finally:
             if workspace.exists() and not any(workspace.iterdir()):
                 workspace.rmdir()
 
     def cancel(self, owner: str, job_id: str) -> dict:
+        if not isinstance(job_id, str) or len(job_id) != 32:
+            raise ArmoryError("Invalid job ID")
         if not self.store.request_cancel(job_id, owner):
             self.store.get(job_id, owner)
             return {"job_id": job_id, "status": "not_cancellable"}
@@ -75,6 +106,48 @@ class Jobs:
         if not isinstance(job_id, str) or len(job_id) != 32:
             raise ArmoryError("Invalid job ID")
         return self.store.get(job_id, owner)
+
+    def read_artifact(
+        self,
+        owner: str,
+        job_id: str,
+        name: str = "result.json",
+        offset: int = 0,
+        length: int = 65536,
+    ) -> dict[str, Any]:
+        # Enforce strict session ownership and valid 32-char job ID via Store.get().
+        self.get(owner, job_id)
+        if not isinstance(name, str) or not _ARTIFACT_NAME_RE.fullmatch(name) or ".." in name:
+            raise ArmoryError("Invalid artifact name")
+        offset = _validate_int(offset, "offset", 0, 1_000_000)
+        length = _validate_int(length, "length", 1, 100_000)
+
+        job_dir = (self.workspace / job_id).resolve()
+        raw_path = self.workspace / job_id / name
+        if not job_dir.is_dir():
+            raise ArmoryError(f"No artifacts available for job {job_id}")
+        if raw_path.is_symlink():
+            raise ArmoryError("Artifact cannot be a symlink")
+        if not raw_path.is_file():
+            raise ArmoryError(f"Artifact not found for job {job_id}: {name}")
+
+        resolved = raw_path.resolve()
+        try:
+            resolved.relative_to(job_dir)
+            data = resolved.read_text(encoding="utf-8", errors="replace")
+        except (OSError, ValueError) as exc:
+            raise ArmoryError("Artifact cannot be safely read") from exc
+
+        chunk = data[offset : offset + length]
+        return {
+            "job_id": job_id,
+            "name": name,
+            "offset": offset,
+            "length": len(chunk),
+            "total_characters": len(data),
+            "truncated": (offset + len(chunk)) < len(data),
+            "content": chunk,
+        }
 
     def close(self) -> None:
         for future in list(self.running.values()):

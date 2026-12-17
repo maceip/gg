@@ -17,6 +17,10 @@ SDK_DECLARATIONS = """declare namespace armory {
   offset:number; limit:number; returned:number; truncated:boolean; next_offset:number|null;
   missing_projects:string[]; unclassified_projects:string[]; boundary:string;
  }
+ interface ArtifactChunk {
+  job_id:string; name:string; offset:number; length:number;
+  total_characters:number; truncated:boolean; content:string;
+ }
  interface Receipt {job_id:string; status:string}
  const catalog:{
   search(query?:string,kind?:string|null,limit?:number,offset?:number):CatalogSearchResult;
@@ -26,7 +30,7 @@ SDK_DECLARATIONS = """declare namespace armory {
  const docs:{get(project:string,offset?:number,length?:number):{content:string;total_characters:number}};
  const capabilities:{call(capability:string,args:object):Receipt};
  const jobs:{get(jobId:string):object};
- const artifacts:{read(jobId:string):object};
+ const artifacts:{read(jobId:string,name?:string,offset?:number,length?:number):ArtifactChunk};
 }
 export {};
 """
