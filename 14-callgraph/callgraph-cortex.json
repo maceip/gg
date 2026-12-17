@@ -1,0 +1,1298 @@
+{
+  "mode": "cortex-hero",
+  "sourceDir": "13-reconstituted",
+  "totalNodes": 33,
+  "totalEdges": 70,
+  "rawNodes": 260,
+  "rawEdges": 358,
+  "nodes": [
+    {
+      "id": "cli_main",
+      "d2Id": "cli_main",
+      "d2Path": "control_plane.cli_main",
+      "domain": "control_plane",
+      "group": "CLI",
+      "label": "jetskictl CLI",
+      "subtitle": "2 funcs",
+      "hero": false,
+      "memberCount": 2,
+      "members": [
+        "cmd/jetskictl.firstArg",
+        "cmd/jetskictl.main"
+      ],
+      "inDegree": 0,
+      "outDegree": 2
+    },
+    {
+      "id": "cli_member",
+      "d2Id": "cli_member",
+      "d2Path": "control_plane.cli_member",
+      "domain": "control_plane",
+      "group": "CLI",
+      "label": "jetskictl member",
+      "hero": false,
+      "memberCount": 1,
+      "members": [
+        "cmd/jetskictl.memberCmd"
+      ],
+      "inDegree": 1,
+      "outDegree": 8
+    },
+    {
+      "id": "cli_serve",
+      "d2Id": "cli_serve",
+      "d2Path": "control_plane.cli_serve",
+      "domain": "control_plane",
+      "group": "CLI",
+      "label": "jetskictl serve",
+      "subtitle": "6 funcs",
+      "hero": true,
+      "memberCount": 6,
+      "members": [
+        "cmd/jetskictl.call",
+        "cmd/jetskictl.envBool",
+        "cmd/jetskictl.envOr",
+        "cmd/jetskictl.logf",
+        "cmd/jetskictl.models",
+        "cmd/jetskictl.serve"
+      ],
+      "inDegree": 2,
+      "outDegree": 7
+    },
+    {
+      "id": "cli_wire",
+      "d2Id": "cli_wire",
+      "d2Path": "control_plane.cli_wire",
+      "domain": "control_plane",
+      "group": "CLI",
+      "label": "buildManager",
+      "hero": false,
+      "memberCount": 1,
+      "members": [
+        "cmd/jetskictl.buildManager"
+      ],
+      "inDegree": 1,
+      "outDegree": 5
+    },
+    {
+      "id": "ls_http",
+      "d2Id": "ls_http",
+      "d2Path": "control_plane.ls_http",
+      "domain": "control_plane",
+      "group": "Control Plane",
+      "label": "Connect-JSON Handler",
+      "subtitle": "8 funcs",
+      "hero": false,
+      "memberCount": 8,
+      "members": [
+        "language_server.(Server).Handler",
+        "language_server.(Server).Methods",
+        "language_server.(Server).dispatch",
+        "language_server.(Server).logf",
+        "language_server.New",
+        "language_server.orEmpty",
+        "language_server.writeError",
+        "language_server.writeJSON"
+      ],
+      "inDegree": 1,
+      "outDegree": 1
+    },
+    {
+      "id": "ls_invoke",
+      "d2Id": "ls_invoke",
+      "d2Path": "control_plane.ls_invoke",
+      "domain": "control_plane",
+      "group": "Control Plane",
+      "label": "Server.invoke (RPC)",
+      "subtitle": "6 funcs",
+      "hero": true,
+      "memberCount": 6,
+      "members": [
+        "language_server.(Server).invoke",
+        "language_server.number",
+        "language_server.parseSpecs",
+        "language_server.str",
+        "language_server.strOr",
+        "language_server.stringsOf"
+      ],
+      "inDegree": 1,
+      "outDegree": 9
+    },
+    {
+      "id": "cortex_branch",
+      "d2Id": "cortex_branch",
+      "d2Path": "cortex_core.cortex_branch",
+      "domain": "cortex_core",
+      "group": "Cascade Manager",
+      "label": "Fork \u0026 RevertToStep",
+      "subtitle": "2 funcs",
+      "hero": false,
+      "memberCount": 2,
+      "members": [
+        "cortex.(Manager).ForkConversation",
+        "cortex.(Manager).RevertToStep"
+      ],
+      "inDegree": 1,
+      "outDegree": 2
+    },
+    {
+      "id": "cortex_config_tiers",
+      "d2Id": "cortex_config_tiers",
+      "d2Path": "cortex_core.cortex_config_tiers",
+      "domain": "cortex_core",
+      "group": "Cortex State",
+      "label": "CascadeConfig \u0026 Tiers",
+      "subtitle": "10 funcs",
+      "hero": false,
+      "memberCount": 10,
+      "members": [
+        "cortex/config.(CascadeConfig).ResolvedModelTier",
+        "cortex/config.Default",
+        "cortex/modelutils.(ErrNoModelForTier).Error",
+        "cortex/modelutils.(ErrParentUnspecified).Error",
+        "cortex/modelutils.(ErrUnsupportedModel).Error",
+        "cortex/modelutils.FormatModelTier",
+        "cortex/modelutils.ModelTierConfigFromTieredConfig",
+        "cortex/modelutils.ParseModelTier",
+        "cortex/modelutils.ResolveModelTierFromConfig",
+        "cortex/modelutils.cfgOrErr"
+      ],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "cortex_interact",
+      "d2Id": "cortex_interact",
+      "d2Path": "cortex_core.cortex_interact",
+      "domain": "cortex_core",
+      "group": "Cascade Manager",
+      "label": "HandleUserInteraction",
+      "subtitle": "2 funcs",
+      "hero": true,
+      "memberCount": 2,
+      "members": [
+        "cortex.(Manager).HandleUserInteraction",
+        "cortex.(Manager).NewAgentConversation"
+      ],
+      "inDegree": 2,
+      "outDegree": 2
+    },
+    {
+      "id": "cortex_mgr_init",
+      "d2Id": "cortex_mgr_init",
+      "d2Path": "cortex_core.cortex_mgr_init",
+      "domain": "cortex_core",
+      "group": "Cascade Manager",
+      "label": "Manager Wiring",
+      "subtitle": "6 funcs",
+      "hero": false,
+      "memberCount": 6,
+      "members": [
+        "cortex.(Manager).Config",
+        "cortex.(Manager).Engine",
+        "cortex.(Manager).RemoteArmed",
+        "cortex.(Manager).SetRemoteBoard",
+        "cortex.NewManager",
+        "cortex.NewManagerWithBoard"
+      ],
+      "inDegree": 3,
+      "outDegree": 5
+    },
+    {
+      "id": "cortex_planexecute",
+      "d2Id": "cortex_planexecute",
+      "d2Path": "cortex_core.cortex_planexecute",
+      "domain": "cortex_core",
+      "group": "Cortex State",
+      "label": "PlanExecute State",
+      "subtitle": "8 funcs",
+      "hero": false,
+      "memberCount": 8,
+      "members": [
+        "cortex/core/planexecute.(Executor).EnterPlanMode",
+        "cortex/core/planexecute.(Executor).ExitPlanMode",
+        "cortex/core/planexecute.(Executor).Handback",
+        "cortex/core/planexecute.(Executor).Handoff",
+        "cortex/core/planexecute.(Executor).InvocationsSinceHandoff",
+        "cortex/core/planexecute.(Executor).Review",
+        "cortex/core/planexecute.AllowAll",
+        "cortex/core/planexecute.New"
+      ],
+      "inDegree": 1,
+      "outDegree": 0
+    },
+    {
+      "id": "cortex_prompt_parse",
+      "d2Id": "cortex_prompt_parse",
+      "d2Path": "cortex_core.cortex_prompt_parse",
+      "domain": "cortex_core",
+      "group": "Cortex Engine",
+      "label": "Prompt \u0026 ToolCall Parser",
+      "subtitle": "8 funcs",
+      "hero": false,
+      "memberCount": 8,
+      "members": [
+        "cortex.(Engine).SystemPrompt",
+        "cortex.(Engine).trace",
+        "cortex.New",
+        "cortex.ParseToolCalls",
+        "cortex.jsonMarshal",
+        "cortex.jsonUnmarshal",
+        "cortex.normalize",
+        "cortex.renderResult"
+      ],
+      "inDegree": 2,
+      "outDegree": 1
+    },
+    {
+      "id": "cortex_runturn",
+      "d2Id": "cortex_runturn",
+      "d2Path": "cortex_core.cortex_runturn",
+      "domain": "cortex_core",
+      "group": "Cortex Engine",
+      "label": "Engine.RunTurn",
+      "hero": true,
+      "memberCount": 1,
+      "members": [
+        "cortex.(Engine).RunTurn"
+      ],
+      "inDegree": 1,
+      "outDegree": 5
+    },
+    {
+      "id": "cortex_subagent_api",
+      "d2Id": "cortex_subagent_api",
+      "d2Path": "cortex_core.cortex_subagent_api",
+      "domain": "cortex_core",
+      "group": "Cascade Manager",
+      "label": "Invoke \u0026 Manage Subagents",
+      "subtitle": "3 funcs",
+      "hero": true,
+      "memberCount": 3,
+      "members": [
+        "cortex.(Manager).InvokeSubagent",
+        "cortex.(Manager).ManageSubagents",
+        "cortex.remoteMission"
+      ],
+      "inDegree": 1,
+      "outDegree": 4
+    },
+    {
+      "id": "cortex_swarm_api",
+      "d2Id": "cortex_swarm_api",
+      "d2Path": "cortex_core.cortex_swarm_api",
+      "domain": "cortex_core",
+      "group": "Cascade Manager",
+      "label": "Swarm \u0026 Board RPCs",
+      "subtitle": "8 funcs",
+      "hero": false,
+      "memberCount": 8,
+      "members": [
+        "cortex.(Manager).BoardPost",
+        "cortex.(Manager).BoardRead",
+        "cortex.(Manager).CostTokens",
+        "cortex.(Manager).EnsureSwarm",
+        "cortex.(Manager).InviteMember",
+        "cortex.(Manager).IsAllFullyIdle",
+        "cortex.(Manager).Shutdown",
+        "cortex.(Manager).SwarmStatus"
+      ],
+      "inDegree": 1,
+      "outDegree": 3
+    },
+    {
+      "id": "cortex_traj_api",
+      "d2Id": "cortex_traj_api",
+      "d2Path": "cortex_core.cortex_traj_api",
+      "domain": "cortex_core",
+      "group": "Cascade Manager",
+      "label": "Trajectory API",
+      "subtitle": "6 funcs",
+      "hero": false,
+      "memberCount": 6,
+      "members": [
+        "cortex.(Manager).ConversationSummary",
+        "cortex.(Manager).DeleteTrajectory",
+        "cortex.(Manager).GetTrajectory",
+        "cortex.(Manager).LoadTrajectory",
+        "cortex.(Manager).ResidentTrajectoryCount",
+        "cortex.(Manager).SaveTrajectory"
+      ],
+      "inDegree": 2,
+      "outDegree": 1
+    },
+    {
+      "id": "cortex_trajectory",
+      "d2Id": "cortex_trajectory",
+      "d2Path": "cortex_core.cortex_trajectory",
+      "domain": "cortex_core",
+      "group": "Cortex State",
+      "label": "Trajectory Store",
+      "subtitle": "12 funcs",
+      "hero": false,
+      "memberCount": 12,
+      "members": [
+        "cortex/trajectory.(Step).IsTerminal",
+        "cortex/trajectory.(Trajectory).Append",
+        "cortex/trajectory.(Trajectory).Count",
+        "cortex/trajectory.(Trajectory).Delete",
+        "cortex/trajectory.(Trajectory).Last",
+        "cortex/trajectory.(Trajectory).RevertPreview",
+        "cortex/trajectory.(Trajectory).RevertToStep",
+        "cortex/trajectory.(Trajectory).Save",
+        "cortex/trajectory.(Trajectory).Snapshot",
+        "cortex/trajectory.Load",
+        "cortex/trajectory.New",
+        "cortex/trajectory.ResidentCount"
+      ],
+      "inDegree": 4,
+      "outDegree": 0
+    },
+    {
+      "id": "gw_adapters",
+      "d2Id": "gw_adapters",
+      "d2Path": "gateway.gw_adapters",
+      "domain": "gateway",
+      "group": "Model Gateway",
+      "label": "Gateway Adapters",
+      "subtitle": "2 funcs",
+      "hero": false,
+      "memberCount": 2,
+      "members": [
+        "cmd/jetskictl.(gatewayModel).Complete",
+        "cmd/jetskictl.(promptsAdapter).CompleteJudgePrompt"
+      ],
+      "inDegree": 2,
+      "outDegree": 1
+    },
+    {
+      "id": "gw_catalog",
+      "d2Id": "gw_catalog",
+      "d2Path": "gateway.gw_catalog",
+      "domain": "gateway",
+      "group": "Model Gateway",
+      "label": "HTTPModel.Catalog",
+      "subtitle": "4 funcs",
+      "hero": false,
+      "memberCount": 4,
+      "members": [
+        "gateway.(HTTPModel).Catalog",
+        "gateway.(HTTPModel).anthropicCatalog",
+        "gateway.(HTTPModel).geminiCatalog",
+        "gateway.(HTTPModel).openaiCatalog"
+      ],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "gw_codecs",
+      "d2Id": "gw_codecs",
+      "d2Path": "gateway.gw_codecs",
+      "domain": "gateway",
+      "group": "Model Gateway",
+      "label": "OpenAI · Anthropic · Gemini",
+      "subtitle": "14 funcs",
+      "hero": false,
+      "memberCount": 14,
+      "members": [
+        "gateway.(HTTPModel).ConfigureTLS",
+        "gateway.(HTTPModel).TLSFromEnv",
+        "gateway.(HTTPModel).anthropicComplete",
+        "gateway.(HTTPModel).geminiComplete",
+        "gateway.(HTTPModel).openaiComplete",
+        "gateway.(HTTPModel).trace",
+        "gateway.DetectProvider",
+        "gateway.New",
+        "gateway.NewWithSpec",
+        "gateway.NewWithTiers",
+        "gateway.TiersFromEnv",
+        "gateway.orDefault",
+        "gateway.splitSpec",
+        "gateway.truncate"
+      ],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "gw_complete",
+      "d2Id": "gw_complete",
+      "d2Path": "gateway.gw_complete",
+      "domain": "gateway",
+      "group": "Model Gateway",
+      "label": "HTTPModel.Complete",
+      "subtitle": "3 funcs",
+      "hero": true,
+      "memberCount": 3,
+      "members": [
+        "gateway.(HTTPModel).Complete",
+        "gateway.(HTTPModel).resolveModel",
+        "gateway.envOfTier"
+      ],
+      "inDegree": 1,
+      "outDegree": 1
+    },
+    {
+      "id": "admin_overrides",
+      "d2Id": "admin_overrides",
+      "d2Path": "policy_safety.admin_overrides",
+      "domain": "policy_safety",
+      "group": "Governance",
+      "label": "Admin Overrides",
+      "subtitle": "9 funcs",
+      "hero": false,
+      "memberCount": 9,
+      "members": [
+        "admin_controls.(ErrCertPair).Error",
+        "admin_controls.(Settings).HasGovernanceControls",
+        "admin_controls.(Settings).HasPolicyControls",
+        "admin_controls.(Settings).IsURLAdminBlocked",
+        "admin_controls.(Settings).MultiagentDisabled",
+        "admin_controls.(Settings).OverrideCascadeConfig",
+        "admin_controls.Load",
+        "admin_controls.LoadJSON",
+        "admin_controls.boolOr"
+      ],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "fp_shell",
+      "d2Id": "fp_shell",
+      "d2Path": "policy_safety.fp_shell",
+      "domain": "policy_safety",
+      "group": "FastPath",
+      "label": "ClassifyShell",
+      "hero": false,
+      "memberCount": 1,
+      "members": [
+        "cortex/policyguardian/fastpath.(Fastpath).ClassifyShell"
+      ],
+      "inDegree": 0,
+      "outDegree": 1
+    },
+    {
+      "id": "fp_vet",
+      "d2Id": "fp_vet",
+      "d2Path": "policy_safety.fp_vet",
+      "domain": "policy_safety",
+      "group": "FastPath",
+      "label": "VetFileWrite \u0026 Checks",
+      "subtitle": "11 funcs",
+      "hero": false,
+      "memberCount": 11,
+      "members": [
+        "cortex/policyguardian/fastpath.(Fastpath).DataFlowCheck",
+        "cortex/policyguardian/fastpath.(Fastpath).DestructionCheck",
+        "cortex/policyguardian/fastpath.(Fastpath).HasDownloadedCodeExec",
+        "cortex/policyguardian/fastpath.(Fastpath).HasUserConstraint",
+        "cortex/policyguardian/fastpath.(Fastpath).VetCommand",
+        "cortex/policyguardian/fastpath.(Fastpath).VetFileWrite",
+        "cortex/policyguardian/fastpath.Default",
+        "cortex/policyguardian/fastpath.HasDotDotSegment",
+        "cortex/policyguardian/fastpath.programName",
+        "cortex/policyguardian/fastpath.shellSplit",
+        "cortex/policyguardian/fastpath.startsWithAny"
+      ],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "pg_guardian",
+      "d2Id": "pg_guardian",
+      "d2Path": "policy_safety.pg_guardian",
+      "domain": "policy_safety",
+      "group": "Safety Gate",
+      "label": "Guardian.Check",
+      "subtitle": "6 funcs",
+      "hero": true,
+      "memberCount": 6,
+      "members": [
+        "cortex/policyguardian.(GuardVerdict).String",
+        "cortex/policyguardian.(Guardian).Check",
+        "cortex/policyguardian.New",
+        "cortex/policyguardian.PrefilterSeverity",
+        "cortex/policyguardian.argString",
+        "cortex/policyguardian.orDefault"
+      ],
+      "inDegree": 3,
+      "outDegree": 2
+    },
+    {
+      "id": "vetting_judge",
+      "d2Id": "vetting_judge",
+      "d2Path": "policy_safety.vetting_judge",
+      "domain": "policy_safety",
+      "group": "Safety Gate",
+      "label": "Vetting.AskJudge",
+      "subtitle": "4 funcs",
+      "hero": true,
+      "memberCount": 4,
+      "members": [
+        "cortex/vetting.(Suite).AskJudge",
+        "cortex/vetting.(Suite).JudgeDestruction",
+        "cortex/vetting.New",
+        "cortex/vetting.isJudgeApproval"
+      ],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "swarm_abbstore",
+      "d2Id": "swarm_abbstore",
+      "d2Path": "swarm.swarm_abbstore",
+      "domain": "swarm",
+      "group": "Native Swarm",
+      "label": "ABBStore (outbox.sh)",
+      "subtitle": "56 funcs",
+      "hero": true,
+      "memberCount": 56,
+      "members": [
+        "cortex/core/native_swarm/board/abbstore.(Client).Block",
+        "cortex/core/native_swarm/board/abbstore.(Client).Call",
+        "cortex/core/native_swarm/board/abbstore.(Client).CallCtx",
+        "cortex/core/native_swarm/board/abbstore.(Client).Claim",
+        "cortex/core/native_swarm/board/abbstore.(Client).Done",
+        "cortex/core/native_swarm/board/abbstore.(Client).InviteMember",
+        "cortex/core/native_swarm/board/abbstore.(Client).Join",
+        "cortex/core/native_swarm/board/abbstore.(Client).Key",
+        "cortex/core/native_swarm/board/abbstore.(Client).MakeTask",
+        "cortex/core/native_swarm/board/abbstore.(Client).Note",
+        "cortex/core/native_swarm/board/abbstore.(Client).Release",
+        "cortex/core/native_swarm/board/abbstore.(Client).Renew",
+        "cortex/core/native_swarm/board/abbstore.(Client).TaskState",
+        "cortex/core/native_swarm/board/abbstore.(Client).URL",
+        "cortex/core/native_swarm/board/abbstore.(Client).WaitReady",
+        "cortex/core/native_swarm/board/abbstore.(Client).WhoAmI",
+        "cortex/core/native_swarm/board/abbstore.(OpError).Error",
+        "cortex/core/native_swarm/board/abbstore.(Store).AddMember",
+        "cortex/core/native_swarm/board/abbstore.(Store).AdminClient",
+        "cortex/core/native_swarm/board/abbstore.(Store).Coordinator",
+        "cortex/core/native_swarm/board/abbstore.(Store).MarkKilled",
+        "cortex/core/native_swarm/board/abbstore.(Store).MessageCount",
+        "cortex/core/native_swarm/board/abbstore.(Store).Messages",
+        "cortex/core/native_swarm/board/abbstore.(Store).Post",
+        "cortex/core/native_swarm/board/abbstore.(Store).Read",
+        "cortex/core/native_swarm/board/abbstore.(Store).Roster",
+        "cortex/core/native_swarm/board/abbstore.(Store).SetCoordinator",
+        "cortex/core/native_swarm/board/abbstore.(Store).Swarm",
+        "cortex/core/native_swarm/board/abbstore.(Store).UnreadCount",
+        "cortex/core/native_swarm/board/abbstore.(Store).adopt",
+        "cortex/core/native_swarm/board/abbstore.(Store).call",
+        "cortex/core/native_swarm/board/abbstore.(Store).chanCount",
+        "cortex/core/native_swarm/board/abbstore.(Store).channelList",
+        "cortex/core/native_swarm/board/abbstore.(Store).fetchFrom",
+        "cortex/core/native_swarm/board/abbstore.(Store).nextIDem",
+        "cortex/core/native_swarm/board/abbstore.(Store).persist",
+        "cortex/core/native_swarm/board/abbstore.(Store).persistLocked",
+        "cortex/core/native_swarm/board/abbstore.IsCode",
+        "cortex/core/native_swarm/board/abbstore.IsFenceLost",
+        "cortex/core/native_swarm/board/abbstore.IsKilled",
+        "cortex/core/native_swarm/board/abbstore.IsNoneReady",
+        "cortex/core/native_swarm/board/abbstore.NewClient",
+        "cortex/core/native_swarm/board/abbstore.Open",
+        "cortex/core/native_swarm/board/abbstore.boardTitle",
+        "cortex/core/native_swarm/board/abbstore.decode",
+        "cortex/core/native_swarm/board/abbstore.decodeKind",
+        "cortex/core/native_swarm/board/abbstore.doCallCtx",
+        "cortex/core/native_swarm/board/abbstore.loadState",
+        "cortex/core/native_swarm/board/abbstore.parseID",
+        "cortex/core/native_swarm/board/abbstore.rInt",
+        "cortex/core/native_swarm/board/abbstore.rList",
+        "cortex/core/native_swarm/board/abbstore.rMap",
+        "cortex/core/native_swarm/board/abbstore.rStr",
+        "cortex/core/native_swarm/board/abbstore.roleOr",
+        "cortex/core/native_swarm/board/abbstore.slug",
+        "cortex/core/native_swarm/board/abbstore.sortedKeys"
+      ],
+      "inDegree": 6,
+      "outDegree": 1
+    },
+    {
+      "id": "swarm_backend",
+      "d2Id": "swarm_backend",
+      "d2Path": "swarm.swarm_backend",
+      "domain": "swarm",
+      "group": "Native Swarm",
+      "label": "ChooseBackend",
+      "hero": false,
+      "memberCount": 1,
+      "members": [
+        "cortex/core/native_swarm/nativeswarm.ChooseBackend"
+      ],
+      "inDegree": 1,
+      "outDegree": 2
+    },
+    {
+      "id": "swarm_hub",
+      "d2Id": "swarm_hub",
+      "d2Path": "swarm.swarm_hub",
+      "domain": "swarm",
+      "group": "Subagents",
+      "label": "Subagents.Hub (128 cap)",
+      "subtitle": "14 funcs",
+      "hero": true,
+      "memberCount": 14,
+      "members": [
+        "cortex/subagents.(Decision).ShouldSpawn",
+        "cortex/subagents.(Hub).Count",
+        "cortex/subagents.(Hub).Get",
+        "cortex/subagents.(Hub).IsKilled",
+        "cortex/subagents.(Hub).Kill",
+        "cortex/subagents.(Hub).KillAll",
+        "cortex/subagents.(Hub).List",
+        "cortex/subagents.(Hub).MarkKilled",
+        "cortex/subagents.(Hub).Spawn",
+        "cortex/subagents.(Spec).Validate",
+        "cortex/subagents.Decide",
+        "cortex/subagents.NewHub",
+        "cortex/subagents.isReservedTier",
+        "cortex/subagents.splitWords"
+      ],
+      "inDegree": 4,
+      "outDegree": 2
+    },
+    {
+      "id": "swarm_member",
+      "d2Id": "swarm_member",
+      "d2Path": "swarm.swarm_member",
+      "domain": "swarm",
+      "group": "Native Swarm",
+      "label": "Remote Member Loop",
+      "subtitle": "17 funcs",
+      "hero": false,
+      "memberCount": 17,
+      "members": [
+        "cmd/jetskictl.(memberRunner).RunTask",
+        "cortex/core/native_swarm/member.(FuncRunner).RunTask",
+        "cortex/core/native_swarm/member.(Member).Actor",
+        "cortex/core/native_swarm/member.(Member).BoardID",
+        "cortex/core/native_swarm/member.(Member).Run",
+        "cortex/core/native_swarm/member.(Member).establish",
+        "cortex/core/native_swarm/member.(Member).renewLoop",
+        "cortex/core/native_swarm/member.(Member).setIdentity",
+        "cortex/core/native_swarm/member.(Member).settleFailure",
+        "cortex/core/native_swarm/member.(Member).settleSuccess",
+        "cortex/core/native_swarm/member.(Member).waitReady",
+        "cortex/core/native_swarm/member.(Member).work",
+        "cortex/core/native_swarm/member.(memberState).save",
+        "cortex/core/native_swarm/member.New",
+        "cortex/core/native_swarm/member.killedErr",
+        "cortex/core/native_swarm/member.sleepCtx",
+        "cortex/core/native_swarm/member.truncate"
+      ],
+      "inDegree": 1,
+      "outDegree": 2
+    },
+    {
+      "id": "swarm_memboard",
+      "d2Id": "swarm_memboard",
+      "d2Path": "swarm.swarm_memboard",
+      "domain": "swarm",
+      "group": "Native Swarm",
+      "label": "Memory Board",
+      "subtitle": "17 funcs",
+      "hero": false,
+      "memberCount": 17,
+      "members": [
+        "cortex/core/native_swarm/board.(Board).AddMember",
+        "cortex/core/native_swarm/board.(Board).Coordinator",
+        "cortex/core/native_swarm/board.(Board).MarkKilled",
+        "cortex/core/native_swarm/board.(Board).MessageCount",
+        "cortex/core/native_swarm/board.(Board).Messages",
+        "cortex/core/native_swarm/board.(Board).Post",
+        "cortex/core/native_swarm/board.(Board).Read",
+        "cortex/core/native_swarm/board.(Board).Roster",
+        "cortex/core/native_swarm/board.(Board).SetCoordinator",
+        "cortex/core/native_swarm/board.(Board).Swarm",
+        "cortex/core/native_swarm/board.(Board).UnreadCount",
+        "cortex/core/native_swarm/board.(Member).Live",
+        "cortex/core/native_swarm/board.(Member).MarkKilled",
+        "cortex/core/native_swarm/board.(Member).Sees",
+        "cortex/core/native_swarm/board.(RateLimiter).Allow",
+        "cortex/core/native_swarm/board.New",
+        "cortex/core/native_swarm/board.NewRateLimiter"
+      ],
+      "inDegree": 7,
+      "outDegree": 0
+    },
+    {
+      "id": "tools_builtins",
+      "d2Id": "tools_builtins",
+      "d2Path": "tools.tools_builtins",
+      "domain": "tools",
+      "group": "Tools",
+      "label": "read · write · search · exec",
+      "subtitle": "6 funcs",
+      "hero": false,
+      "memberCount": 6,
+      "members": [
+        "cortex/tools.argstr",
+        "cortex/tools.listDir",
+        "cortex/tools.readFile",
+        "cortex/tools.runCommand",
+        "cortex/tools.search",
+        "cortex/tools.writeFile"
+      ],
+      "inDegree": 1,
+      "outDegree": 1
+    },
+    {
+      "id": "tools_dispatch",
+      "d2Id": "tools_dispatch",
+      "d2Path": "tools.tools_dispatch",
+      "domain": "tools",
+      "group": "Tools",
+      "label": "Tools.Dispatch",
+      "subtitle": "5 funcs",
+      "hero": true,
+      "memberCount": 5,
+      "members": [
+        "cortex/tools.(Registry).Dispatch",
+        "cortex/tools.(Registry).Names",
+        "cortex/tools.(Registry).Register",
+        "cortex/tools.(Registry).resolve",
+        "cortex/tools.New"
+      ],
+      "inDegree": 5,
+      "outDegree": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "cli_main",
+      "to": "cli_member",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cli_main",
+      "to": "cli_serve",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 3
+    },
+    {
+      "from": "cli_member",
+      "to": "cli_serve",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 3
+    },
+    {
+      "from": "cli_member",
+      "to": "cortex_config_tiers",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_member",
+      "to": "cortex_mgr_init",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "cli_member",
+      "to": "gw_codecs",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "cli_member",
+      "to": "pg_guardian",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_member",
+      "to": "swarm_member",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "cli_member",
+      "to": "tools_dispatch",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_member",
+      "to": "vetting_judge",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_serve",
+      "to": "cli_wire",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cli_serve",
+      "to": "gw_catalog",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_serve",
+      "to": "gw_codecs",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 4
+    },
+    {
+      "from": "cli_serve",
+      "to": "ls_http",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 2
+    },
+    {
+      "from": "cli_serve",
+      "to": "pg_guardian",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_serve",
+      "to": "tools_dispatch",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_serve",
+      "to": "vetting_judge",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_wire",
+      "to": "cortex_config_tiers",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_wire",
+      "to": "cortex_mgr_init",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 3
+    },
+    {
+      "from": "cli_wire",
+      "to": "swarm_abbstore",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 2,
+      "interfaceName": "board.Store",
+      "interfaces": [
+        "board.Store"
+      ]
+    },
+    {
+      "from": "cli_wire",
+      "to": "swarm_backend",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cli_wire",
+      "to": "swarm_memboard",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 1,
+      "interfaceName": "board.Store",
+      "interfaces": [
+        "board.Store"
+      ]
+    },
+    {
+      "from": "cortex_branch",
+      "to": "cortex_traj_api",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cortex_branch",
+      "to": "cortex_trajectory",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 6
+    },
+    {
+      "from": "cortex_interact",
+      "to": "cortex_runturn",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cortex_interact",
+      "to": "cortex_trajectory",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 3
+    },
+    {
+      "from": "cortex_mgr_init",
+      "to": "admin_overrides",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_mgr_init",
+      "to": "cortex_planexecute",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cortex_mgr_init",
+      "to": "cortex_prompt_parse",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cortex_mgr_init",
+      "to": "swarm_hub",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_mgr_init",
+      "to": "swarm_memboard",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_prompt_parse",
+      "to": "tools_dispatch",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_runturn",
+      "to": "cortex_prompt_parse",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 4
+    },
+    {
+      "from": "cortex_runturn",
+      "to": "cortex_trajectory",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "cortex_runturn",
+      "to": "gw_adapters",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 1,
+      "interfaceName": "cortex.Model",
+      "interfaces": [
+        "cortex.Model"
+      ]
+    },
+    {
+      "from": "cortex_runturn",
+      "to": "pg_guardian",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "cortex_runturn",
+      "to": "tools_dispatch",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_subagent_api",
+      "to": "admin_overrides",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_subagent_api",
+      "to": "swarm_abbstore",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 5,
+      "interfaceName": "board.Store, cortex.RemoteBoard",
+      "interfaces": [
+        "board.Store",
+        "cortex.RemoteBoard"
+      ]
+    },
+    {
+      "from": "cortex_subagent_api",
+      "to": "swarm_hub",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 4
+    },
+    {
+      "from": "cortex_subagent_api",
+      "to": "swarm_memboard",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 3,
+      "interfaceName": "board.Store",
+      "interfaces": [
+        "board.Store"
+      ]
+    },
+    {
+      "from": "cortex_swarm_api",
+      "to": "swarm_abbstore",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 10,
+      "interfaceName": "board.Store, cortex.RemoteBoard",
+      "interfaces": [
+        "board.Store",
+        "cortex.RemoteBoard"
+      ]
+    },
+    {
+      "from": "cortex_swarm_api",
+      "to": "swarm_hub",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "cortex_swarm_api",
+      "to": "swarm_memboard",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 9,
+      "interfaceName": "board.Store",
+      "interfaces": [
+        "board.Store"
+      ]
+    },
+    {
+      "from": "cortex_traj_api",
+      "to": "cortex_trajectory",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 6
+    },
+    {
+      "from": "fp_shell",
+      "to": "fp_vet",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 2
+    },
+    {
+      "from": "gw_adapters",
+      "to": "gw_complete",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 2
+    },
+    {
+      "from": "gw_complete",
+      "to": "gw_codecs",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 4
+    },
+    {
+      "from": "ls_http",
+      "to": "ls_invoke",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_branch",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_config_tiers",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_interact",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_mgr_init",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_subagent_api",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_swarm_api",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 6
+    },
+    {
+      "from": "ls_invoke",
+      "to": "cortex_traj_api",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 5
+    },
+    {
+      "from": "ls_invoke",
+      "to": "gw_catalog",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "ls_invoke",
+      "to": "swarm_hub",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 1
+    },
+    {
+      "from": "pg_guardian",
+      "to": "fp_vet",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 3
+    },
+    {
+      "from": "pg_guardian",
+      "to": "vetting_judge",
+      "kind": "interface",
+      "crossDomain": false,
+      "weight": 1,
+      "interfaceName": "policyguardian.Judge",
+      "interfaces": [
+        "policyguardian.Judge"
+      ]
+    },
+    {
+      "from": "swarm_abbstore",
+      "to": "swarm_memboard",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 2
+    },
+    {
+      "from": "swarm_backend",
+      "to": "swarm_abbstore",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "swarm_backend",
+      "to": "swarm_memboard",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 1
+    },
+    {
+      "from": "swarm_hub",
+      "to": "swarm_abbstore",
+      "kind": "interface",
+      "crossDomain": false,
+      "weight": 1,
+      "interfaceName": "board.Store",
+      "interfaces": [
+        "board.Store"
+      ]
+    },
+    {
+      "from": "swarm_hub",
+      "to": "swarm_memboard",
+      "kind": "interface",
+      "crossDomain": false,
+      "weight": 1,
+      "interfaceName": "board.Store",
+      "interfaces": [
+        "board.Store"
+      ]
+    },
+    {
+      "from": "swarm_member",
+      "to": "cortex_interact",
+      "kind": "call",
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "swarm_member",
+      "to": "swarm_abbstore",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 23
+    },
+    {
+      "from": "tools_builtins",
+      "to": "tools_dispatch",
+      "kind": "call",
+      "crossDomain": false,
+      "weight": 4
+    },
+    {
+      "from": "tools_dispatch",
+      "to": "tools_builtins",
+      "kind": "ref",
+      "crossDomain": false,
+      "weight": 5
+    },
+    {
+      "from": "vetting_judge",
+      "to": "gw_adapters",
+      "kind": "interface",
+      "crossDomain": true,
+      "weight": 1,
+      "interfaceName": "vetting.Completer",
+      "interfaces": [
+        "vetting.Completer"
+      ]
+    }
+  ]
+}

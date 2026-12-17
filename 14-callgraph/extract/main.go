@@ -274,7 +274,9 @@ func main() {
 	srcDir := flag.String("src", "../13-reconstituted", "Path to 13-reconstituted Go module")
 	themePath := flag.String("theme", "theme.json", "Path to JSON theme file")
 	outJSON := flag.String("json", "callgraph.json", "Output JSON path")
-	outD2 := flag.String("d2", "callgraph.d2", "Output D2 path")
+	outD2 := flag.String("d2", "callgraph-full.d2", "Output full D2 path")
+	outHeroJSON := flag.String("hero-json", "callgraph-cortex.json", "Output Cortex-hero JSON path")
+	outHeroD2 := flag.String("hero-d2", "callgraph-cortex.d2", "Output Cortex-hero D2 path")
 	flag.Parse()
 
 	themeBytes, err := os.ReadFile(*themePath)
@@ -740,8 +742,25 @@ func main() {
 		}
 	}
 
-	fmt.Printf("Extracted %d packages, %d nodes, %d edges (%d cross-pkg, %d cross-domain)\n",
-		len(pkgList), len(nodes), len(edges), crossPkg, crossDom)
+	// Generate Cortex-hero quotient graph (JSON + D2)
+	hg := buildHeroGraph(cg)
+	if *outHeroJSON != "" {
+		hjb, err := json.MarshalIndent(hg, "", "  ")
+		if err != nil {
+			fatal(err)
+		}
+		if err := os.WriteFile(*outHeroJSON, hjb, 0o644); err != nil {
+			fatal(err)
+		}
+	}
+	if *outHeroD2 != "" {
+		if err := writeHeroD2(*outHeroD2, hg, theme); err != nil {
+			fatal(err)
+		}
+	}
+
+	fmt.Printf("Extracted %d packages, %d nodes, %d edges (%d cross-pkg, %d cross-domain) -> Hero: %d nodes, %d edges\n",
+		len(pkgList), len(nodes), len(edges), crossPkg, crossDom, hg.TotalNodes, hg.TotalEdges)
 	for _, ps := range pkgList {
 		fmt.Printf("  %-38s  domain=%-14s  files=%d  nodes=%3d (exported=%2d, internal=%2d)\n",
 			ps.Pkg, ps.Domain, ps.Files, ps.NodeCount, ps.Exported, ps.Unexported)

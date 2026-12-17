@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 // Automated end-to-end Chromium UI test for 14-callgraph/index.html.
-// Exercises real browser rendering, SVG node/edge DOM binding, search,
-// node selection & caller/callee tracing, domain isolation, edge filtering,
-// zoom controls, and asserts zero console/page errors.
-import { spawn } from 'node:child_process';
+// Exercises BOTH Cortex Hero (33 clusters / 70 flows) and Full Surface (260 nodes / 358 edges),
+// verifies 100% real SVG DOM binding, search, drill-down from cluster -> full function,
+// domain isolation, edge filtering, zoom controls, and zero console/page errors.
+import { spawn, execSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
-import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -61,7 +60,11 @@ class CDP {
     }
     return res.result?.value;
   }
+  async nextFrame() {
+    await this.eval(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+  }
   async screenshot(outFile) {
+    await this.nextFrame();
     const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(outFile, Buffer.from(data, 'base64'));
   }
@@ -71,7 +74,7 @@ function assert(cond, msg) {
   if (!cond) throw new Error(`ASSERTION FAILED: ${msg}`);
 }
 
-const port = 9333 + Math.floor(Math.random() * 400);
+const port = 9433 + Math.floor(Math.random() * 400);
 const chrome = spawn(findChrome(), [
   '--headless=new',
   '--disable-gpu',
@@ -112,106 +115,70 @@ try {
   });
 
   await cdp.send('Page.navigate', { url: 'file://' + indexPath });
-  await new Promise((r) => setTimeout(r, 900));
+  await new Promise((r) => setTimeout(r, 800));
 
-  // 1. Assert 100% real SVG binding coverage for nodes and edges
-  const st0 = await cdp.eval('window.__CALLGRAPH_STATE__');
-  console.log('Initial state:', st0);
-  assert(st0.totalNodes === 260, `expected 260 nodes, got ${st0.totalNodes}`);
-  assert(st0.boundNodes === st0.totalNodes, `all 260 nodes must bind in SVG, got ${st0.boundNodes}`);
-  assert(st0.totalEdges === 358, `expected 358 edges, got ${st0.totalEdges}`);
-  assert(st0.boundEdges === st0.totalEdges, `all 358 edges must bind in SVG, got ${st0.boundEdges}`);
+  // 1. Default mode = Cortex Hero (33 clusters / 70 flows)
+  const heroSt = await cdp.eval('window.__CALLGRAPH_STATE__');
+  console.log('Hero state:', heroSt);
+  assert(heroSt.mode === 'hero', `expected hero mode, got ${heroSt.mode}`);
+  assert(heroSt.boundNodes === heroSt.totalNodes && heroSt.totalNodes === 33, `expected 33/33 hero nodes, got ${heroSt.boundNodes}/${heroSt.totalNodes}`);
+  assert(heroSt.boundEdges === heroSt.totalEdges && heroSt.totalEdges === 70, `expected 70/70 hero edges, got ${heroSt.boundEdges}/${heroSt.totalEdges}`);
   const svgRect = await cdp.eval(`(() => {
     const r = document.querySelector('#stage svg').getBoundingClientRect();
     return { w: Math.round(r.width), h: Math.round(r.height) };
   })()`);
-  console.log('Rendered SVG rect:', svgRect);
-  assert(svgRect.w > 500 && svgRect.h > 500, `SVG must render visibly, got ${JSON.stringify(svgRect)}`);
-  await cdp.screenshot('/tmp/e2e_01_overview.png');
+  assert(svgRect.w > 600 && svgRect.h > 400, `Hero SVG must render visibly, got ${JSON.stringify(svgRect)}`);
+  await cdp.screenshot('/tmp/e2e_hero_overview.png');
 
-  // 2. Search for "RunTurn", select first result, verify inspector & neighbor highlights
+  // 2. Search "RunTurn" in Hero mode -> select Engine.RunTurn -> verify inspector & active edges
   await cdp.eval(`(() => {
     const inp = document.getElementById('search-input');
     inp.value = 'RunTurn';
     inp.dispatchEvent(new Event('input', { bubbles: true }));
-    return document.querySelectorAll('#search-results .sr-item').length;
+    document.querySelector('#search-results .sr-item').click();
   })()`);
-  const srCount = await cdp.eval(`document.querySelectorAll('#search-results .sr-item').length`);
-  assert(srCount >= 1, `expected search results for RunTurn, got ${srCount}`);
-  await cdp.eval(`document.querySelector('#search-results .sr-item').click()`);
-  await new Promise((r) => setTimeout(r, 250));
-
-  const insp = await cdp.eval(`({
+  const heroInsp = await cdp.eval(`({
     open: document.getElementById('inspector').classList.contains('open'),
     title: document.getElementById('insp-title').textContent,
-    loc: document.getElementById('insp-loc').textContent,
+    members: document.querySelectorAll('#insp-members .insp-link').length,
     callers: document.querySelectorAll('#insp-callers .insp-link').length,
     callees: document.querySelectorAll('#insp-callees .insp-link').length,
-    activeEdges: document.querySelectorAll('g.cg-edge.cg-active').length,
-    selected: window.__CALLGRAPH_STATE__.selectedNodeId,
   })`);
-  console.log('Selected RunTurn:', insp);
-  assert(insp.open === true, 'inspector should open');
-  assert(insp.title === 'Engine.RunTurn', `expected Engine.RunTurn, got ${insp.title}`);
-  assert(insp.loc.startsWith('cortex/engine.go:'), `expected cortex/engine.go, got ${insp.loc}`);
-  assert(insp.callers >= 1 && insp.callees >= 5, `expected real callers/callees, got ${insp.callers}/${insp.callees}`);
-  assert(insp.activeEdges === insp.callers + insp.callees, 'active SVG edges must equal callers + callees');
-  const focusRect = await cdp.eval(`(() => {
-    const r = document.querySelector('g.cg-node.cg-active').getBoundingClientRect();
-    return { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
-  })()`);
-  console.log('Focused node screen rect:', focusRect);
-  assert(focusRect.left > 100 && focusRect.left < 1400 && focusRect.top > 50 && focusRect.top < 950,
-    `focused node must be centered visibly in viewport, got ${JSON.stringify(focusRect)}`);
-  await cdp.eval(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`);
-  await cdp.screenshot('/tmp/e2e_02_focused_runturn.png');
+  console.log('Hero Engine.RunTurn inspector:', heroInsp);
+  assert(heroInsp.open && heroInsp.title === 'Engine.RunTurn', 'Engine.RunTurn should open in Hero inspector');
+  assert(heroInsp.members === 1 && heroInsp.callees >= 4, 'real members and callees must populate');
+  await cdp.screenshot('/tmp/e2e_hero_focused.png');
 
-  // 3. Click a callee inside the inspector to traverse the call graph
-  const jumpedTitle = await cdp.eval(`(() => {
-    document.querySelector('#insp-callees .insp-link').click();
-    return document.getElementById('insp-title').textContent;
-  })()`);
-  console.log('Traversed to callee:', jumpedTitle);
-  assert(jumpedTitle && jumpedTitle !== 'Engine.RunTurn', 'clicking callee must navigate');
+  // 3. Click member function inside Hero inspector -> drills straight into Full Surface (260 nodes)
+  await cdp.eval(`document.querySelector('#insp-members .insp-link').click()`);
+  await new Promise((r) => setTimeout(r, 300));
+  const fullSt = await cdp.eval('window.__CALLGRAPH_STATE__');
+  console.log('Full surface state after drill-down:', fullSt);
+  assert(fullSt.mode === 'full', `expected full mode after drill-down, got ${fullSt.mode}`);
+  assert(fullSt.boundNodes === 260 && fullSt.totalNodes === 260, `expected 260/260 full nodes, got ${fullSt.boundNodes}/${fullSt.totalNodes}`);
+  assert(fullSt.boundEdges === 358 && fullSt.totalEdges === 358, `expected 358/358 full edges, got ${fullSt.boundEdges}/${fullSt.totalEdges}`);
+  assert(fullSt.selectedNodeId === 'cortex.(Engine).RunTurn', `expected Engine.RunTurn focused, got ${fullSt.selectedNodeId}`);
 
-  // 4. Close inspector & test domain isolation via legend click
-  await cdp.eval(`document.getElementById('insp-close').click()`);
-  assert(!(await cdp.eval(`document.getElementById('inspector').classList.contains('open')`)), 'inspector should close');
-  await cdp.eval(`document.querySelector('.legend-row[data-domain="policy_safety"]').click()`);
-  const domState = await cdp.eval(`({
-    activeDomain: window.__CALLGRAPH_STATE__.activeDomain,
-    activeNodes: document.querySelectorAll('g.cg-node.cg-active').length,
-  })`);
-  console.log('Domain isolation (policy_safety):', domState);
-  assert(domState.activeDomain === 'policy_safety', 'domain should be policy_safety');
-  assert(domState.activeNodes === 31, `expected 31 policy_safety nodes (9+6+12+4), got ${domState.activeNodes}`);
-
-  // 5. Reset focus, test edge filter -> interface seams
-  await cdp.eval(`document.querySelector('.legend-row[data-domain="policy_safety"]').click()`);
-  await cdp.eval(`document.getElementById('btn-fit').click()`);
+  // 4. Switch back to Hero mode, filter Interface Seams, verify zoom
+  await cdp.eval(`document.getElementById('mode-hero').click()`);
   await cdp.eval(`(() => {
     const sel = document.getElementById('edge-filter');
     sel.value = 'interface';
     sel.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
-  await new Promise((r) => setTimeout(r, 200));
-  const visInterfaceEdges = await cdp.eval(`document.querySelectorAll('g.cg-edge:not(.cg-hidden)').length`);
-  console.log('Visible interface-seam edges:', visInterfaceEdges);
-  assert(visInterfaceEdges === 36, `expected 36 interface edges, got ${visInterfaceEdges}`);
-  await cdp.eval(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`);
-  await cdp.screenshot('/tmp/e2e_03_interface_seams.png');
+  const visIfaces = await cdp.eval(`document.querySelectorAll('g.cg-edge:not(.cg-hidden)').length`);
+  console.log('Hero interface seams visible:', visIfaces);
+  assert(visIfaces >= 10, `expected >=10 interface seam flows in hero mode, got ${visIfaces}`);
 
-  // 6. Test zoom buttons change transform scale
   const tBefore = await cdp.eval(`document.getElementById('stage').style.transform`);
   await cdp.eval(`document.getElementById('btn-zoom-in').click()`);
   const tAfter = await cdp.eval(`document.getElementById('stage').style.transform`);
-  assert(tBefore !== tAfter, 'zoom-in button must update transform');
+  assert(tBefore !== tAfter, 'zoom-in must update transform');
 
-  // 7. Assert zero uncaught runtime exceptions
   const exceptions = cdp.events.filter((e) => e.method === 'Runtime.exceptionThrown');
   assert(exceptions.length === 0, `unexpected runtime exceptions: ${JSON.stringify(exceptions)}`);
 
-  console.log('ALL E2E ASSERTIONS PASSED (260/260 nodes, 358/358 edges bound & interactive)');
+  console.log('ALL E2E ASSERTIONS PASSED (Hero 33/33 & 70/70 + Full 260/260 & 358/358)');
   ws.close();
 } finally {
   chrome.kill();

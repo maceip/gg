@@ -1,0 +1,1012 @@
+# Jet Ski 13-reconstituted — Cortex-Hero Architectural Call Graph
+# Mathematically projected from 260 real Go AST functions & 358 verified call edges.
+# Edit theme.json and run ./build.sh to restyle palette, typography, and weights.
+
+direction: right
+style.fill: "#F6F3EC"
+
+control_plane: "CONTROL PLANE & CLI" {
+  label.near: top-center
+  style: {
+    fill: "#FBF3EE"
+    stroke: "#C8562B"
+    stroke-width: 3
+    border-radius: 20
+    font-color: "#7E2E10"
+    font-size: 32
+    bold: true
+  }
+
+  cli_main: "jetskictl CLI\n2 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#C8562B"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#281C17"
+      font-size: 22
+    }
+  }
+  cli_member: "jetskictl member" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#C8562B"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#281C17"
+      font-size: 22
+    }
+  }
+  cli_serve: "jetskictl serve\n6 funcs" {
+    style: {
+      fill: "#C8562B"
+      stroke: "#7E2E10"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+  cli_wire: "buildManager" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#C8562B"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#281C17"
+      font-size: 22
+    }
+  }
+  ls_http: "Connect-JSON Handler\n8 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#C8562B"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#281C17"
+      font-size: 22
+    }
+  }
+  ls_invoke: "Server.invoke (RPC)\n6 funcs" {
+    style: {
+      fill: "#C8562B"
+      stroke: "#7E2E10"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+}
+
+cortex_core: "CORTEX ENGINE & CASCADE" {
+  label.near: top-center
+  style: {
+    fill: "#EFF5F8"
+    stroke: "#2C6784"
+    stroke-width: 5
+    border-radius: 20
+    font-color: "#163E52"
+    font-size: 40
+    bold: true
+  }
+
+  cortex_branch: "Fork & RevertToStep\n2 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_config_tiers: "CascadeConfig & Tiers\n10 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_interact: "HandleUserInteraction\n2 funcs" {
+    style: {
+      fill: "#2C6784"
+      stroke: "#163E52"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+  cortex_mgr_init: "Manager Wiring\n6 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_planexecute: "PlanExecute State\n8 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_prompt_parse: "Prompt & ToolCall Parser\n8 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_runturn: "Engine.RunTurn" {
+    style: {
+      fill: "#2C6784"
+      stroke: "#163E52"
+      stroke-width: 5
+      border-radius: 14
+      font-color: "#FFFFFF"
+      font-size: 32
+      bold: true
+      shadow: true
+    }
+  }
+  cortex_subagent_api: "Invoke & Manage Subagents\n3 funcs" {
+    style: {
+      fill: "#2C6784"
+      stroke: "#163E52"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+  cortex_swarm_api: "Swarm & Board RPCs\n8 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_traj_api: "Trajectory API\n6 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+  cortex_trajectory: "Trajectory Store\n12 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#2C6784"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#142731"
+      font-size: 22
+    }
+  }
+}
+
+policy_safety: "POLICY GUARDIAN · VETTING · ADMIN" {
+  label.near: top-center
+  style: {
+    fill: "#FBF0F4"
+    stroke: "#AA3B60"
+    stroke-width: 3
+    border-radius: 20
+    font-color: "#6F1B37"
+    font-size: 32
+    bold: true
+  }
+
+  admin_overrides: "Admin Overrides\n9 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#AA3B60"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#30151F"
+      font-size: 22
+    }
+  }
+  fp_shell: "ClassifyShell" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#AA3B60"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#30151F"
+      font-size: 22
+    }
+  }
+  fp_vet: "VetFileWrite & Checks\n11 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#AA3B60"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#30151F"
+      font-size: 22
+    }
+  }
+  pg_guardian: "Guardian.Check\n6 funcs" {
+    style: {
+      fill: "#AA3B60"
+      stroke: "#6F1B37"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+  vetting_judge: "Vetting.AskJudge\n4 funcs" {
+    style: {
+      fill: "#AA3B60"
+      stroke: "#6F1B37"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+}
+
+tools: "WORKSPACE TOOLS" {
+  label.near: top-center
+  style: {
+    fill: "#FBF6EB"
+    stroke: "#AF771B"
+    stroke-width: 3
+    border-radius: 20
+    font-color: "#6F490B"
+    font-size: 32
+    bold: true
+  }
+
+  tools_builtins: "read · write · search · exec\n6 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#AF771B"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#2C200D"
+      font-size: 22
+    }
+  }
+  tools_dispatch: "Tools.Dispatch\n5 funcs" {
+    style: {
+      fill: "#AF771B"
+      stroke: "#6F490B"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+}
+
+gateway: "MODEL GATEWAY & PROVIDER CODECS" {
+  label.near: top-center
+  style: {
+    fill: "#F0F1F8"
+    stroke: "#474E88"
+    stroke-width: 3
+    border-radius: 20
+    font-color: "#262B54"
+    font-size: 32
+    bold: true
+  }
+
+  gw_adapters: "Gateway Adapters\n2 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#474E88"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#191C34"
+      font-size: 22
+    }
+  }
+  gw_catalog: "HTTPModel.Catalog\n4 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#474E88"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#191C34"
+      font-size: 22
+    }
+  }
+  gw_codecs: "OpenAI · Anthropic · Gemini\n14 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#474E88"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#191C34"
+      font-size: 22
+    }
+  }
+  gw_complete: "HTTPModel.Complete\n3 funcs" {
+    style: {
+      fill: "#474E88"
+      stroke: "#262B54"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+}
+
+swarm: "SUBAGENTS & NATIVE SWARM" {
+  label.near: top-center
+  style: {
+    fill: "#F1F5EC"
+    stroke: "#566F2E"
+    stroke-width: 3
+    border-radius: 20
+    font-color: "#344717"
+    font-size: 32
+    bold: true
+  }
+
+  swarm_abbstore: "ABBStore (outbox.sh)\n56 funcs" {
+    style: {
+      fill: "#566F2E"
+      stroke: "#344717"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+  swarm_backend: "ChooseBackend" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#566F2E"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#1C270E"
+      font-size: 22
+    }
+  }
+  swarm_hub: "Subagents.Hub (128 cap)\n14 funcs" {
+    style: {
+      fill: "#566F2E"
+      stroke: "#344717"
+      stroke-width: 3
+      border-radius: 12
+      font-color: "#FFFFFF"
+      font-size: 25
+      bold: true
+      shadow: true
+    }
+  }
+  swarm_member: "Remote Member Loop\n17 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#566F2E"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#1C270E"
+      font-size: 22
+    }
+  }
+  swarm_memboard: "Memory Board\n17 funcs" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#566F2E"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#1C270E"
+      font-size: 22
+    }
+  }
+}
+
+# --- AGGREGATED CALL FLOWS ---
+control_plane.cli_main -> control_plane.cli_member {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+control_plane.cli_main -> control_plane.cli_serve {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+  }
+}
+control_plane.cli_member -> control_plane.cli_serve {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+  }
+}
+control_plane.cli_member -> cortex_core.cortex_config_tiers {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_member -> cortex_core.cortex_mgr_init {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_member -> gateway.gw_codecs {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_member -> policy_safety.pg_guardian {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_member -> swarm.swarm_member {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_member -> tools.tools_dispatch {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_member -> policy_safety.vetting_judge {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_serve -> control_plane.cli_wire {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+control_plane.cli_serve -> gateway.gw_catalog {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_serve -> gateway.gw_codecs: "×4" {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 4
+    opacity: 0.84
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+control_plane.cli_serve -> control_plane.ls_http {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+control_plane.cli_serve -> policy_safety.pg_guardian {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_serve -> tools.tools_dispatch {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_serve -> policy_safety.vetting_judge {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_wire -> cortex_core.cortex_config_tiers {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_wire -> cortex_core.cortex_mgr_init {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 4
+    opacity: 0.84
+  }
+}
+control_plane.cli_wire -> swarm.swarm_abbstore: "board.Store ×2" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+control_plane.cli_wire -> swarm.swarm_backend {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.cli_wire -> swarm.swarm_memboard: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_branch -> cortex_core.cortex_traj_api {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_branch -> cortex_core.cortex_trajectory: "×6" {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 5
+    opacity: 0.72
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_interact -> cortex_core.cortex_runturn {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_interact -> cortex_core.cortex_trajectory {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_mgr_init -> policy_safety.admin_overrides {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_mgr_init -> cortex_core.cortex_planexecute {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_mgr_init -> cortex_core.cortex_prompt_parse {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_mgr_init -> swarm.swarm_hub {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_mgr_init -> swarm.swarm_memboard {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_prompt_parse -> tools.tools_dispatch {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_runturn -> cortex_core.cortex_prompt_parse: "×4" {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_runturn -> cortex_core.cortex_trajectory {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+cortex_core.cortex_runturn -> gateway.gw_adapters: "cortex.Model" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_runturn -> policy_safety.pg_guardian {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_runturn -> tools.tools_dispatch {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_subagent_api -> policy_safety.admin_overrides {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_subagent_api -> swarm.swarm_abbstore: "board.Store + RemoteBoard ×5" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 4
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_subagent_api -> swarm.swarm_hub: "×4" {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 4
+    opacity: 0.84
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_subagent_api -> swarm.swarm_memboard: "board.Store ×3" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 4
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_swarm_api -> swarm.swarm_abbstore: "board.Store + RemoteBoard ×10" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 5
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_swarm_api -> swarm.swarm_hub {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+cortex_core.cortex_swarm_api -> swarm.swarm_memboard: "board.Store ×9" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 5
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+cortex_core.cortex_traj_api -> cortex_core.cortex_trajectory: "×6" {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 5
+    opacity: 0.72
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+policy_safety.fp_shell -> policy_safety.fp_vet {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+gateway.gw_adapters -> gateway.gw_complete {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+gateway.gw_complete -> gateway.gw_codecs: "×4" {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+control_plane.ls_http -> control_plane.ls_invoke {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_branch {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_config_tiers {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_interact {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_mgr_init {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_subagent_api {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_swarm_api: "×6" {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 5
+    opacity: 0.84
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+control_plane.ls_invoke -> cortex_core.cortex_traj_api: "×5" {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 4
+    opacity: 0.84
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+control_plane.ls_invoke -> gateway.gw_catalog {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+control_plane.ls_invoke -> swarm.swarm_hub {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+policy_safety.pg_guardian -> policy_safety.fp_vet {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+  }
+}
+policy_safety.pg_guardian -> policy_safety.vetting_judge: "policyguardian.Judge" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+swarm.swarm_abbstore -> swarm.swarm_memboard {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.swarm_backend -> swarm.swarm_abbstore {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.swarm_backend -> swarm.swarm_memboard {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 2
+    opacity: 0.72
+  }
+}
+swarm.swarm_hub -> swarm.swarm_abbstore: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+swarm.swarm_hub -> swarm.swarm_memboard: "board.Store" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}
+swarm.swarm_member -> cortex_core.cortex_interact {
+  style: {
+    stroke: "#2C2824"
+    stroke-width: 3
+    opacity: 0.84
+  }
+}
+swarm.swarm_member -> swarm.swarm_abbstore: "×23" {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 5
+    opacity: 0.72
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+tools.tools_builtins -> tools.tools_dispatch: "×4" {
+  style: {
+    stroke: "#5B544C"
+    stroke-width: 4
+    opacity: 0.72
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+tools.tools_dispatch -> tools.tools_builtins: "×5" {
+  style: {
+    stroke: "#AF771B"
+    stroke-width: 4
+    opacity: 0.82
+    stroke-dash: 3
+    font-color: "#4A453F"
+    font-size: 18
+    bold: true
+  }
+}
+policy_safety.vetting_judge -> gateway.gw_adapters: "vetting.Completer" {
+  style: {
+    stroke: "#AA3B60"
+    stroke-width: 3
+    opacity: 0.88
+    stroke-dash: 6
+    font-color: "#7A1F3D"
+    font-size: 18
+    bold: true
+  }
+}

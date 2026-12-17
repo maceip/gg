@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jet Ski 13-reconstituted — Call Graph</title>
+<title>Jet Ski 13-reconstituted — Cortex Call Surface</title>
 <style>
   :root {
     --bg: /*__BG__*/;
@@ -12,8 +12,8 @@
     --ink: /*__INK__*/;
     --ink-2: /*__INK2__*/;
     --ink-3: /*__INK3__*/;
-    --accent: #C8562B;
-    --accent-soft: rgba(200, 86, 43, 0.12);
+    --accent: #2C6784;
+    --accent-soft: rgba(44, 103, 132, 0.12);
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   }
   * { box-sizing: border-box; }
@@ -47,21 +47,17 @@
   }
 
   /* Interactive SVG dimming & highlighting */
-  #stage svg g.cg-node {
-    cursor: pointer;
-  }
+  #stage svg g.cg-node { cursor: pointer; }
   #stage.has-focus svg g.cg-node { opacity: 0.14 !important; }
-  #stage.has-focus svg g.cg-edge { opacity: 0.05 !important; }
+  #stage.has-focus svg g.cg-edge { opacity: 0.06 !important; }
   #stage.has-focus svg g.cg-node.cg-active,
   #stage.has-focus svg g.cg-node.cg-neighbor { opacity: 1 !important; }
   #stage.has-focus svg g.cg-edge.cg-active { opacity: 1 !important; }
   #stage svg g.cg-node.cg-active > g.shape > rect,
   #stage svg g.cg-node.cg-active > rect {
-    filter: drop-shadow(0 0 10px rgba(200, 86, 43, 0.65));
+    filter: drop-shadow(0 0 12px rgba(44, 103, 132, 0.65));
   }
-  #stage svg g.cg-edge.cg-hidden {
-    display: none;
-  }
+  #stage svg g.cg-edge.cg-hidden { display: none; }
 
   /* Top-left Editorial Title */
   .hud-title {
@@ -119,11 +115,32 @@
     padding: 8px 10px;
     box-shadow: var(--shadow);
   }
-  .search-wrap {
-    position: relative;
+  .mode-switch {
+    display: flex;
+    border: 1px solid var(--surface-border);
+    border-radius: 7px;
+    overflow: hidden;
   }
+  .mode-switch button {
+    height: 30px;
+    padding: 0 11px;
+    border: 0;
+    border-right: 1px solid var(--surface-border);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mode-switch button:last-child { border-right: 0; }
+  .mode-switch button.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .search-wrap { position: relative; }
   #search-input {
-    width: 240px;
+    width: 220px;
     height: 32px;
     padding: 0 10px;
     border-radius: 7px;
@@ -167,9 +184,7 @@
     cursor: pointer;
     font-size: 12px;
   }
-  .sr-item:hover, .sr-item.selected {
-    background: var(--accent-soft);
-  }
+  .sr-item:hover { background: var(--accent-soft); }
   .sr-item .sr-name {
     font-weight: 600;
     white-space: nowrap;
@@ -247,27 +262,10 @@
     background: var(--accent-soft);
     font-weight: 650;
   }
-  .legend-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .legend-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .legend-count {
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-    font-size: 10.5px;
-  }
-  .legend-sep {
-    height: 1px;
-    background: var(--surface-border);
-    margin: 7px 4px;
-  }
+  .legend-left { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .legend-count { font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: 10.5px; }
+  .legend-sep { height: 1px; background: var(--surface-border); margin: 7px 4px; }
   .legend-edge-note {
     padding: 2px 7px;
     font-size: 10px;
@@ -276,15 +274,15 @@
     justify-content: space-between;
   }
 
-  /* Bottom-right Node Inspector */
+  /* Bottom-right Inspector */
   #inspector {
     display: none;
     position: fixed;
     right: 28px;
     bottom: 24px;
     z-index: 25;
-    width: 370px;
-    max-height: 62vh;
+    width: 380px;
+    max-height: 64vh;
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--surface-border);
@@ -333,9 +331,7 @@
     color: var(--ink-2);
     word-break: break-word;
   }
-  .insp-section {
-    margin-top: 12px;
-  }
+  .insp-section { margin-top: 12px; }
   .insp-section-title {
     font-size: 10px;
     font-weight: 650;
@@ -344,11 +340,7 @@
     color: var(--ink-3);
     margin-bottom: 5px;
   }
-  .insp-list {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
+  .insp-list { display: flex; flex-direction: column; gap: 3px; }
   .insp-link {
     display: flex;
     justify-content: space-between;
@@ -370,33 +362,35 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     flex-shrink: 0;
   }
-  .insp-empty {
-    font-size: 11px;
-    color: var(--ink-3);
-    padding: 2px 4px;
-  }
+  .insp-empty { font-size: 11px; color: var(--ink-3); padding: 2px 4px; }
 </style>
 </head>
 <body>
   <div id="viewport">
-    <div id="stage"><!--__SVG__--></div>
+    <div id="stage"></div>
   </div>
+
+  <template id="tpl-svg-hero"><!--__SVG_HERO__--></template>
+  <template id="tpl-svg-full"><!--__SVG_FULL__--></template>
 
   <div class="hud-title">
     <div class="kicker">13-Reconstituted · Static Call Graph</div>
-    <h1>Jet Ski <em>Call Surface</em></h1>
+    <h1>Jet Ski <em>Cortex Surface</em></h1>
     <div class="stats-line" id="stats-line"></div>
   </div>
 
   <div class="hud-controls">
+    <div class="mode-switch" role="tablist" aria-label="Graph view mode">
+      <button id="mode-hero" class="active" role="tab" aria-selected="true">Cortex Hero</button>
+      <button id="mode-full" role="tab" aria-selected="false">Full Surface</button>
+    </div>
     <div class="search-wrap">
-      <input id="search-input" type="search" placeholder="Search functions or packages ( / )" autocomplete="off" aria-label="Search functions or packages">
+      <input id="search-input" type="search" placeholder="Search functions or clusters ( / )" autocomplete="off" aria-label="Search functions or clusters">
       <div id="search-results" role="listbox"></div>
     </div>
     <select id="edge-filter" aria-label="Filter edges">
       <option value="all">All Edges</option>
       <option value="cross_domain">Cross-Domain</option>
-      <option value="cross_pkg">Cross-Package</option>
       <option value="interface">Interface Seams</option>
     </select>
     <div class="btn-group">
@@ -408,13 +402,17 @@
 
   <div class="hud-legend" id="legend"></div>
 
-  <aside id="inspector" aria-label="Function details">
+  <aside id="inspector" aria-label="Details">
     <div class="insp-head">
       <div class="insp-title" id="insp-title"></div>
       <button class="insp-close" id="insp-close" aria-label="Close inspector">×</button>
     </div>
     <div class="insp-loc" id="insp-loc"></div>
     <div class="insp-sig" id="insp-sig"></div>
+    <div class="insp-section" id="insp-members-sec" style="display:none">
+      <div class="insp-section-title" id="insp-members-hdr">Functions in Cluster</div>
+      <div class="insp-list" id="insp-members"></div>
+    </div>
     <div class="insp-section">
       <div class="insp-section-title" id="insp-callers-hdr">Callers</div>
       <div class="insp-list" id="insp-callers"></div>
@@ -426,164 +424,62 @@
   </aside>
 
 <script>
-const GRAPH = /*__GRAPH_JSON__*/;
+const FULL_GRAPH = /*__GRAPH_JSON__*/;
+const HERO_GRAPH = /*__HERO_JSON__*/;
 const THEME = /*__THEME_JSON__*/;
 
 (function () {
   const viewport = document.getElementById('viewport');
   const stage = document.getElementById('stage');
-  const svg = stage.querySelector('svg');
   const statsLine = document.getElementById('stats-line');
   const legendEl = document.getElementById('legend');
   const searchInput = document.getElementById('search-input');
   const searchResults = document.getElementById('search-results');
   const edgeFilter = document.getElementById('edge-filter');
   const inspector = document.getElementById('inspector');
+  const btnHero = document.getElementById('mode-hero');
+  const btnFull = document.getElementById('mode-full');
 
-  // Populate real stats from callgraph.json
-  statsLine.innerHTML =
-    `<b>${GRAPH.totalNodes}</b> functions · <b>${GRAPH.totalEdges}</b> edges · <b>${GRAPH.packages.length}</b> packages`;
+  const fullNodeById = new Map(FULL_GRAPH.nodes.map((n) => [n.id, n]));
 
-  // Index nodes and adjacency lists from real callgraph.json
-  const nodeById = new Map();
-  const nodeByD2Path = new Map();
-  const callersOf = new Map();
-  const calleesOf = new Map();
-  const domainCounts = new Map();
+  let mode = 'hero'; // 'hero' | 'full'
+  let activeGraph = HERO_GRAPH;
+  let svg = null;
+  let svgW = 3600, svgH = 2600, innerVbX = 0, innerVbY = 0;
+  let nodeById = new Map();
+  let nodeByD2Path = new Map();
+  let callersOf = new Map();
+  let calleesOf = new Map();
+  let svgNodeById = new Map();
+  let svgEdges = [];
+  let legendBtns = new Map();
+  let selectedNodeId = null;
+  let activeDomain = null;
 
-  for (const n of GRAPH.nodes) {
-    nodeById.set(n.id, n);
-    nodeByD2Path.set(n.d2Path, n);
-    callersOf.set(n.id, []);
-    calleesOf.set(n.id, []);
-    domainCounts.set(n.domain, (domainCounts.get(n.domain) || 0) + 1);
-  }
-  const edgeByPair = new Map();
-  for (const e of GRAPH.edges) {
-    callersOf.get(e.to)?.push(e);
-    calleesOf.get(e.from)?.push(e);
-    const fn = nodeById.get(e.from);
-    const tn = nodeById.get(e.to);
-    if (fn && tn) {
-      edgeByPair.set(`${fn.d2Path}=>${tn.d2Path}`, e);
-    }
-  }
+  let tx = 0, ty = 0, scale = 0.4;
+  let dragging = false, didDrag = false, dragStartX = 0, dragStartY = 0, origTx = 0, origTy = 0;
 
-  // Decode D2 base64 group classes to bind every SVG node & edge deterministically
-  const svgNodeById = new Map();
-  const svgEdges = [];
-
-  function decodeB64(tok) {
-    try {
-      return atob(tok);
-    } catch (_) {
-      return '';
-    }
-  }
-
-  function parseEdgeSpec(decoded) {
-    // Handles:
-    //   "(a.b.c -&gt; d.e.f)[0]"
-    //   "a.b.(c -&gt; d)[0]"
-    //   "a.(b.c -&gt; e.f)[0]"
-    const clean = decoded.replace(/&gt;/g, '>');
-    const m = clean.match(/^(.*?)\((.+?)\s*->\s*(.+?)\)\[\d+\]$/);
-    if (!m) return null;
-    const prefix = m[1]; // "" or "a.b."
-    const src = prefix + m[2].trim();
-    const dst = prefix + m[3].trim();
-    return { src, dst };
-  }
-
-  svg.querySelectorAll('g[class]').forEach((g) => {
-    const firstTok = (g.getAttribute('class') || '').trim().split(/\s+/)[0];
-    if (!firstTok || firstTok === 'shape' || firstTok === 'connection') return;
-    const dec = decodeB64(firstTok);
-    if (!dec) return;
-
-    if (nodeByD2Path.has(dec)) {
-      const node = nodeByD2Path.get(dec);
-      g.classList.add('cg-node');
-      g.dataset.nodeId = node.id;
-      svgNodeById.set(node.id, g);
-      g.addEventListener('click', (ev) => {
-        if (didDrag) return;
-        ev.stopPropagation();
-        selectNode(node.id, false);
-      });
-      return;
-    }
-
-    if (dec.includes('->') || dec.includes('-&gt;')) {
-      const parsed = parseEdgeSpec(dec);
-      if (parsed) {
-        const edge = edgeByPair.get(`${parsed.src}=>${parsed.dst}`);
-        if (edge) {
-          g.classList.add('cg-edge');
-          svgEdges.push({ el: g, edge });
-        }
-      }
-    }
-  });
-
-  // Expose binding coverage for verification (real measured counts)
   window.__CALLGRAPH_STATE__ = {
-    totalNodes: GRAPH.totalNodes,
-    boundNodes: svgNodeById.size,
-    totalEdges: GRAPH.totalEdges,
-    boundEdges: svgEdges.length,
+    mode: 'hero',
+    totalNodes: 0,
+    boundNodes: 0,
+    totalEdges: 0,
+    boundEdges: 0,
     selectedNodeId: null,
     activeDomain: null,
     edgeFilter: 'all',
   };
 
-  // Build bottom-left domain legend (clicking isolates that domain)
-  const domainKeys = ['control_plane', 'cortex_core', 'policy_safety', 'tools', 'swarm', 'gateway'];
-  const legendBtns = new Map();
-  for (const key of domainKeys) {
-    const dt = THEME.domains[key];
-    if (!dt) continue;
-    const count = domainCounts.get(key) || 0;
-    const btn = document.createElement('button');
-    btn.className = 'legend-row';
-    btn.dataset.domain = key;
-    btn.innerHTML =
-      `<span class="legend-left"><span class="legend-dot" style="background:${dt.containerStroke}"></span><span>${dt.title}</span></span>` +
-      `<span class="legend-count">${count}</span>`;
-    btn.addEventListener('click', () => {
-      if (activeDomain === key) {
-        clearFocus();
-      } else {
-        selectDomain(key);
-      }
-    });
-    legendEl.appendChild(btn);
-    legendBtns.set(key, btn);
+  function decodeB64(tok) {
+    try { return atob(tok); } catch (_) { return ''; }
   }
-  const sep = document.createElement('div');
-  sep.className = 'legend-sep';
-  legendEl.appendChild(sep);
-  const edgeNote = document.createElement('div');
-  edgeNote.className = 'legend-edge-note';
-  edgeNote.innerHTML = `<span>Solid: direct call</span><span>Dashed: Go interface</span>`;
-  legendEl.appendChild(edgeNote);
 
-  // Pan & zoom state — D2 wraps an outer <svg> without width/height around an inner <svg>
-  const vb = svg.viewBox.baseVal;
-  const innerSvg = svg.querySelector('svg') || svg;
-  const innerVb = innerSvg.viewBox ? innerSvg.viewBox.baseVal : vb;
-  const svgW = vb.width || Number(innerSvg.getAttribute('width')) || 6000;
-  const svgH = vb.height || Number(innerSvg.getAttribute('height')) || 6000;
-  const innerVbX = innerVb.x || 0;
-  const innerVbY = innerVb.y || 0;
-
-  svg.setAttribute('width', String(svgW));
-  svg.setAttribute('height', String(svgH));
-  stage.style.width = `${svgW}px`;
-  stage.style.height = `${svgH}px`;
-
-  let tx = 0, ty = 0, scale = 0.2;
-  let dragging = false, didDrag = false, dragStartX = 0, dragStartY = 0, origTx = 0, origTy = 0;
+  function parseEdgeSpec(decoded) {
+    const clean = decoded.replace(/&gt;/g, '>');
+    const m = clean.match(/^(.*?)\((.+?)\s*->\s*(.+?)\)\[\d+\]$/);
+    if (!m) return null;
+    return { src: m[1] + m[2].trim(), dst: m[1] + m[3].trim() };
+  }
 
   function applyTransform() {
     stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
@@ -592,7 +488,7 @@ const THEME = /*__THEME_JSON__*/;
   function fitToViewport() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const pad = 36;
+    const pad = 42;
     scale = Math.min((vw - pad * 2) / svgW, (vh - pad * 2) / svgH);
     tx = (vw - svgW * scale) / 2;
     ty = (vh - svgH * scale) / 2;
@@ -612,7 +508,8 @@ const THEME = /*__THEME_JSON__*/;
     const bbox = el.getBBox();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const targetScale = Math.max(0.42, Math.min(0.95, Math.min(vw / (bbox.width * 7), vh / (bbox.height * 7))));
+    const mult = mode === 'hero' ? 4.5 : 7;
+    const targetScale = Math.max(0.35, Math.min(1.05, Math.min(vw / (bbox.width * mult), vh / (bbox.height * mult))));
     scale = targetScale;
     const cx = bbox.x + bbox.width / 2 - innerVbX;
     const cy = bbox.y + bbox.height / 2 - innerVbY;
@@ -621,10 +518,292 @@ const THEME = /*__THEME_JSON__*/;
     applyTransform();
   }
 
+  function clearHighlights() {
+    stage.classList.remove('has-focus');
+    if (svg) {
+      svg.querySelectorAll('.cg-active, .cg-neighbor').forEach((el) => {
+        el.classList.remove('cg-active', 'cg-neighbor');
+      });
+    }
+    legendBtns.forEach((b) => b.classList.remove('active'));
+  }
+
+  function clearFocus() {
+    selectedNodeId = null;
+    activeDomain = null;
+    clearHighlights();
+    inspector.classList.remove('open');
+    window.__CALLGRAPH_STATE__.selectedNodeId = null;
+    window.__CALLGRAPH_STATE__.activeDomain = null;
+  }
+
+  function applyEdgeFilter() {
+    const f = edgeFilter.value;
+    window.__CALLGRAPH_STATE__.edgeFilter = f;
+    for (const { el, edge } of svgEdges) {
+      let show = true;
+      if (f === 'cross_domain') show = edge.crossDomain;
+      else if (f === 'interface') show = edge.kind === 'interface';
+      el.classList.toggle('cg-hidden', !show);
+    }
+  }
+
+  function selectDomain(domainKey) {
+    selectedNodeId = null;
+    activeDomain = domainKey;
+    clearHighlights();
+    inspector.classList.remove('open');
+    stage.classList.add('has-focus');
+    legendBtns.get(domainKey)?.classList.add('active');
+
+    for (const n of activeGraph.nodes) {
+      if (n.domain === domainKey) svgNodeById.get(n.id)?.classList.add('cg-active');
+    }
+    for (const { el, edge } of svgEdges) {
+      const fn = nodeById.get(edge.from);
+      const tn = nodeById.get(edge.to);
+      if (fn?.domain === domainKey || tn?.domain === domainKey) {
+        el.classList.add('cg-active');
+        if (fn && fn.domain !== domainKey) svgNodeById.get(fn.id)?.classList.add('cg-neighbor');
+        if (tn && tn.domain !== domainKey) svgNodeById.get(tn.id)?.classList.add('cg-neighbor');
+      }
+    }
+    window.__CALLGRAPH_STATE__.selectedNodeId = null;
+    window.__CALLGRAPH_STATE__.activeDomain = domainKey;
+  }
+
+  function renderEdgeList(container, edges, key) {
+    container.innerHTML = '';
+    if (!edges.length) {
+      const empty = document.createElement('div');
+      empty.className = 'insp-empty';
+      empty.textContent = 'None';
+      container.appendChild(empty);
+      return;
+    }
+    for (const e of edges) {
+      const target = nodeById.get(e[key]);
+      if (!target) continue;
+      const btn = document.createElement('button');
+      btn.className = 'insp-link';
+      let tag = target.pkg || target.group || '';
+      if (e.kind === 'interface' && e.interfaceName) tag = e.interfaceName;
+      else if (e.weight && e.weight > 1) tag = `${tag} ×${e.weight}`;
+      btn.innerHTML = `<span>${target.label}</span><span class="insp-kind">${tag}</span>`;
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectNode(target.id, true);
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  function selectNode(nodeId, panToNode) {
+    const node = nodeById.get(nodeId);
+    if (!node) return;
+    selectedNodeId = nodeId;
+    activeDomain = null;
+    clearHighlights();
+    stage.classList.add('has-focus');
+
+    const el = svgNodeById.get(nodeId);
+    if (el) {
+      el.classList.add('cg-active');
+      if (panToNode) focusOnSvgElement(el);
+    }
+
+    const callers = callersOf.get(nodeId) || [];
+    const callees = calleesOf.get(nodeId) || [];
+    for (const e of callers) svgNodeById.get(e.from)?.classList.add('cg-neighbor');
+    for (const e of callees) svgNodeById.get(e.to)?.classList.add('cg-neighbor');
+    for (const { el: edgeEl, edge } of svgEdges) {
+      if (edge.from === nodeId || edge.to === nodeId) edgeEl.classList.add('cg-active');
+    }
+
+    document.getElementById('insp-title').textContent = node.label;
+    const sigEl = document.getElementById('insp-sig');
+    const membersSec = document.getElementById('insp-members-sec');
+    const membersList = document.getElementById('insp-members');
+
+    if (mode === 'hero') {
+      document.getElementById('insp-loc').textContent = `${node.group} · ${node.memberCount} real Go function${node.memberCount === 1 ? '' : 's'}`;
+      if (node.memberCount === 1) {
+        const raw = fullNodeById.get(node.members[0]);
+        sigEl.style.display = 'block';
+        sigEl.textContent = raw ? `${raw.file}:${raw.line}–${raw.endLine}\n${raw.signature}` : node.members[0];
+      } else {
+        sigEl.style.display = 'none';
+      }
+      membersSec.style.display = 'block';
+      document.getElementById('insp-members-hdr').textContent = `Functions in Cluster (${node.memberCount}) — click to open in Full Surface`;
+      membersList.innerHTML = '';
+      for (const mid of node.members) {
+        const raw = fullNodeById.get(mid);
+        const btn = document.createElement('button');
+        btn.className = 'insp-link';
+        btn.innerHTML = `<span>${raw ? raw.label : mid}</span><span class="insp-kind">${raw ? raw.file + ':' + raw.line : ''}</span>`;
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          mountMode('full', mid);
+        });
+        membersList.appendChild(btn);
+      }
+    } else {
+      document.getElementById('insp-loc').textContent = `${node.file}:${node.line}–${node.endLine}`;
+      sigEl.style.display = 'block';
+      sigEl.textContent = node.signature;
+      membersSec.style.display = 'none';
+    }
+
+    document.getElementById('insp-callers-hdr').textContent = `Callers (${callers.length})`;
+    document.getElementById('insp-callees-hdr').textContent = `Callees (${callees.length})`;
+    renderEdgeList(document.getElementById('insp-callers'), callers, 'from');
+    renderEdgeList(document.getElementById('insp-callees'), callees, 'to');
+    inspector.classList.add('open');
+
+    window.__CALLGRAPH_STATE__.selectedNodeId = nodeId;
+    window.__CALLGRAPH_STATE__.activeDomain = null;
+  }
+
+  function mountMode(nextMode, focusNodeId) {
+    mode = nextMode;
+    activeGraph = mode === 'hero' ? HERO_GRAPH : FULL_GRAPH;
+    btnHero.classList.toggle('active', mode === 'hero');
+    btnHero.setAttribute('aria-selected', String(mode === 'hero'));
+    btnFull.classList.toggle('active', mode === 'full');
+    btnFull.setAttribute('aria-selected', String(mode === 'full'));
+
+    clearFocus();
+    searchInput.value = '';
+    searchResults.classList.remove('open');
+
+    // Mount SVG from embedded template
+    const tpl = document.getElementById(mode === 'hero' ? 'tpl-svg-hero' : 'tpl-svg-full');
+    stage.innerHTML = '';
+    stage.appendChild(tpl.content.cloneNode(true));
+    svg = stage.querySelector('svg');
+
+    const vb = svg.viewBox.baseVal;
+    const innerSvg = svg.querySelector('svg') || svg;
+    const innerVb = innerSvg.viewBox ? innerSvg.viewBox.baseVal : vb;
+    svgW = vb.width || Number(innerSvg.getAttribute('width')) || 3600;
+    svgH = vb.height || Number(innerSvg.getAttribute('height')) || 2600;
+    innerVbX = innerVb.x || 0;
+    innerVbY = innerVb.y || 0;
+
+    svg.setAttribute('width', String(svgW));
+    svg.setAttribute('height', String(svgH));
+    stage.style.width = `${svgW}px`;
+    stage.style.height = `${svgH}px`;
+
+    // Index active graph
+    nodeById = new Map();
+    nodeByD2Path = new Map();
+    callersOf = new Map();
+    calleesOf = new Map();
+    svgNodeById = new Map();
+    svgEdges = [];
+    const domainCounts = new Map();
+
+    for (const n of activeGraph.nodes) {
+      nodeById.set(n.id, n);
+      nodeByD2Path.set(n.d2Path, n);
+      callersOf.set(n.id, []);
+      calleesOf.set(n.id, []);
+      const addCount = mode === 'hero' ? n.memberCount : 1;
+      domainCounts.set(n.domain, (domainCounts.get(n.domain) || 0) + addCount);
+    }
+    const edgeByPair = new Map();
+    for (const e of activeGraph.edges) {
+      callersOf.get(e.to)?.push(e);
+      calleesOf.get(e.from)?.push(e);
+      const fn = nodeById.get(e.from);
+      const tn = nodeById.get(e.to);
+      if (fn && tn) edgeByPair.set(`${fn.d2Path}=>${tn.d2Path}`, e);
+    }
+
+    svg.querySelectorAll('g[class]').forEach((g) => {
+      const firstTok = (g.getAttribute('class') || '').trim().split(/\s+/)[0];
+      if (!firstTok || firstTok === 'shape' || firstTok === 'connection') return;
+      const dec = decodeB64(firstTok);
+      if (!dec) return;
+
+      if (nodeByD2Path.has(dec)) {
+        const node = nodeByD2Path.get(dec);
+        g.classList.add('cg-node');
+        g.dataset.nodeId = node.id;
+        svgNodeById.set(node.id, g);
+        g.addEventListener('click', (ev) => {
+          if (didDrag) return;
+          ev.stopPropagation();
+          selectNode(node.id, false);
+        });
+        return;
+      }
+
+      if (dec.includes('->') || dec.includes('-&gt;')) {
+        const parsed = parseEdgeSpec(dec);
+        if (parsed) {
+          const edge = edgeByPair.get(`${parsed.src}=>${parsed.dst}`);
+          if (edge) {
+            g.classList.add('cg-edge');
+            svgEdges.push({ el: g, edge });
+          }
+        }
+      }
+    });
+
+    if (mode === 'hero') {
+      statsLine.innerHTML =
+        `<b>${HERO_GRAPH.totalNodes}</b> clusters · <b>${HERO_GRAPH.totalEdges}</b> flows · from <b>${FULL_GRAPH.totalNodes}</b> functions`;
+    } else {
+      statsLine.innerHTML =
+        `<b>${FULL_GRAPH.totalNodes}</b> functions · <b>${FULL_GRAPH.totalEdges}</b> edges · <b>${FULL_GRAPH.packages.length}</b> packages`;
+    }
+
+    // Rebuild legend
+    legendEl.innerHTML = '';
+    legendBtns = new Map();
+    const domainKeys = ['control_plane', 'cortex_core', 'policy_safety', 'tools', 'swarm', 'gateway'];
+    for (const key of domainKeys) {
+      const dt = THEME.domains[key];
+      if (!dt) continue;
+      const btn = document.createElement('button');
+      btn.className = 'legend-row';
+      btn.dataset.domain = key;
+      btn.innerHTML =
+        `<span class="legend-left"><span class="legend-dot" style="background:${dt.containerStroke}"></span><span>${dt.title}</span></span>` +
+        `<span class="legend-count">${domainCounts.get(key) || 0}</span>`;
+      btn.addEventListener('click', () => {
+        if (activeDomain === key) clearFocus();
+        else selectDomain(key);
+      });
+      legendEl.appendChild(btn);
+      legendBtns.set(key, btn);
+    }
+    const sep = document.createElement('div');
+    sep.className = 'legend-sep';
+    legendEl.appendChild(sep);
+    const edgeNote = document.createElement('div');
+    edgeNote.className = 'legend-edge-note';
+    edgeNote.innerHTML = `<span>Solid: direct call</span><span>Dashed: Go interface</span>`;
+    legendEl.appendChild(edgeNote);
+
+    window.__CALLGRAPH_STATE__.mode = mode;
+    window.__CALLGRAPH_STATE__.totalNodes = activeGraph.totalNodes;
+    window.__CALLGRAPH_STATE__.boundNodes = svgNodeById.size;
+    window.__CALLGRAPH_STATE__.totalEdges = activeGraph.totalEdges;
+    window.__CALLGRAPH_STATE__.boundEdges = svgEdges.length;
+
+    applyEdgeFilter();
+    fitToViewport();
+    if (focusNodeId) selectNode(focusNodeId, true);
+  }
+
+  // Pan & zoom listeners
   viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
-    zoomAt(factor, e.clientX, e.clientY);
+    zoomAt(e.deltaY < 0 ? 1.14 : 1 / 1.14, e.clientX, e.clientY);
   }, { passive: false });
 
   viewport.addEventListener('pointerdown', (e) => {
@@ -651,143 +830,17 @@ const THEME = /*__THEME_JSON__*/;
     viewport.classList.remove('dragging');
     setTimeout(() => { didDrag = false; }, 0);
   });
-  viewport.addEventListener('click', () => {
-    if (!didDrag) clearFocus();
-  });
+  viewport.addEventListener('click', () => { if (!didDrag) clearFocus(); });
 
+  btnHero.addEventListener('click', () => { if (mode !== 'hero') mountMode('hero'); });
+  btnFull.addEventListener('click', () => { if (mode !== 'full') mountMode('full'); });
   document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAt(1.3, window.innerWidth / 2, window.innerHeight / 2));
   document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAt(1 / 1.3, window.innerWidth / 2, window.innerHeight / 2));
   document.getElementById('btn-fit').addEventListener('click', fitToViewport);
-
-  // Selection & domain highlight logic
-  let selectedNodeId = null;
-  let activeDomain = null;
-
-  function clearHighlights() {
-    stage.classList.remove('has-focus');
-    svg.querySelectorAll('.cg-active, .cg-neighbor').forEach((el) => {
-      el.classList.remove('cg-active', 'cg-neighbor');
-    });
-    legendBtns.forEach((b) => b.classList.remove('active'));
-  }
-
-  function clearFocus() {
-    selectedNodeId = null;
-    activeDomain = null;
-    clearHighlights();
-    inspector.classList.remove('open');
-    window.__CALLGRAPH_STATE__.selectedNodeId = null;
-    window.__CALLGRAPH_STATE__.activeDomain = null;
-  }
-
-  function selectDomain(domainKey) {
-    selectedNodeId = null;
-    activeDomain = domainKey;
-    clearHighlights();
-    inspector.classList.remove('open');
-    stage.classList.add('has-focus');
-    legendBtns.get(domainKey)?.classList.add('active');
-
-    for (const n of GRAPH.nodes) {
-      if (n.domain === domainKey) {
-        svgNodeById.get(n.id)?.classList.add('cg-active');
-      }
-    }
-    for (const { el, edge } of svgEdges) {
-      const fn = nodeById.get(edge.from);
-      const tn = nodeById.get(edge.to);
-      if (fn?.domain === domainKey || tn?.domain === domainKey) {
-        el.classList.add('cg-active');
-        if (fn && fn.domain !== domainKey) svgNodeById.get(fn.id)?.classList.add('cg-neighbor');
-        if (tn && tn.domain !== domainKey) svgNodeById.get(tn.id)?.classList.add('cg-neighbor');
-      }
-    }
-    window.__CALLGRAPH_STATE__.selectedNodeId = null;
-    window.__CALLGRAPH_STATE__.activeDomain = domainKey;
-  }
-
-  function selectNode(nodeId, panToNode) {
-    const node = nodeById.get(nodeId);
-    if (!node) return;
-    selectedNodeId = nodeId;
-    activeDomain = null;
-    clearHighlights();
-    stage.classList.add('has-focus');
-
-    const el = svgNodeById.get(nodeId);
-    if (el) {
-      el.classList.add('cg-active');
-      if (panToNode) focusOnSvgElement(el);
-    }
-
-    const callers = callersOf.get(nodeId) || [];
-    const callees = calleesOf.get(nodeId) || [];
-    for (const e of callers) svgNodeById.get(e.from)?.classList.add('cg-neighbor');
-    for (const e of callees) svgNodeById.get(e.to)?.classList.add('cg-neighbor');
-    for (const { el: edgeEl, edge } of svgEdges) {
-      if (edge.from === nodeId || edge.to === nodeId) {
-        edgeEl.classList.add('cg-active');
-      }
-    }
-
-    // Populate inspector with real AST/types data
-    document.getElementById('insp-title').textContent = node.label;
-    document.getElementById('insp-loc').textContent = `${node.file}:${node.line}–${node.endLine}`;
-    document.getElementById('insp-sig').textContent = node.signature;
-
-    const callersHdr = document.getElementById('insp-callers-hdr');
-    const calleesHdr = document.getElementById('insp-callees-hdr');
-    callersHdr.textContent = `Callers (${callers.length})`;
-    calleesHdr.textContent = `Callees (${callees.length})`;
-
-    renderEdgeList(document.getElementById('insp-callers'), callers, 'from');
-    renderEdgeList(document.getElementById('insp-callees'), callees, 'to');
-    inspector.classList.add('open');
-
-    window.__CALLGRAPH_STATE__.selectedNodeId = nodeId;
-    window.__CALLGRAPH_STATE__.activeDomain = null;
-  }
-
-  function renderEdgeList(container, edges, key) {
-    container.innerHTML = '';
-    if (!edges.length) {
-      const empty = document.createElement('div');
-      empty.className = 'insp-empty';
-      empty.textContent = 'None';
-      container.appendChild(empty);
-      return;
-    }
-    for (const e of edges) {
-      const target = nodeById.get(e[key]);
-      if (!target) continue;
-      const btn = document.createElement('button');
-      btn.className = 'insp-link';
-      const kindTag = e.kind === 'interface' ? (e.interfaceName || 'interface') : (e.kind !== 'call' ? e.kind : target.pkg);
-      btn.innerHTML = `<span>${target.label}</span><span class="insp-kind">${kindTag}</span>`;
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        selectNode(target.id, true);
-      });
-      container.appendChild(btn);
-    }
-  }
-
   document.getElementById('insp-close').addEventListener('click', clearFocus);
+  edgeFilter.addEventListener('change', applyEdgeFilter);
 
-  // Edge filter
-  edgeFilter.addEventListener('change', () => {
-    const mode = edgeFilter.value;
-    window.__CALLGRAPH_STATE__.edgeFilter = mode;
-    for (const { el, edge } of svgEdges) {
-      let show = true;
-      if (mode === 'cross_domain') show = edge.crossDomain;
-      else if (mode === 'cross_pkg') show = edge.crossPackage;
-      else if (mode === 'interface') show = edge.kind === 'interface';
-      el.classList.toggle('cg-hidden', !show);
-    }
-  });
-
-  // Search box
+  // Search
   let currentMatches = [];
   searchInput.addEventListener('input', () => {
     const q = searchInput.value.trim().toLowerCase();
@@ -796,19 +849,21 @@ const THEME = /*__THEME_JSON__*/;
       currentMatches = [];
       return;
     }
-    currentMatches = GRAPH.nodes
-      .filter((n) =>
-        n.label.toLowerCase().includes(q) ||
-        n.id.toLowerCase().includes(q) ||
-        n.pkg.toLowerCase().includes(q) ||
-        n.file.toLowerCase().includes(q))
+    currentMatches = activeGraph.nodes
+      .filter((n) => {
+        if (n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q)) return true;
+        if (n.pkg && n.pkg.toLowerCase().includes(q)) return true;
+        if (n.group && n.group.toLowerCase().includes(q)) return true;
+        if (n.members && n.members.some((m) => m.toLowerCase().includes(q))) return true;
+        return false;
+      })
       .slice(0, 18);
 
     searchResults.innerHTML = '';
     for (const n of currentMatches) {
       const btn = document.createElement('button');
       btn.className = 'sr-item';
-      btn.innerHTML = `<span class="sr-name">${n.label}</span><span class="sr-pkg">${n.pkg}</span>`;
+      btn.innerHTML = `<span class="sr-name">${n.label}</span><span class="sr-pkg">${n.pkg || n.group}</span>`;
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         searchResults.classList.remove('open');
@@ -835,19 +890,13 @@ const THEME = /*__THEME_JSON__*/;
 
   window.addEventListener('keydown', (e) => {
     if (e.target === searchInput) return;
-    if (e.key === '/') {
-      e.preventDefault();
-      searchInput.focus();
-      searchInput.select();
-    } else if (e.key === '0') {
-      fitToViewport();
-    } else if (e.key === 'Escape') {
-      clearFocus();
-    }
+    if (e.key === '/') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
+    else if (e.key === '0') fitToViewport();
+    else if (e.key === 'Escape') clearFocus();
   });
 
   window.addEventListener('resize', fitToViewport);
-  fitToViewport();
+  mountMode('hero');
 })();
 </script>
 </body>
