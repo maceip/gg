@@ -94,6 +94,8 @@ complete.
 |---|---|
 | `JETSKI-CAPABILITY-MAP.md` | full capability map: naming, architecture, multi-provider inference, decision stack, API surface, egress, agent allocation |
 | `CASCADE-IT-BRIEF.md` | Cascade-focused brief for IT: CascadeManager API, turn loop, egress path, admin levers, Jetbox summary, recommended controls |
+| [WORKER-ROLES-AND-RULES.md](06-reports/WORKER-ROLES-AND-RULES.md) | Native swarm authority, Teamwork role catalog, role graphs, current-binary evidence and reconstitution gaps |
+| [ORCHESTRATION-COMMAND-TRACE.md](06-reports/ORCHESTRATION-COMMAND-TRACE.md) | Current-build call trace for /teamwork, /swarm and /run-workflow; shared AgentManager, separate coordination and persistence |
 
 ## 07-tools/
 Reproducible extractors (Python 3, stdlib only):

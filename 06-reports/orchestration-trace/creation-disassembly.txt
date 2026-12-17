@@ -1,0 +1,169 @@
+
+/Applications/Antigravity.app/Contents/Resources/bin/language_server:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000100000f00 <__text>:
+1029e8c30: f9400b90    	ldr	x16, [x28, #0x10]
+1029e8c34: eb3063ff    	cmp	sp, x16
+1029e8c38: 540001e9    	b.ls	0x1029e8c74 <__text+0x29e7d74>
+1029e8c3c: f81c0ffe    	str	x30, [sp, #-0x40]!
+1029e8c40: f81f83fd    	stur	x29, [sp, #-0x8]
+1029e8c44: d10023fd    	sub	x29, sp, #0x8
+1029e8c48: d0008ee4    	adrp	x4, 0x103bc6000 <dyld_stub_binder+0x103bc6000>
+1029e8c4c: 911f0c84    	add	x4, x4, #0x7c3
+1029e8c50: b27d03e5    	orr	x5, xzr, #0x8
+1029e8c54: a90297e4    	stp	x4, x5, [sp, #0x28]
+1029e8c58: 9100a3e1    	add	x1, sp, #0x28
+1029e8c5c: b24003e2    	orr	x2, xzr, #0x1
+1029e8c60: aa0203e3    	mov	x3, x2
+1029e8c64: 97fff81f    	bl	0x1029e6ce0 <__text+0x29e5de0>
+1029e8c68: f85f83fd    	ldur	x29, [sp, #-0x8]
+1029e8c6c: f84407fe    	ldr	x30, [sp], #0x40
+1029e8c70: d65f03c0    	ret
+
+/Applications/Antigravity.app/Contents/Resources/bin/language_server:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000100000f00 <__text>:
+1028103d4: f94553e1    	ldr	x1, [sp, #0xaa0]
+1028103d8: f9400021    	ldr	x1, [x1]
+1028103dc: a9548821    	ldp	x1, x2, [x1, #0x148]
+1028103e0: f9400c21    	ldr	x1, [x1, #0x18]
+1028103e4: f941bbe3    	ldr	x3, [sp, #0x370]
+1028103e8: f94193e4    	ldr	x4, [sp, #0x320]
+1028103ec: a90093e3    	stp	x3, x4, [sp, #0x8]
+1028103f0: f940a7e3    	ldr	x3, [sp, #0x148]
+1028103f4: a90193e3    	stp	x3, x4, [sp, #0x18]
+1028103f8: f941a3e4    	ldr	x4, [sp, #0x340]
+1028103fc: a90293e3    	stp	x3, x4, [sp, #0x28]
+102810400: a95693e3    	ldp	x3, x4, [sp, #0x168]
+102810404: a90393e3    	stp	x3, x4, [sp, #0x38]
+102810408: f90027ff    	str	xzr, [sp, #0x48]
+10281040c: b90053e0    	str	w0, [sp, #0x50]
+102810410: a905ffff    	stp	xzr, xzr, [sp, #0x58]
+102810414: f9418be3    	ldr	x3, [sp, #0x310]
+102810418: f9409fe4    	ldr	x4, [sp, #0x138]
+10281041c: a90693e3    	stp	x3, x4, [sp, #0x68]
+102810420: f94257e3    	ldr	x3, [sp, #0x4a8]
+102810424: f94143e4    	ldr	x4, [sp, #0x280]
+102810428: a90793e3    	stp	x3, x4, [sp, #0x78]
+10281042c: a908ffff    	stp	xzr, xzr, [sp, #0x88]
+102810430: f94127e3    	ldr	x3, [sp, #0x248]
+102810434: f100007f    	cmp	x3, #0x0
+102810438: 9a9f07e4    	cset	x4, ne
+10281043c: 390263e4    	strb	w4, [sp, #0x98]
+102810440: f9423be4    	ldr	x4, [sp, #0x470]
+102810444: a90a0fe4    	stp	x4, x3, [sp, #0xa0]
+102810448: 92800003    	mov	x3, #-0x1               ; =-1
+10281044c: a90b7fe3    	stp	x3, xzr, [sp, #0xb0]
+102810450: b900c3ff    	str	wzr, [sp, #0xc0]
+102810454: f90067ff    	str	xzr, [sp, #0xc8]
+102810458: aa0203e0    	mov	x0, x2
+10281045c: f9455be2    	ldr	x2, [sp, #0xab0]
+102810460: f9422be3    	ldr	x3, [sp, #0x450]
+102810464: aa0103e4    	mov	x4, x1
+102810468: f94557e1    	ldr	x1, [sp, #0xaa8]
+10281046c: d63f0080    	blr	x4
+102810470: b5000402    	cbnz	x2, 0x1028104f0 <__text+0x280f5f0>
+
+/Applications/Antigravity.app/Contents/Resources/bin/language_server:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000100000f00 <__text>:
+102a67144: 39006004    	strb	w4, [x0, #0x18]
+102a67148: f941b3e4    	ldr	x4, [sp, #0x360]
+102a6714c: f9400c84    	ldr	x4, [x4, #0x18]
+102a67150: a900ffff    	stp	xzr, xzr, [sp, #0x8]
+102a67154: f940c3e5    	ldr	x5, [sp, #0x180]
+102a67158: a90197ff    	stp	xzr, x5, [sp, #0x18]
+102a6715c: f94087e5    	ldr	x5, [sp, #0x108]
+102a67160: f940d3e6    	ldr	x6, [sp, #0x1a0]
+102a67164: a9029be5    	stp	x5, x6, [sp, #0x28]
+102a67168: a9519be5    	ldp	x5, x6, [sp, #0x118]
+102a6716c: a9039be5    	stp	x5, x6, [sp, #0x38]
+102a67170: f90027ff    	str	xzr, [sp, #0x48]
+102a67174: b980ffe5    	ldrsw	x5, [sp, #0xfc]
+102a67178: b90053e5    	str	w5, [sp, #0x50]
+102a6717c: a905ffff    	stp	xzr, xzr, [sp, #0x58]
+102a67180: f940bfe5    	ldr	x5, [sp, #0x178]
+102a67184: f94083e6    	ldr	x6, [sp, #0x100]
+102a67188: a9069be5    	stp	x5, x6, [sp, #0x68]
+102a6718c: f940efe5    	ldr	x5, [sp, #0x1d8]
+102a67190: f940a7e6    	ldr	x6, [sp, #0x148]
+102a67194: a9079be5    	stp	x5, x6, [sp, #0x78]
+102a67198: a908ffff    	stp	xzr, xzr, [sp, #0x88]
+102a6719c: 390263ff    	strb	wzr, [sp, #0x98]
+102a671a0: a90a7fff    	stp	xzr, xzr, [sp, #0xa0]
+102a671a4: a90b03ff    	stp	xzr, x0, [sp, #0xb0]
+102a671a8: b27f03e5    	orr	x5, xzr, #0x2
+102a671ac: b900c3e5    	str	w5, [sp, #0xc0]
+102a671b0: f90067ff    	str	xzr, [sp, #0xc8]
+102a671b4: f941b7e0    	ldr	x0, [sp, #0x368]
+102a671b8: f941a3e1    	ldr	x1, [sp, #0x340]
+102a671bc: f941a7e2    	ldr	x2, [sp, #0x348]
+102a671c0: f940f3e3    	ldr	x3, [sp, #0x1e0]
+102a671c4: d63f0080    	blr	x4
+102a671c8: b4000582    	cbz	x2, 0x102a67278 <__text+0x2a66378>
+
+/Applications/Antigravity.app/Contents/Resources/bin/language_server:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000100000f00 <__text>:
+10355ee64: f94000e7    	ldr	x7, [x7]
+10355ee68: a954a4e8    	ldp	x8, x9, [x7, #0x148]
+10355ee6c: f9400d08    	ldr	x8, [x8, #0x18]
+10355ee70: a94e28e7    	ldp	x7, x10, [x7, #0xe0]
+10355ee74: a9009fe3    	stp	x3, x7, [sp, #0x8]
+10355ee78: f940bfe7    	ldr	x7, [sp, #0x178]
+10355ee7c: a9019fea    	stp	x10, x7, [sp, #0x18]
+10355ee80: f9409be7    	ldr	x7, [sp, #0x130]
+10355ee84: a90283e7    	stp	x7, x0, [sp, #0x28]
+10355ee88: a9038be1    	stp	x1, x2, [sp, #0x38]
+10355ee8c: f940dfe7    	ldr	x7, [sp, #0x1b8]
+10355ee90: f90027e7    	str	x7, [sp, #0x48]
+10355ee94: b980f3e7    	ldrsw	x7, [sp, #0xf0]
+10355ee98: b90053e7    	str	w7, [sp, #0x50]
+10355ee9c: f94143e7    	ldr	x7, [sp, #0x280]
+10355eea0: f94147ea    	ldr	x10, [sp, #0x288]
+10355eea4: a905abe7    	stp	x7, x10, [sp, #0x58]
+10355eea8: f940afe7    	ldr	x7, [sp, #0x158]
+10355eeac: f9408bea    	ldr	x10, [sp, #0x110]
+10355eeb0: a906abe7    	stp	x7, x10, [sp, #0x68]
+10355eeb4: a90793e5    	stp	x5, x4, [sp, #0x78]
+10355eeb8: a908ffff    	stp	xzr, xzr, [sp, #0x88]
+10355eebc: 390263e6    	strb	w6, [sp, #0x98]
+10355eec0: a90a7fff    	stp	xzr, xzr, [sp, #0xa0]
+10355eec4: f9412be4    	ldr	x4, [sp, #0x250]
+10355eec8: a90b7fe4    	stp	x4, xzr, [sp, #0xb0]
+10355eecc: b900c3ff    	str	wzr, [sp, #0xc0]
+10355eed0: f90067ff    	str	xzr, [sp, #0xc8]
+10355eed4: aa0903e0    	mov	x0, x9
+10355eed8: f9411be1    	ldr	x1, [sp, #0x230]
+10355eedc: f9411fe2    	ldr	x2, [sp, #0x238]
+10355eee0: f940e3e3    	ldr	x3, [sp, #0x1c0]
+10355eee4: d63f0100    	blr	x8
+
+/Applications/Antigravity.app/Contents/Resources/bin/language_server:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000100000f00 <__text>:
+102d288ec: 910163e9    	add	x9, sp, #0x58
+102d288f0: f90037e9    	str	x9, [sp, #0x68]
+102d288f4: a94807e2    	ldp	x2, x1, [sp, #0x80]
+102d288f8: a9470fe4    	ldp	x4, x3, [sp, #0x70]
+102d288fc: aa0003e5    	mov	x5, x0
+102d28900: 9101a3e6    	add	x6, sp, #0x68
+102d28904: b24003e7    	orr	x7, xzr, #0x1
+102d28908: aa0703e8    	mov	x8, x7
+102d2890c: f9404be0    	ldr	x0, [sp, #0x90]
+102d28910: 97cdc584    	bl	0x102099f20 <__text+0x2099020>
+102d28914: aa0003e1    	mov	x1, x0
+102d28918: d003c120    	adrp	x0, 0x10a54e000 <dyld_stub_binder+0x10a54e000>
+102d2891c: 912e8000    	add	x0, x0, #0xba0
+102d28920: f85f83fd    	ldur	x29, [sp, #-0x8]
+102d28924: f84a07fe    	ldr	x30, [sp], #0xa0

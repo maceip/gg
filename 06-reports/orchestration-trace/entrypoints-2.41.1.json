@@ -1,0 +1,185 @@
+{
+  "sha256": "452444bbb69646c8afea31e730710369c42be481ed10c4d7586c2ee8a0fab20e",
+  "static_system_slash_table": "0x10cc67970",
+  "system_slash_commands": [
+    {
+      "registration": "0x10ccaeb40",
+      "definition": "0x10ccb4970",
+      "name": "goal",
+      "description": "",
+      "registration_callback": "0x1029e82f0"
+    },
+    {
+      "registration": "0x10ccaeb80",
+      "definition": "0x10ccb49c8",
+      "name": "compact",
+      "description": "",
+      "registration_callback": "0x1029e8420"
+    },
+    {
+      "registration": "0x10ccaebc0",
+      "definition": "0x10ccb4a20",
+      "name": "schedule",
+      "description": "",
+      "registration_callback": "0x1029e85f0"
+    },
+    {
+      "registration": "0x10ccaec00",
+      "definition": "0x10ccb4a78",
+      "name": "browser",
+      "description": "Invoke a browser agent for web tasks.",
+      "registration_callback": "0x1029e8650"
+    },
+    {
+      "registration": "0x10ccaec40",
+      "definition": "0x10ccb4ad0",
+      "name": "computer",
+      "description": "Invoke a computer-use agent to operate apps on this Mac.",
+      "registration_callback": "0x1029e86b0"
+    },
+    {
+      "registration": "0x10ccaec80",
+      "definition": "0x10ccb4b28",
+      "name": "browser-vision",
+      "description": "[Teamfood] Invoke a browser with computer-use tools only with experimental model.",
+      "registration_callback": "0x1029e8b30"
+    },
+    {
+      "registration": "0x10ccaecc0",
+      "definition": "0x10ccb4b80",
+      "name": "plan",
+      "description": "",
+      "registration_callback": "0x1029e8b90"
+    },
+    {
+      "registration": "0x10ccaed00",
+      "definition": "0x10ccb4bd8",
+      "name": "grill-me",
+      "description": "Interview me to align on a plan.",
+      "registration_callback": "0x1029e8bd0"
+    },
+    {
+      "registration": "0x10ccaed40",
+      "definition": "0x10ccb4c30",
+      "name": "teamwork",
+      "description": "Invoke a team of agents to autonomously tackle large projects.",
+      "registration_callback": "0x1029e8c30"
+    },
+    {
+      "registration": "0x10ccaed80",
+      "definition": "0x10ccb4c88",
+      "name": "learn",
+      "description": "Reflect on recent successes or corrections to capture reusable skills or rules.",
+      "registration_callback": "0x1029e8c90"
+    },
+    {
+      "registration": "0x10ccaedc0",
+      "definition": "0x10ccb4ce0",
+      "name": "boost",
+      "description": "Invoke the Boost multi-agent orchestrator for complex tasks.",
+      "registration_callback": "0x1029e8280"
+    },
+    {
+      "registration": "0x10ccaee00",
+      "definition": "0x10ccb4d38",
+      "name": "deepagent",
+      "description": "Experimental. Invoke the deep agent to plan, build, verify complex coding tasks.",
+      "registration_callback": "0x1029e8ca0"
+    },
+    {
+      "registration": "0x10ccaee40",
+      "definition": "0x10ccb4d90",
+      "name": "review-agent",
+      "description": "Experimental. Invoke the review agent to audit code changes, surface bugs, and verify correctness.",
+      "registration_callback": "0x1029e8d60"
+    },
+    {
+      "registration": "0x10ccaee80",
+      "definition": "0x10ccb4de8",
+      "name": "help",
+      "description": "",
+      "registration_callback": "0x1029e8e30"
+    }
+  ],
+  "local_agent_manager_itab": "0x10a54eba0",
+  "slots": [
+    {
+      "slot": "0x18",
+      "method": "CreateAgent",
+      "target": "0x10209a020"
+    },
+    {
+      "slot": "0x20",
+      "method": "GetAgentState",
+      "target": "0x10209a180"
+    },
+    {
+      "slot": "0x28",
+      "method": "GetTrajectory",
+      "target": "0x10209a2a0"
+    },
+    {
+      "slot": "0x30",
+      "method": "KillAgent",
+      "target": "0x10209a1f0"
+    },
+    {
+      "slot": "0x38",
+      "method": "ReviveAgent",
+      "target": "0x10209a110"
+    },
+    {
+      "slot": "0x40",
+      "method": "RunAgent",
+      "target": "0x10209a0b0"
+    }
+  ],
+  "anchors": {
+    "swarm_skill": {
+      "anchor": "name: swarm\ndescription:",
+      "offsets": [
+        "0x41d205d",
+        "0x41d722f",
+        "0x41dc5cc"
+      ]
+    },
+    "workflow_skill": {
+      "anchor": "name: run-workflow\ndescription:",
+      "offsets": [
+        "0x40c925e"
+      ]
+    },
+    "workflow_main_agents": {
+      "anchor": "Workflow agents are main agents, not subagents.",
+      "offsets": [
+        "0x40cb802"
+      ]
+    },
+    "workflow_no_peer_visibility": {
+      "anchor": "Agents do not see the script or each other.",
+      "offsets": [
+        "0x40cb9fe"
+      ]
+    },
+    "workflow_multi_use": {
+      "anchor": "every agent ends when the workflow ends.",
+      "offsets": [
+        "0x40cad93"
+      ]
+    },
+    "workflow_finish": {
+      "anchor": "The agent returns the result by calling its",
+      "offsets": [
+        "0x40ca61d"
+      ]
+    },
+    "teamwork_router": {
+      "anchor": "/teamwork` router",
+      "offsets": [
+        "0x42d5ac9",
+        "0x43a127d",
+        "0x440eddc"
+      ]
+    }
+  }
+}

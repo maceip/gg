@@ -1,0 +1,3887 @@
+{
+  "binary": "/Applications/Antigravity.app/Contents/Resources/bin/language_server",
+  "sha256": "452444bbb69646c8afea31e730710369c42be481ed10c4d7586c2ee8a0fab20e",
+  "symbol_count": 217223,
+  "group_function_counts": {
+    "teamwork": 11,
+    "native_swarm": 547,
+    "workflow": 352,
+    "generic_subagents": 16
+  },
+  "cross_group_direct_bl_sites": [
+    {
+      "from": "native_swarm",
+      "to": "teamwork",
+      "sites": 0
+    },
+    {
+      "from": "native_swarm",
+      "to": "generic_subagents",
+      "sites": 0
+    },
+    {
+      "from": "native_swarm",
+      "to": "workflow",
+      "sites": 0
+    },
+    {
+      "from": "teamwork",
+      "to": "native_swarm",
+      "sites": 0
+    },
+    {
+      "from": "teamwork",
+      "to": "generic_subagents",
+      "sites": 0
+    },
+    {
+      "from": "teamwork",
+      "to": "workflow",
+      "sites": 0
+    },
+    {
+      "from": "generic_subagents",
+      "to": "native_swarm",
+      "sites": 0
+    },
+    {
+      "from": "generic_subagents",
+      "to": "teamwork",
+      "sites": 0
+    },
+    {
+      "from": "generic_subagents",
+      "to": "workflow",
+      "sites": 0
+    },
+    {
+      "from": "workflow",
+      "to": "native_swarm",
+      "sites": 0
+    },
+    {
+      "from": "workflow",
+      "to": "teamwork",
+      "sites": 0
+    },
+    {
+      "from": "workflow",
+      "to": "generic_subagents",
+      "sites": 0
+    }
+  ],
+  "functions": [
+    {
+      "address": "0x1013c72f0",
+      "size": 416,
+      "name": "cortex/messages/messages.(*Client).Send",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1015dc100",
+      "size": 160,
+      "name": "cortex/subagents/subagents.NewFileSubagentHub",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1015dc130",
+          "target": "0x1013d3110",
+          "name": "cortex/protostore/protostore.NewFileStore[go.shape.*uint8]"
+        }
+      ]
+    },
+    {
+      "address": "0x1015dc1a0",
+      "size": 912,
+      "name": "cortex/subagents/subagents.(*ProtoStoreSubagentHub).Add",
+      "indirect_blr_count": 5,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1015dc530",
+      "size": 688,
+      "name": "cortex/subagents/subagents.(*ProtoStoreSubagentHub).MarkKilled",
+      "indirect_blr_count": 6,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1015dc7e0",
+      "size": 960,
+      "name": "cortex/subagents/subagents.(*ProtoStoreSubagentHub).List",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a020",
+      "size": 144,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).CreateAgent",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a0b0",
+      "size": 96,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).RunAgent",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a110",
+      "size": 112,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).ReviveAgent",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a180",
+      "size": 112,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).GetAgentState",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a1f0",
+      "size": 176,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).KillAgent",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a2a0",
+      "size": 144,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).GetTrajectory",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10209a330",
+      "size": 112,
+      "name": "cortex/agentmanager/agentmanager.(*LocalAgentManager).TrajectorySource",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1023320a0",
+      "size": 832,
+      "name": "cortex/customizations/builtin/teamwork/teamwork.AllAgents",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1023323e0",
+      "size": 144,
+      "name": "cortex/customizations/builtin/teamwork/teamwork.RootAgentWithDefaultTier",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1023323fc",
+          "target": "0x102332470",
+          "name": "cortex/customizations/builtin/teamwork/teamwork.indexByName"
+        },
+        {
+          "site": "0x102332418",
+          "target": "0x102332530",
+          "name": "cortex/customizations/builtin/teamwork/teamwork.buildAgentItemWithDefaultTier"
+        }
+      ]
+    },
+    {
+      "address": "0x102332470",
+      "size": 192,
+      "name": "cortex/customizations/builtin/teamwork/teamwork.indexByName",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102332488",
+          "target": "0x1023320a0",
+          "name": "cortex/customizations/builtin/teamwork/teamwork.AllAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x102332530",
+      "size": 2016,
+      "name": "cortex/customizations/builtin/teamwork/teamwork.buildAgentItemWithDefaultTier",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102332ab8",
+          "target": "0x102332530",
+          "name": "cortex/customizations/builtin/teamwork/teamwork.buildAgentItemWithDefaultTier"
+        }
+      ]
+    },
+    {
+      "address": "0x102336480",
+      "size": 1024,
+      "name": "cortex/customizations/builtin/agents/agents.CalculateAllowedSubagents",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1023365a0",
+          "target": "0x10233db80",
+          "name": "cortex/customizations/builtin/agents/agents.defaultBuiltinSubagentNames"
+        },
+        {
+          "site": "0x102336604",
+          "target": "0x10233eb10",
+          "name": "cortex/customizations/builtin/agents/agents.Lookup"
+        },
+        {
+          "site": "0x102336764",
+          "target": "0x102336880",
+          "name": "cortex/customizations/builtin/agents/agents.uniqueAgents"
+        },
+        {
+          "site": "0x102336848",
+          "target": "0x102336880",
+          "name": "cortex/customizations/builtin/agents/agents.uniqueAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x10233e9c0",
+      "size": 64,
+      "name": "cortex/customizations/builtin/agents/agents.TeamworkAgentWithConfig",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10233e9d8",
+          "target": "0x101642bc0",
+          "name": "cortex/config/config.TeamworkDefaultsToFlash"
+        },
+        {
+          "site": "0x10233e9dc",
+          "target": "0x10233ea00",
+          "name": "cortex/customizations/builtin/agents/agents.teamworkAgentWithConfig"
+        }
+      ]
+    },
+    {
+      "address": "0x10233ea00",
+      "size": 96,
+      "name": "cortex/customizations/builtin/agents/agents.teamworkAgentWithConfig",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10233ea20",
+          "target": "0x1023323e0",
+          "name": "cortex/customizations/builtin/teamwork/teamwork.RootAgentWithDefaultTier"
+        },
+        {
+          "site": "0x10233ea34",
+          "target": "0x1023323e0",
+          "name": "cortex/customizations/builtin/teamwork/teamwork.RootAgentWithDefaultTier"
+        }
+      ]
+    },
+    {
+      "address": "0x10233eb10",
+      "size": 192,
+      "name": "cortex/customizations/builtin/agents/agents.Lookup",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10233eb3c",
+          "target": "0x10101f360",
+          "name": "cortex/shared/shared.ParseRegistryKey"
+        }
+      ]
+    },
+    {
+      "address": "0x10233ebd0",
+      "size": 624,
+      "name": "cortex/customizations/builtin/agents/agents.AllAgentsWithConfig",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10233ed94",
+          "target": "0x10233eb10",
+          "name": "cortex/customizations/builtin/agents/agents.Lookup"
+        }
+      ]
+    },
+    {
+      "address": "0x1027fba70",
+      "size": 2944,
+      "name": "cortex/core/native_swarm/registry/registry.(*Registry).open",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1027fbad0",
+          "target": "0x1027fc8f0",
+          "name": "cortex/core/native_swarm/registry/registry.ReadAnchor"
+        },
+        {
+          "site": "0x1027fbcbc",
+          "target": "0x1027fa9b0",
+          "name": "cortex/core/native_swarm/registry/registry.(*Registry).SpannerBackend"
+        },
+        {
+          "site": "0x1027fbd08",
+          "target": "0x1027fcf60",
+          "name": "cortex/core/native_swarm/registry/registry.unreachableError"
+        },
+        {
+          "site": "0x1027fbf60",
+          "target": "0x1027fcf60",
+          "name": "cortex/core/native_swarm/registry/registry.unreachableError"
+        },
+        {
+          "site": "0x1027fc0f0",
+          "target": "0x1027fcf60",
+          "name": "cortex/core/native_swarm/registry/registry.unreachableError"
+        },
+        {
+          "site": "0x1027fc2a4",
+          "target": "0x1027fcf60",
+          "name": "cortex/core/native_swarm/registry/registry.unreachableError"
+        },
+        {
+          "site": "0x1027fc414",
+          "target": "0x1027fcf60",
+          "name": "cortex/core/native_swarm/registry/registry.unreachableError"
+        }
+      ]
+    },
+    {
+      "address": "0x1027fc6e0",
+      "size": 528,
+      "name": "cortex/core/native_swarm/registry/registry.(*Registry).create",
+      "indirect_blr_count": 3,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1027fc840",
+          "target": "0x1027fcc80",
+          "name": "cortex/core/native_swarm/registry/registry.WriteAnchor"
+        }
+      ]
+    },
+    {
+      "address": "0x102806a50",
+      "size": 2576,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).join",
+      "indirect_blr_count": 5,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102806b1c",
+          "target": "0x10280dd10",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarm"
+        },
+        {
+          "site": "0x102806c2c",
+          "target": "0x102806970",
+          "name": "cortex/core/native_swarm/nativeswarm.defaultJoinName"
+        },
+        {
+          "site": "0x102806c38",
+          "target": "0x102819a00",
+          "name": "cortex/core/native_swarm/nativeswarm.validateWorkerName"
+        },
+        {
+          "site": "0x102806cc4",
+          "target": "0x102806750",
+          "name": "cortex/core/native_swarm/nativeswarm.waitSpannerReady"
+        },
+        {
+          "site": "0x102806e10",
+          "target": "0x10281d6d0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).ownModelName"
+        },
+        {
+          "site": "0x102806ea8",
+          "target": "0x1027fa290",
+          "name": "cortex/core/native_swarm/registry/registry.(*Registry).Join"
+        },
+        {
+          "site": "0x102806f70",
+          "target": "0x10280dc00",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).bind"
+        },
+        {
+          "site": "0x102806f8c",
+          "target": "0x1027ff1b0",
+          "name": "cortex/core/native_swarm/wake/wake.(*Engine).Flush"
+        },
+        {
+          "site": "0x102806fb8",
+          "target": "0x1027ffd10",
+          "name": "cortex/core/native_swarm/wake/wake.(*Engine).Park"
+        },
+        {
+          "site": "0x1028070e8",
+          "target": "0x102807460",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).joinedResult"
+        },
+        {
+          "site": "0x102807310",
+          "target": "0x102807460",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).joinedResult"
+        }
+      ]
+    },
+    {
+      "address": "0x10280cd60",
+      "size": 816,
+      "name": "cortex/core/native_swarm/nativeswarm.NewManageSwarmToolWithMaxLiveWorkers",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10280cda8",
+          "target": "0x102829dc0",
+          "name": "cortex/core/native_swarm/nativeswarm.openBoard"
+        },
+        {
+          "site": "0x10280cf34",
+          "target": "0x10281ce60",
+          "name": "cortex/core/native_swarm/nativeswarm.configuredModelPair"
+        },
+        {
+          "site": "0x10280cf48",
+          "target": "0x102805600",
+          "name": "cortex/core/native_swarm/nativeswarm.channelFlagsOf"
+        },
+        {
+          "site": "0x10280d044",
+          "target": "0x10280dc00",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).bind"
+        }
+      ]
+    },
+    {
+      "address": "0x10280d5a0",
+      "size": 1632,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Execute",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10280d6a8",
+          "target": "0x102805ed0",
+          "name": "cortex/core/native_swarm/nativeswarm.channelArg"
+        },
+        {
+          "site": "0x10280d6d8",
+          "target": "0x102805f40",
+          "name": "cortex/core/native_swarm/nativeswarm.channelArgs"
+        },
+        {
+          "site": "0x10280d764",
+          "target": "0x10280f5f0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).add"
+        },
+        {
+          "site": "0x10280d7e4",
+          "target": "0x102813ef0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).kill"
+        },
+        {
+          "site": "0x10280d850",
+          "target": "0x102806a50",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).join"
+        },
+        {
+          "site": "0x10280d8cc",
+          "target": "0x102814c90",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setModel"
+        },
+        {
+          "site": "0x10280d93c",
+          "target": "0x102818780",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).title"
+        },
+        {
+          "site": "0x10280d998",
+          "target": "0x102812be0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).models"
+        },
+        {
+          "site": "0x10280d9e4",
+          "target": "0x10280ea20",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).status"
+        },
+        {
+          "site": "0x10280da70",
+          "target": "0x1028041d0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).channelAction"
+        },
+        {
+          "site": "0x10280daf4",
+          "target": "0x102805730",
+          "name": "cortex/core/native_swarm/nativeswarm.channelFlags.allow"
+        }
+      ]
+    },
+    {
+      "address": "0x10280e510",
+      "size": 1296,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).workerSwarm",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10280e53c",
+          "target": "0x10280dd10",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarm"
+        },
+        {
+          "site": "0x10280e944",
+          "target": "0x1027edf60",
+          "name": "cortex/core/native_swarm/board/board.CheckLiveWorkerCap"
+        }
+      ]
+    },
+    {
+      "address": "0x10280f040",
+      "size": 1456,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).inheritParentConfig",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10280f0a4",
+          "target": "0x101649230",
+          "name": "cortex/config/config.InheritSubagentCascadeConfig"
+        },
+        {
+          "site": "0x10280f10c",
+          "target": "0x102811fa0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarmVariant"
+        },
+        {
+          "site": "0x10280f328",
+          "target": "0x10164ae60",
+          "name": "cortex/config/config.FoldCascadeConfigIntoAgent"
+        },
+        {
+          "site": "0x10280f40c",
+          "target": "0x102827270",
+          "name": "cortex/core/native_swarm/nativeswarm.workerBuiltinSkills"
+        },
+        {
+          "site": "0x10280f43c",
+          "target": "0x102827370",
+          "name": "cortex/core/native_swarm/nativeswarm.workerBrowserServers"
+        }
+      ]
+    },
+    {
+      "address": "0x10280f5f0",
+      "size": 9888,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).add",
+      "indirect_blr_count": 20,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10280f640",
+          "target": "0x10280e010",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).coordinatorRoster"
+        },
+        {
+          "site": "0x10280f8bc",
+          "target": "0x102818b20",
+          "name": "cortex/core/native_swarm/nativeswarm.resolveAddPlan"
+        },
+        {
+          "site": "0x10280fad0",
+          "target": "0x1027ea290",
+          "name": "cortex/core/native_swarm/board/board.CheckPlaceholderMentions"
+        },
+        {
+          "site": "0x10280fb28",
+          "target": "0x1027ea290",
+          "name": "cortex/core/native_swarm/board/board.CheckPlaceholderMentions"
+        },
+        {
+          "site": "0x10280fc68",
+          "target": "0x10281c620",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).modelDescriptions"
+        },
+        {
+          "site": "0x10280fc84",
+          "target": "0x10281b810",
+          "name": "cortex/core/native_swarm/nativeswarm.dropdownModelsOf"
+        },
+        {
+          "site": "0x10280fca4",
+          "target": "0x10281d870",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).resolveModelOrDefault"
+        },
+        {
+          "site": "0x10280fcd0",
+          "target": "0x10281e8a0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).checkQuota"
+        },
+        {
+          "site": "0x10280fe0c",
+          "target": "0x102813a70",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).ensureSwarm"
+        },
+        {
+          "site": "0x10280fe38",
+          "target": "0x10280e510",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).workerSwarm"
+        },
+        {
+          "site": "0x10280fe84",
+          "target": "0x1028134f0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).resolveForkSource"
+        },
+        {
+          "site": "0x10280fec4",
+          "target": "0x10280de30",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).actor"
+        },
+        {
+          "site": "0x10280ff10",
+          "target": "0x102805a50",
+          "name": "cortex/core/native_swarm/nativeswarm.channelFlags.addChannels"
+        },
+        {
+          "site": "0x10280ff30",
+          "target": "0x10281c850",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).subagentInteractionTimeout"
+        },
+        {
+          "site": "0x10280ff3c",
+          "target": "0x102811fa0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarmVariant"
+        },
+        {
+          "site": "0x102810238",
+          "target": "0x102826450",
+          "name": "cortex/core/native_swarm/nativeswarm.workerItem"
+        },
+        {
+          "site": "0x10281024c",
+          "target": "0x10280f040",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).inheritParentConfig"
+        },
+        {
+          "site": "0x102810300",
+          "target": "0x1028121d0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).forkWorkspace"
+        },
+        {
+          "site": "0x10281031c",
+          "target": "0x102534500",
+          "name": "cortex/workspaces/workspaces.SpecEnvironmentID"
+        },
+        {
+          "site": "0x102810330",
+          "target": "0x102812ab0",
+          "name": "cortex/core/native_swarm/nativeswarm.workspacePath"
+        },
+        {
+          "site": "0x102810584",
+          "target": "0x102812140",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).removeForks"
+        },
+        {
+          "site": "0x1028109f4",
+          "target": "0x1027ff1b0",
+          "name": "cortex/core/native_swarm/wake/wake.(*Engine).Flush"
+        },
+        {
+          "site": "0x102810dd0",
+          "target": "0x1028132b0",
+          "name": "cortex/core/native_swarm/nativeswarm.workerBriefing"
+        },
+        {
+          "site": "0x102810ea0",
+          "target": "0x1013c72f0",
+          "name": "cortex/messages/messages.(*Client).Send"
+        },
+        {
+          "site": "0x102810ecc",
+          "target": "0x1028136b0",
+          "name": "cortex/core/native_swarm/nativeswarm.forkStep"
+        },
+        {
+          "site": "0x102811234",
+          "target": "0x102811c90",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).addFollowUp"
+        },
+        {
+          "site": "0x10281125c",
+          "target": "0x10281d500",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).modelState"
+        },
+        {
+          "site": "0x1028112ac",
+          "target": "0x10281ddb0",
+          "name": "cortex/core/native_swarm/nativeswarm.suggestedModels"
+        },
+        {
+          "site": "0x102811508",
+          "target": "0x10281a270",
+          "name": "cortex/core/native_swarm/nativeswarm.addRenderInfo"
+        },
+        {
+          "site": "0x102811528",
+          "target": "0x10280c850",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).boardRef"
+        },
+        {
+          "site": "0x102811688",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        },
+        {
+          "site": "0x1028117dc",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        }
+      ]
+    },
+    {
+      "address": "0x102813a70",
+      "size": 1152,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).ensureSwarm",
+      "indirect_blr_count": 3,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102813aa4",
+          "target": "0x10280dd10",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarm"
+        },
+        {
+          "site": "0x102813acc",
+          "target": "0x1027edf60",
+          "name": "cortex/core/native_swarm/board/board.CheckLiveWorkerCap"
+        },
+        {
+          "site": "0x102813ae4",
+          "target": "0x1028255c0",
+          "name": "cortex/core/native_swarm/nativeswarm.chooseBackend"
+        },
+        {
+          "site": "0x102813b18",
+          "target": "0x10281d6d0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).ownModelName"
+        },
+        {
+          "site": "0x102813b84",
+          "target": "0x1027fc5f0",
+          "name": "cortex/core/native_swarm/registry/registry.(*Registry).Create"
+        },
+        {
+          "site": "0x102813c4c",
+          "target": "0x10280dc00",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).bind"
+        },
+        {
+          "site": "0x102813e6c",
+          "target": "0x1027edf60",
+          "name": "cortex/core/native_swarm/board/board.CheckLiveWorkerCap"
+        }
+      ]
+    },
+    {
+      "address": "0x102813ef0",
+      "size": 3488,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).kill",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102813f30",
+          "target": "0x10280dd10",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarm"
+        },
+        {
+          "site": "0x102813f7c",
+          "target": "0x102817cb0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).refuseCoordinatorTarget"
+        },
+        {
+          "site": "0x1028141c8",
+          "target": "0x102818220",
+          "name": "cortex/core/native_swarm/nativeswarm.killTargetNames"
+        },
+        {
+          "site": "0x1028141f8",
+          "target": "0x102817580",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).managerOf"
+        },
+        {
+          "site": "0x10281420c",
+          "target": "0x102807730",
+          "name": "cortex/core/native_swarm/nativeswarm.splitByOwner"
+        },
+        {
+          "site": "0x10281424c",
+          "target": "0x102807a70",
+          "name": "cortex/core/native_swarm/nativeswarm.killRemote"
+        },
+        {
+          "site": "0x1028145d0",
+          "target": "0x102816b40",
+          "name": "cortex/core/native_swarm/nativeswarm.cancelSelfSwitch"
+        },
+        {
+          "site": "0x1028148fc",
+          "target": "0x102808600",
+          "name": "cortex/core/native_swarm/nativeswarm.cleanupKilledWorkersScratch"
+        },
+        {
+          "site": "0x102814918",
+          "target": "0x10281ab70",
+          "name": "cortex/core/native_swarm/nativeswarm.killRenderInfo"
+        },
+        {
+          "site": "0x102814978",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        },
+        {
+          "site": "0x1028149d0",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        },
+        {
+          "site": "0x1028149f0",
+          "target": "0x102807f70",
+          "name": "cortex/core/native_swarm/nativeswarm.remoteKillNote"
+        },
+        {
+          "site": "0x102814a4c",
+          "target": "0x102808200",
+          "name": "cortex/core/native_swarm/nativeswarm.remoteKillRenderInfo"
+        },
+        {
+          "site": "0x102814a74",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        }
+      ]
+    },
+    {
+      "address": "0x102814c90",
+      "size": 6656,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setModel",
+      "indirect_blr_count": 7,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102814cd0",
+          "target": "0x10280dd10",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarm"
+        },
+        {
+          "site": "0x102815090",
+          "target": "0x10281c620",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).modelDescriptions"
+        },
+        {
+          "site": "0x1028150ac",
+          "target": "0x10281b810",
+          "name": "cortex/core/native_swarm/nativeswarm.dropdownModelsOf"
+        },
+        {
+          "site": "0x1028150cc",
+          "target": "0x10281d870",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).resolveModelOrDefault"
+        },
+        {
+          "site": "0x1028150f8",
+          "target": "0x10281e8a0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).checkQuota"
+        },
+        {
+          "site": "0x10281514c",
+          "target": "0x102817cb0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).refuseCoordinatorTarget"
+        },
+        {
+          "site": "0x10281527c",
+          "target": "0x102817220",
+          "name": "cortex/core/native_swarm/nativeswarm.modelSwitchStep"
+        },
+        {
+          "site": "0x102815444",
+          "target": "0x10281d600",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setOwnModel"
+        },
+        {
+          "site": "0x1028155dc",
+          "target": "0x10281d600",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setOwnModel"
+        },
+        {
+          "site": "0x1028155fc",
+          "target": "0x1028202f0",
+          "name": "cortex/core/native_swarm/nativeswarm.memberRun"
+        },
+        {
+          "site": "0x1028156a4",
+          "target": "0x102816970",
+          "name": "cortex/core/native_swarm/nativeswarm.resumeSelfWhenIdleAsync"
+        },
+        {
+          "site": "0x1028156d4",
+          "target": "0x102816690",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).runOnModel"
+        },
+        {
+          "site": "0x102815bdc",
+          "target": "0x102817580",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).managerOf"
+        },
+        {
+          "site": "0x102815c84",
+          "target": "0x1028202f0",
+          "name": "cortex/core/native_swarm/nativeswarm.memberRun"
+        },
+        {
+          "site": "0x102815d4c",
+          "target": "0x102816690",
+          "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).runOnModel"
+        },
+        {
+          "site": "0x1028163e8",
+          "target": "0x102819f90",
+          "name": "cortex/core/native_swarm/nativeswarm.swarmRenderInfo"
+        },
+        {
+          "site": "0x102816410",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        },
+        {
+          "site": "0x102816630",
+          "target": "0x102819f90",
+          "name": "cortex/core/native_swarm/nativeswarm.swarmRenderInfo"
+        },
+        {
+          "site": "0x102816658",
+          "target": "0x102819e30",
+          "name": "cortex/core/native_swarm/nativeswarm.jsonResult"
+        }
+      ]
+    },
+    {
+      "address": "0x10281f520",
+      "size": 2112,
+      "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).Execute",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10281f55c",
+          "target": "0x102829b30",
+          "name": "cortex/core/native_swarm/nativeswarm.(*swarmMember).reachable"
+        },
+        {
+          "site": "0x10281f714",
+          "target": "0x102805ed0",
+          "name": "cortex/core/native_swarm/nativeswarm.channelArg"
+        },
+        {
+          "site": "0x10281f72c",
+          "target": "0x10281fd60",
+          "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).channel"
+        },
+        {
+          "site": "0x10281f770",
+          "target": "0x1027e42a0",
+          "name": "cortex/core/native_swarm/board/board.ChannelMentions"
+        },
+        {
+          "site": "0x10281f848",
+          "target": "0x102805730",
+          "name": "cortex/core/native_swarm/nativeswarm.channelFlags.allow"
+        },
+        {
+          "site": "0x10281f88c",
+          "target": "0x1027e4810",
+          "name": "cortex/core/native_swarm/board/board.CheckChannelMentions"
+        },
+        {
+          "site": "0x10281f960",
+          "target": "0x1027e9c40",
+          "name": "cortex/core/native_swarm/board/board.CheckMemberMentions"
+        },
+        {
+          "site": "0x10281fb3c",
+          "target": "0x1027ff1b0",
+          "name": "cortex/core/native_swarm/wake/wake.(*Engine).Flush"
+        },
+        {
+          "site": "0x10281fbd0",
+          "target": "0x10281fef0",
+          "name": "cortex/core/native_swarm/nativeswarm.postMessageRenderInfo"
+        }
+      ]
+    },
+    {
+      "address": "0x102821640",
+      "size": 2000,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).Execute",
+      "indirect_blr_count": 5,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102821674",
+          "target": "0x102829b30",
+          "name": "cortex/core/native_swarm/nativeswarm.(*swarmMember).reachable"
+        },
+        {
+          "site": "0x102821758",
+          "target": "0x102805ed0",
+          "name": "cortex/core/native_swarm/nativeswarm.channelArg"
+        },
+        {
+          "site": "0x10282189c",
+          "target": "0x1028226a0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).readView"
+        },
+        {
+          "site": "0x102821ae0",
+          "target": "0x102821e10",
+          "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).fit"
+        },
+        {
+          "site": "0x102821b64",
+          "target": "0x102823710",
+          "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).status"
+        },
+        {
+          "site": "0x102821be8",
+          "target": "0x102800360",
+          "name": "cortex/core/native_swarm/wake/wake.(*Engine).MarkSeen"
+        },
+        {
+          "site": "0x102821c78",
+          "target": "0x102821410",
+          "name": "cortex/core/native_swarm/nativeswarm.(*readBoardOutput).addMissedNote"
+        },
+        {
+          "site": "0x102821d5c",
+          "target": "0x102822f80",
+          "name": "cortex/core/native_swarm/nativeswarm.readBoardRenderInfo"
+        }
+      ]
+    },
+    {
+      "address": "0x1028255c0",
+      "size": 1408,
+      "name": "cortex/core/native_swarm/nativeswarm.chooseBackend",
+      "indirect_blr_count": 6,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102825650",
+          "target": "0x102825450",
+          "name": "cortex/core/native_swarm/nativeswarm.SpannerWanted"
+        },
+        {
+          "site": "0x102825690",
+          "target": "0x1027fa9b0",
+          "name": "cortex/core/native_swarm/registry/registry.(*Registry).SpannerBackend"
+        },
+        {
+          "site": "0x102825844",
+          "target": "0x1028251c0",
+          "name": "cortex/core/native_swarm/nativeswarm.waitSpannerWarmup"
+        },
+        {
+          "site": "0x10282585c",
+          "target": "0x1027fa9b0",
+          "name": "cortex/core/native_swarm/registry/registry.(*Registry).SpannerBackend"
+        }
+      ]
+    },
+    {
+      "address": "0x102826450",
+      "size": 3616,
+      "name": "cortex/core/native_swarm/nativeswarm.workerItem",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1028265f8",
+          "target": "0x1028275f0",
+          "name": "cortex/core/native_swarm/nativeswarm.ensureToolItems"
+        },
+        {
+          "site": "0x102826734",
+          "target": "0x102820670",
+          "name": "cortex/core/native_swarm/nativeswarm.renderWorkerPrompt"
+        },
+        {
+          "site": "0x1028268ac",
+          "target": "0x102827b40",
+          "name": "cortex/core/native_swarm/nativeswarm.insertBefore"
+        },
+        {
+          "site": "0x102826a6c",
+          "target": "0x1028278d0",
+          "name": "cortex/core/native_swarm/nativeswarm.ensureItems"
+        }
+      ]
+    },
+    {
+      "address": "0x102829dc0",
+      "size": 400,
+      "name": "cortex/core/native_swarm/nativeswarm.openBoard",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102829df0",
+          "target": "0x102829a90",
+          "name": "cortex/core/native_swarm/nativeswarm.boardDir"
+        },
+        {
+          "site": "0x102829e2c",
+          "target": "0x1027fac60",
+          "name": "cortex/core/native_swarm/registry/registry.(*Registry).Open"
+        }
+      ]
+    },
+    {
+      "address": "0x102829f50",
+      "size": 672,
+      "name": "cortex/core/native_swarm/nativeswarm.openSwarm",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102829f74",
+          "target": "0x102829dc0",
+          "name": "cortex/core/native_swarm/nativeswarm.openBoard"
+        },
+        {
+          "site": "0x10282a0cc",
+          "target": "0x102825c30",
+          "name": "cortex/core/native_swarm/nativeswarm.engineFor"
+        }
+      ]
+    },
+    {
+      "address": "0x10282a580",
+      "size": 832,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).Execute",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10282a5b0",
+          "target": "0x102829b30",
+          "name": "cortex/core/native_swarm/nativeswarm.(*swarmMember).reachable"
+        },
+        {
+          "site": "0x10282a6dc",
+          "target": "0x1027ffd10",
+          "name": "cortex/core/native_swarm/wake/wake.(*Engine).Park"
+        },
+        {
+          "site": "0x10282a7a0",
+          "target": "0x10282a8c0",
+          "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).anythingIn"
+        },
+        {
+          "site": "0x10282a80c",
+          "target": "0x10282aaa0",
+          "name": "cortex/core/native_swarm/nativeswarm.swarmWaitRenderInfo"
+        }
+      ]
+    },
+    {
+      "address": "0x10284db30",
+      "size": 1760,
+      "name": "cortex/messages/sendmessage/sendmessage.(*Sender).Send",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10284dd58",
+          "target": "0x1013c72f0",
+          "name": "cortex/messages/messages.(*Client).Send"
+        },
+        {
+          "site": "0x10284de24",
+          "target": "0x10233b7a0",
+          "name": "cortex/customizations/builtin/agents/agents.SettleEvalBrowserIfBusy"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e6520",
+      "size": 1824,
+      "name": "cortex/slashcommands/slashcommands.init",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e6ab8",
+          "target": "0x1029e6c40",
+          "name": "cortex/slashcommands/slashcommands.LearnPrompt"
+        },
+        {
+          "site": "0x1029e6af0",
+          "target": "0x102335600",
+          "name": "cortex/customizations/builtin/owl/owl.OrchestratorPrompt"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e6c40",
+      "size": 160,
+      "name": "cortex/slashcommands/slashcommands.LearnPrompt",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e6ce0",
+      "size": 320,
+      "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e6e20",
+      "size": 256,
+      "name": "cortex/slashcommands/slashcommands.isWindowsComputerHost",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e6f20",
+      "size": 1008,
+      "name": "cortex/slashcommands/slashcommands.GetSystemSlashCommands",
+      "indirect_blr_count": 3,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e7310",
+      "size": 1072,
+      "name": "cortex/slashcommands/slashcommands.GetSystemSlashCommandsDefinitions",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e7334",
+          "target": "0x1029e6f20",
+          "name": "cortex/slashcommands/slashcommands.GetSystemSlashCommands"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e7740",
+      "size": 1024,
+      "name": "cortex/slashcommands/slashcommands.GetSkillSlashCommands",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e7b40",
+      "size": 880,
+      "name": "cortex/slashcommands/slashcommands.GetWorkflowSlashCommands",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e7c54",
+          "target": "0x1029e7eb0",
+          "name": "cortex/slashcommands/slashcommands.workflowModelFacingText"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e7eb0",
+      "size": 288,
+      "name": "cortex/slashcommands/slashcommands.workflowModelFacingText",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e7fd0",
+      "size": 352,
+      "name": "cortex/slashcommands/slashcommands.HideSkillsClaimedByWorkflows",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8130",
+      "size": 336,
+      "name": "cortex/slashcommands/slashcommands.HideLegacyWorkflowsClaimedByWorkflows",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8280",
+      "size": 112,
+      "name": "cortex/slashcommands/slashcommands.boostEnabled",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e82c4",
+          "target": "0x1029e6ce0",
+          "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e82f0",
+      "size": 304,
+      "name": "cortex/slashcommands/slashcommands.init.func1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e83e0",
+          "target": "0x10101f490",
+          "name": "cortex/shared/shared.MatchesComponent"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8420",
+      "size": 464,
+      "name": "cortex/slashcommands/slashcommands.init.func2",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e85b0",
+          "target": "0x10101f490",
+          "name": "cortex/shared/shared.MatchesComponent"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e85f0",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func3",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8624",
+          "target": "0x10101f6e0",
+          "name": "cortex/shared/shared.HasTool"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8650",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func4",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8684",
+          "target": "0x1029e6ce0",
+          "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e86b0",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func5",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e86e4",
+          "target": "0x1029e6ce0",
+          "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8710",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func6",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8728",
+          "target": "0x1029e6e20",
+          "name": "cortex/slashcommands/slashcommands.isWindowsComputerHost"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8770",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func7",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8788",
+          "target": "0x1029e6e20",
+          "name": "cortex/slashcommands/slashcommands.isWindowsComputerHost"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e87d0",
+      "size": 864,
+      "name": "cortex/slashcommands/slashcommands.init.func8",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e87f4",
+          "target": "0x1029e6e20",
+          "name": "cortex/slashcommands/slashcommands.isWindowsComputerHost"
+        },
+        {
+          "site": "0x1029e899c",
+          "target": "0x10233ca80",
+          "name": "cortex/customizations/builtin/agents/agents.ComputerSlashCommandText"
+        },
+        {
+          "site": "0x1029e89c8",
+          "target": "0x1029e6ce0",
+          "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8b30",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func9",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8b64",
+          "target": "0x1029e6ce0",
+          "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8b90",
+      "size": 64,
+      "name": "cortex/slashcommands/slashcommands.init.func10",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8bd0",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func11",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8c04",
+          "target": "0x10101f6e0",
+          "name": "cortex/shared/shared.HasTool"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8c30",
+      "size": 96,
+      "name": "cortex/slashcommands/slashcommands.init.func12",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1029e8c64",
+          "target": "0x1029e6ce0",
+          "name": "cortex/slashcommands/slashcommands.hasBuiltinAgents"
+        }
+      ]
+    },
+    {
+      "address": "0x1029e8c90",
+      "size": 16,
+      "name": "cortex/slashcommands/slashcommands.init.func13",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8ca0",
+      "size": 192,
+      "name": "cortex/slashcommands/slashcommands.init.func14",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8d60",
+      "size": 208,
+      "name": "cortex/slashcommands/slashcommands.init.func15",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8e30",
+      "size": 192,
+      "name": "cortex/slashcommands/slashcommands.init.func16",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e8ef0",
+      "size": 336,
+      "name": "cortex/slashcommands/slashcommands.HideSkillsClaimedByWorkflows.func1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x1029e9040",
+      "size": 304,
+      "name": "cortex/slashcommands/slashcommands.HideLegacyWorkflowsClaimedByWorkflows.func1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x102a62ab0",
+      "size": 4528,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a62c0c",
+          "target": "0x102a79940",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).decideScriptSandbox"
+        },
+        {
+          "site": "0x102a62c64",
+          "target": "0x102a5d500",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).takePinnedTargets"
+        },
+        {
+          "site": "0x102a62d00",
+          "target": "0x102a64770",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).loadScript"
+        },
+        {
+          "site": "0x102a62d4c",
+          "target": "0x102a5ce20",
+          "name": "cortex/core/tools/runworkflow/runworkflow.scriptAndManifestPaths"
+        },
+        {
+          "site": "0x102a62dcc",
+          "target": "0x102a5e610",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).resolveExecutionFlows"
+        },
+        {
+          "site": "0x102a62e24",
+          "target": "0x102a64020",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).workflowArgsSchemaWithFlows"
+        },
+        {
+          "site": "0x102a62e40",
+          "target": "0x102a64370",
+          "name": "cortex/core/tools/runworkflow/runworkflow.validateWorkflowArgs"
+        },
+        {
+          "site": "0x102a62e54",
+          "target": "0x102a64680",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).workflowContext"
+        },
+        {
+          "site": "0x102a62ea0",
+          "target": "0x102a74b90",
+          "name": "cortex/core/tools/runworkflow/runworkflow.workflowDir"
+        },
+        {
+          "site": "0x102a62ee4",
+          "target": "0x102a79b70",
+          "name": "cortex/core/tools/runworkflow/runworkflow.resolveSandboxedWorkflowDir"
+        },
+        {
+          "site": "0x102a6325c",
+          "target": "0x102a7d260",
+          "name": "cortex/core/tools/runworkflow/runworkflow.newWorkflowApprover"
+        },
+        {
+          "site": "0x102a6332c",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a63360",
+          "target": "0x102a66260",
+          "name": "cortex/core/tools/runworkflow/runworkflow.workflowTaskTitle"
+        },
+        {
+          "site": "0x102a633d4",
+          "target": "0x102a65480",
+          "name": "cortex/core/tools/runworkflow/runworkflow.workflowTaskDescription"
+        },
+        {
+          "site": "0x102a63970",
+          "target": "0x102a63c60",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).finishWorkflow"
+        }
+      ]
+    },
+    {
+      "address": "0x102a63c60",
+      "size": 624,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).finishWorkflow",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a63c94",
+          "target": "0x102a73be0",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowOutput).close"
+        },
+        {
+          "site": "0x102a63cec",
+          "target": "0x102a619b0",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).finish"
+        },
+        {
+          "site": "0x102a63d00",
+          "target": "0x102a619b0",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).finish"
+        },
+        {
+          "site": "0x102a63d58",
+          "target": "0x102a6b890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*multiUseAgents).killAll"
+        },
+        {
+          "site": "0x102a63d88",
+          "target": "0x102a65c70",
+          "name": "cortex/core/tools/runworkflow/runworkflow.formatWorkflowPrintedTail"
+        },
+        {
+          "site": "0x102a63e64",
+          "target": "0x102a61e30",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).result"
+        }
+      ]
+    },
+    {
+      "address": "0x102a64970",
+      "size": 2352,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchPrimitive",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a649ec",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a64a44",
+          "target": "0x102a6b490",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*multiUseAgents).kill"
+        },
+        {
+          "site": "0x102a64a70",
+          "target": "0x102a6c660",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchTurn"
+        },
+        {
+          "site": "0x102a64ad0",
+          "target": "0x102a69cd0",
+          "name": "cortex/core/tools/runworkflow/runworkflow.specFromMap"
+        },
+        {
+          "site": "0x102a64b04",
+          "target": "0x102a6c160",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).parseWorkflowModel"
+        },
+        {
+          "site": "0x102a64c24",
+          "target": "0x102a62130",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).registerAgent"
+        },
+        {
+          "site": "0x102a64df0",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a64e30",
+          "target": "0x102a6bb50",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).startMultiUseAgent"
+        },
+        {
+          "site": "0x102a64fa8",
+          "target": "0x102a61f90",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).currentPhase"
+        },
+        {
+          "site": "0x102a65118",
+          "target": "0x102a78760",
+          "name": "cortex/core/tools/runworkflow/runworkflow.parseWorkflowTrajectoryFilter"
+        }
+      ]
+    },
+    {
+      "address": "0x102a66300",
+      "size": 1376,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runRegisteredAgent",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a663b4",
+          "target": "0x102a66860",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentWithManager"
+        },
+        {
+          "site": "0x102a66440",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a664ac",
+          "target": "0x102a66180",
+          "name": "cortex/core/tools/runworkflow/runworkflow.summarizeSingleLine"
+        },
+        {
+          "site": "0x102a664e8",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a66500",
+          "target": "0x102a6a530",
+          "name": "cortex/core/tools/runworkflow/runworkflow.encodeStatusTokens"
+        },
+        {
+          "site": "0x102a6661c",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a66734",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a667a8",
+          "target": "0x102a66180",
+          "name": "cortex/core/tools/runworkflow/runworkflow.summarizeSingleLine"
+        },
+        {
+          "site": "0x102a667e4",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        }
+      ]
+    },
+    {
+      "address": "0x102a66860",
+      "size": 528,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentWithManager",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a668e0",
+          "target": "0x102a66a70",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).createWorkflowAgent"
+        },
+        {
+          "site": "0x102a66984",
+          "target": "0x102a67310",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentTurn"
+        }
+      ]
+    },
+    {
+      "address": "0x102a66a70",
+      "size": 2208,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).createWorkflowAgent",
+      "indirect_blr_count": 16,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a66ad8",
+          "target": "0x102a69610",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).resolveAgentItem"
+        },
+        {
+          "site": "0x102a66bc4",
+          "target": "0x102a68a50",
+          "name": "cortex/core/tools/runworkflow/runworkflow.withWorkflowFinishTool"
+        },
+        {
+          "site": "0x102a66cec",
+          "target": "0x102a69730",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).workspaceURIs"
+        },
+        {
+          "site": "0x102a66d38",
+          "target": "0x102a69450",
+          "name": "cortex/core/tools/runworkflow/runworkflow.disablePlanExecute"
+        },
+        {
+          "site": "0x102a67064",
+          "target": "0x102a65360",
+          "name": "cortex/core/tools/runworkflow/runworkflow.workflowAgentSpecTitle"
+        }
+      ]
+    },
+    {
+      "address": "0x102a67310",
+      "size": 1360,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentTurn",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a67550",
+          "target": "0x102a67860",
+          "name": "cortex/core/tools/runworkflow/runworkflow.runAgentUntilCanceled"
+        },
+        {
+          "site": "0x102a6762c",
+          "target": "0x102a68590",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).agentFinishResult"
+        }
+      ]
+    },
+    {
+      "address": "0x102a67860",
+      "size": 544,
+      "name": "cortex/core/tools/runworkflow/runworkflow.runAgentUntilCanceled",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x102a67a80",
+      "size": 240,
+      "name": "cortex/core/tools/runworkflow/runworkflow.killWorkflowAgent",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a67af8",
+          "target": "0x102a67b70",
+          "name": "cortex/core/tools/runworkflow/runworkflow.killWorkflowAgentUntil"
+        }
+      ]
+    },
+    {
+      "address": "0x102a69610",
+      "size": 288,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).resolveAgentItem",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x102a6cb60",
+      "size": 1968,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).multiUseTurn",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a6cbf4",
+          "target": "0x102a6aa40",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*multiUseAgent).conversationID"
+        },
+        {
+          "site": "0x102a6cc64",
+          "target": "0x102a66a70",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).createWorkflowAgent"
+        },
+        {
+          "site": "0x102a6cca0",
+          "target": "0x102a6ab40",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*multiUseAgent).setConversation"
+        },
+        {
+          "site": "0x102a6ccc8",
+          "target": "0x102a67a80",
+          "name": "cortex/core/tools/runworkflow/runworkflow.killWorkflowAgent"
+        },
+        {
+          "site": "0x102a6cd68",
+          "target": "0x102a68240",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowWorkspaceCleaner).run"
+        },
+        {
+          "site": "0x102a6cdd4",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        },
+        {
+          "site": "0x102a6ce50",
+          "target": "0x102a6d310",
+          "name": "cortex/core/tools/runworkflow/runworkflow.waitForAgentIdle"
+        },
+        {
+          "site": "0x102a6d0dc",
+          "target": "0x102a67310",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentTurn"
+        }
+      ]
+    },
+    {
+      "address": "0x102a74490",
+      "size": 1792,
+      "name": "cortex/core/tools/runworkflow/runworkflow.runPythonWorkflow",
+      "indirect_blr_count": 8,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a74ab4",
+          "target": "0x102a74f30",
+          "name": "cortex/core/tools/runworkflow/runworkflow.serveWorkflowRPC"
+        }
+      ]
+    },
+    {
+      "address": "0x102a74f30",
+      "size": 1792,
+      "name": "cortex/core/tools/runworkflow/runworkflow.serveWorkflowRPC",
+      "indirect_blr_count": 10,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x102a86b60",
+      "size": 480,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute.func4",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x102a86d40",
+      "size": 336,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute.func4.1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a86dc8",
+          "target": "0x102a708b0",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).workflowLibrariesWithFlows"
+        },
+        {
+          "site": "0x102a86e5c",
+          "target": "0x102a74490",
+          "name": "cortex/core/tools/runworkflow/runworkflow.runPythonWorkflow"
+        }
+      ]
+    },
+    {
+      "address": "0x102a86e90",
+      "size": 96,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute.func3",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a86ec4",
+          "target": "0x102a64970",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchPrimitive"
+        }
+      ]
+    },
+    {
+      "address": "0x102a87930",
+      "size": 64,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute.func2",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a87954",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        }
+      ]
+    },
+    {
+      "address": "0x102a87970",
+      "size": 64,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute.func1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a87994",
+          "target": "0x102a61890",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowState).update"
+        }
+      ]
+    },
+    {
+      "address": "0x102a87c70",
+      "size": 240,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchPrimitive.func1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102a87cec",
+          "target": "0x102a66300",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runRegisteredAgent"
+        },
+        {
+          "site": "0x102a87d30",
+          "target": "0x102a6a730",
+          "name": "cortex/core/tools/runworkflow/runworkflow.agentResultValue"
+        }
+      ]
+    },
+    {
+      "address": "0x102b82e90",
+      "size": 240,
+      "name": "cortex/core/core.wireRunWorkflowNested",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102b82f38",
+          "target": "0x102a81e50",
+          "name": "cortex/core/tools/runworkflow/runworkflow.(*scriptTools).bindNestedComponents"
+        }
+      ]
+    },
+    {
+      "address": "0x102d27bf0",
+      "size": 1552,
+      "name": "cortex/cortex.(*CascadeManager).makeAgentExecutorOpts",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102d27ca8",
+          "target": "0x102d286d0",
+          "name": "cortex/cortex.(*CascadeManager).agentManager"
+        },
+        {
+          "site": "0x102d27ef0",
+          "target": "0x102d292a0",
+          "name": "cortex/cortex.isComputerShellGuardTarget"
+        },
+        {
+          "site": "0x102d28040",
+          "target": "0x102d40380",
+          "name": "cortex/cortex.isCustomAgentTrajectory"
+        }
+      ]
+    },
+    {
+      "address": "0x102d286d0",
+      "size": 624,
+      "name": "cortex/cortex.(*CascadeManager).agentManager",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102d28910",
+          "target": "0x102099f20",
+          "name": "cortex/agentmanager/agentmanager.NewLocalAgentManager"
+        }
+      ]
+    },
+    {
+      "address": "0x102d2be50",
+      "size": 1136,
+      "name": "cortex/cortex.(*CascadeManager).newAgentConversation",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x102d2bf6c",
+          "target": "0x10233e8f0",
+          "name": "cortex/customizations/builtin/agents/agents.AllowsParallelEvalBrowser"
+        },
+        {
+          "site": "0x102d2bfe8",
+          "target": "0x10233b660",
+          "name": "cortex/customizations/builtin/agents/agents.ClaimEvalBrowser"
+        },
+        {
+          "site": "0x102d2c248",
+          "target": "0x102d2c510",
+          "name": "cortex/cortex.(*CascadeManager).New"
+        },
+        {
+          "site": "0x102d2c27c",
+          "target": "0x10233beb0",
+          "name": "cortex/customizations/builtin/agents/agents.(*evalBrowserGateState).release"
+        }
+      ]
+    },
+    {
+      "address": "0x10337e770",
+      "size": 1296,
+      "name": "language_server/backend/local/local.(*Backend).getAllSlashCommands",
+      "indirect_blr_count": 5,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10337e7d4",
+          "target": "0x1029e7310",
+          "name": "cortex/slashcommands/slashcommands.GetSystemSlashCommandsDefinitions"
+        },
+        {
+          "site": "0x10337e80c",
+          "target": "0x10101f6e0",
+          "name": "cortex/shared/shared.HasTool"
+        },
+        {
+          "site": "0x10337e81c",
+          "target": "0x10337e0c0",
+          "name": "language_server/backend/local/local.slashCommandsCascadeConfig"
+        },
+        {
+          "site": "0x10337e8a8",
+          "target": "0x10337e340",
+          "name": "language_server/backend/local/local.makeSlashCommandsSingleflightKey"
+        },
+        {
+          "site": "0x10337e95c",
+          "target": "0x102491e90",
+          "name": "cortex/customizations/customizations.WithCustomizationCache"
+        },
+        {
+          "site": "0x10337e9dc",
+          "target": "0x10339e310",
+          "name": "cortex/customizations/customizations.(*DiscoveryGroup[go.shape.struct { google3/third_party/jetski/language_server/backend/local/local.skillCommands []*google3/third_party/jetski/language_server_pb/language_server_go_proto.SlashCommandDefinition; google3/third_party/jetski/language_server/backend/local/local.workflowCommands []*google3/third_party/jetski/language_server_pb/language_server_go_proto.SlashCommandDefinition }]).Do"
+        }
+      ]
+    },
+    {
+      "address": "0x10337f2f0",
+      "size": 1040,
+      "name": "language_server/backend/local/local.(*Backend).hydrateSlashCommands",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10337f34c",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x10337f404",
+          "target": "0x10337f700",
+          "name": "language_server/backend/local/local.needsHydration"
+        },
+        {
+          "site": "0x10337f4b4",
+          "target": "0x102d254a0",
+          "name": "cortex/cortex.(*CascadeManager).GetResolvedCascadeConfig"
+        },
+        {
+          "site": "0x10337f580",
+          "target": "0x10337e770",
+          "name": "language_server/backend/local/local.(*Backend).getAllSlashCommands"
+        },
+        {
+          "site": "0x10337f62c",
+          "target": "0x1029e7310",
+          "name": "cortex/slashcommands/slashcommands.GetSystemSlashCommandsDefinitions"
+        },
+        {
+          "site": "0x10337f658",
+          "target": "0x1029e7310",
+          "name": "cortex/slashcommands/slashcommands.GetSystemSlashCommandsDefinitions"
+        },
+        {
+          "site": "0x10337f670",
+          "target": "0x10337f850",
+          "name": "language_server/backend/local/local.hydrateSlashCommandsByName"
+        }
+      ]
+    },
+    {
+      "address": "0x10339a840",
+      "size": 1040,
+      "name": "language_server/backend/local/local.(*Backend).getAllSlashCommands.func1",
+      "indirect_blr_count": 3,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10339ab8c",
+          "target": "0x1029e7b40",
+          "name": "cortex/slashcommands/slashcommands.GetWorkflowSlashCommands"
+        },
+        {
+          "site": "0x10339aba4",
+          "target": "0x1029e7740",
+          "name": "cortex/slashcommands/slashcommands.GetSkillSlashCommands"
+        },
+        {
+          "site": "0x10339abc4",
+          "target": "0x1029e7fd0",
+          "name": "cortex/slashcommands/slashcommands.HideSkillsClaimedByWorkflows"
+        }
+      ]
+    },
+    {
+      "address": "0x10355dea0",
+      "size": 16,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).GetPayloadCase",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10355deb0",
+      "size": 3392,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).Handle",
+      "indirect_blr_count": 3,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10355dfe0",
+          "target": "0x10105cb30",
+          "name": "language_server/metadata_provider/metadata_provider.SafeGetMetadata"
+        },
+        {
+          "site": "0x10355e3c8",
+          "target": "0x10355f560",
+          "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).findAgentByName"
+        },
+        {
+          "site": "0x10355e4f4",
+          "target": "0x100806f70",
+          "name": "go_utils/errorreport/errorreport.ReportErrorContext"
+        },
+        {
+          "site": "0x10355e57c",
+          "target": "0x102441190",
+          "name": "cortex/modelutils/modelutils.FetchTieredModels"
+        },
+        {
+          "site": "0x10355e61c",
+          "target": "0x100806f70",
+          "name": "go_utils/errorreport/errorreport.ReportErrorContext"
+        },
+        {
+          "site": "0x10355e684",
+          "target": "0x100806f70",
+          "name": "go_utils/errorreport/errorreport.ReportErrorContext"
+        },
+        {
+          "site": "0x10355e710",
+          "target": "0x102442710",
+          "name": "cortex/modelutils/modelutils.ResolveModelFromTierConfig"
+        },
+        {
+          "site": "0x10355e754",
+          "target": "0x102441190",
+          "name": "cortex/modelutils/modelutils.FetchTieredModels"
+        },
+        {
+          "site": "0x10355e79c",
+          "target": "0x102441630",
+          "name": "cortex/modelutils/modelutils.ResolveModelForTierFromConfig"
+        },
+        {
+          "site": "0x10355e824",
+          "target": "0x10355ebf0",
+          "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).launchSubagent"
+        }
+      ]
+    },
+    {
+      "address": "0x10355ebf0",
+      "size": 2416,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).launchSubagent",
+      "indirect_blr_count": 8,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10355ec4c",
+          "target": "0x1035601e0",
+          "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).inheritedCascadeConfig"
+        },
+        {
+          "site": "0x10355ec68",
+          "target": "0x103560270",
+          "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).foldCascadeConfigIntoAgent"
+        },
+        {
+          "site": "0x10355ec84",
+          "target": "0x1024400c0",
+          "name": "cortex/modelutils/modelutils.ResolvedModel.ApplyToSubagent"
+        },
+        {
+          "site": "0x10355ed48",
+          "target": "0x10355fec0",
+          "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).resolveWorkspaceURIs"
+        },
+        {
+          "site": "0x10355ef54",
+          "target": "0x101164f00",
+          "name": "cortex/artifacts/artifacts.GetTranscriptPath"
+        },
+        {
+          "site": "0x10355f270",
+          "target": "0x1013c72f0",
+          "name": "cortex/messages/messages.(*Client).Send"
+        }
+      ]
+    },
+    {
+      "address": "0x10355f560",
+      "size": 1728,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).findAgentByName",
+      "indirect_blr_count": 4,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10355f79c",
+          "target": "0x102336480",
+          "name": "cortex/customizations/builtin/agents/agents.CalculateAllowedSubagents"
+        },
+        {
+          "site": "0x10355f854",
+          "target": "0x1011639f0",
+          "name": "cortex/artifacts/artifacts.GetArtifactDirectoryPath"
+        },
+        {
+          "site": "0x10355f884",
+          "target": "0x102489ca0",
+          "name": "cortex/customizations/customizations.(*Manager).GetDefinedAgentByName"
+        },
+        {
+          "site": "0x10355f910",
+          "target": "0x101648f40",
+          "name": "cortex/config/config.SelfSpecFromCascadeConfig"
+        },
+        {
+          "site": "0x10355f96c",
+          "target": "0x10164a810",
+          "name": "cortex/config/config.RemovePromptSectionsFromCustomAgentSpec"
+        },
+        {
+          "site": "0x10355f9d8",
+          "target": "0x10233ee40",
+          "name": "cortex/customizations/builtin/agents/agents.ByNameWithConfig"
+        },
+        {
+          "site": "0x10355fa10",
+          "target": "0x1024882e0",
+          "name": "cortex/customizations/customizations.(*Manager).GetAgentCustomizations"
+        }
+      ]
+    },
+    {
+      "address": "0x10355fc20",
+      "size": 672,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).resolveInheritedWorkspaceURIs",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": []
+    },
+    {
+      "address": "0x10355fec0",
+      "size": 800,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).resolveWorkspaceURIs",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x103560070",
+          "target": "0x1025324a0",
+          "name": "cortex/workspaces/workspaces.CreateForkedWorkspaces"
+        },
+        {
+          "site": "0x103560088",
+          "target": "0x10355fc20",
+          "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).resolveInheritedWorkspaceURIs"
+        },
+        {
+          "site": "0x103560184",
+          "target": "0x1025324a0",
+          "name": "cortex/workspaces/workspaces.CreateForkedWorkspaces"
+        }
+      ]
+    },
+    {
+      "address": "0x1035601e0",
+      "size": 144,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).inheritedCascadeConfig",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x103560244",
+          "target": "0x101649230",
+          "name": "cortex/config/config.InheritSubagentCascadeConfig"
+        }
+      ]
+    },
+    {
+      "address": "0x103560270",
+      "size": 128,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).foldCascadeConfigIntoAgent",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1035602b0",
+          "target": "0x10164ae60",
+          "name": "cortex/config/config.FoldCascadeConfigIntoAgent"
+        }
+      ]
+    },
+    {
+      "address": "0x103563170",
+      "size": 960,
+      "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).Handle",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x103563254",
+          "target": "0x103563530",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleListPeers"
+        },
+        {
+          "site": "0x1035632a0",
+          "target": "0x103563dd0",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleList"
+        },
+        {
+          "site": "0x103563424",
+          "target": "0x1035644e0",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleKill"
+        },
+        {
+          "site": "0x103563468",
+          "target": "0x103565040",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleKillAll"
+        }
+      ]
+    },
+    {
+      "address": "0x103563530",
+      "size": 2208,
+      "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleListPeers",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1035635c0",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x10356366c",
+          "target": "0x10161b050",
+          "name": "cortex/utils/utils.GetDirectSubagentsFromHub"
+        },
+        {
+          "site": "0x103563968",
+          "target": "0x103565880",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).resolveRunState"
+        },
+        {
+          "site": "0x103563c60",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x103563ce0",
+          "target": "0x101022d80",
+          "name": "cortex/shared/shared.(*ManageSubagentsResultMetadata).ToMap"
+        }
+      ]
+    },
+    {
+      "address": "0x103563dd0",
+      "size": 1808,
+      "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleList",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x103563f24",
+          "target": "0x10161ae30",
+          "name": "cortex/utils/utils.GetDirectSubagents"
+        },
+        {
+          "site": "0x103563f48",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x103563f64",
+          "target": "0x10355dc00",
+          "name": "cortex/handlers/handlers.UpdateGenericStepRenderInfo"
+        },
+        {
+          "site": "0x103564064",
+          "target": "0x103565880",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).resolveRunState"
+        },
+        {
+          "site": "0x10356432c",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x1035643a4",
+          "target": "0x101022d80",
+          "name": "cortex/shared/shared.(*ManageSubagentsResultMetadata).ToMap"
+        }
+      ]
+    },
+    {
+      "address": "0x1035644e0",
+      "size": 2912,
+      "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleKill",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1035646cc",
+          "target": "0x10161ae30",
+          "name": "cortex/utils/utils.GetDirectSubagents"
+        },
+        {
+          "site": "0x103564968",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x103564984",
+          "target": "0x10355dc00",
+          "name": "cortex/handlers/handlers.UpdateGenericStepRenderInfo"
+        },
+        {
+          "site": "0x103564eac",
+          "target": "0x101022d80",
+          "name": "cortex/shared/shared.(*ManageSubagentsResultMetadata).ToMap"
+        },
+        {
+          "site": "0x103564f50",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        }
+      ]
+    },
+    {
+      "address": "0x103565040",
+      "size": 1072,
+      "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleKillAll",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x10356518c",
+          "target": "0x10161ae30",
+          "name": "cortex/utils/utils.GetDirectSubagents"
+        },
+        {
+          "site": "0x1035651b0",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x1035651c4",
+          "target": "0x10355dc00",
+          "name": "cortex/handlers/handlers.UpdateGenericStepRenderInfo"
+        },
+        {
+          "site": "0x103565208",
+          "target": "0x103565470",
+          "name": "cortex/handlers/handlers.subagentStepRenderInfo"
+        },
+        {
+          "site": "0x1035653e4",
+          "target": "0x1035644e0",
+          "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).handleKill"
+        }
+      ]
+    },
+    {
+      "address": "0x103565880",
+      "size": 1024,
+      "name": "cortex/handlers/handlers.(*ManageSubagentsSubHandler).resolveRunState",
+      "indirect_blr_count": 2,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1035659b0",
+          "target": "0x103565c80",
+          "name": "cortex/handlers/handlers.trajectorySignals"
+        }
+      ]
+    },
+    {
+      "address": "0x103577250",
+      "size": 1968,
+      "name": "cortex/handlers/handlers.(*SendMessageSubHandler).Handle",
+      "indirect_blr_count": 1,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1035774d8",
+          "target": "0x10284cf40",
+          "name": "cortex/messages/sendmessage/sendmessage.(*Sender).ResolveRecipients"
+        },
+        {
+          "site": "0x103577548",
+          "target": "0x10355dc00",
+          "name": "cortex/handlers/handlers.UpdateGenericStepRenderInfo"
+        },
+        {
+          "site": "0x10357762c",
+          "target": "0x10284db30",
+          "name": "cortex/messages/sendmessage/sendmessage.(*Sender).Send"
+        },
+        {
+          "site": "0x103577820",
+          "target": "0x10284e420",
+          "name": "cortex/messages/sendmessage/sendmessage.(*Delivery).Summary"
+        }
+      ]
+    },
+    {
+      "address": "0x103579830",
+      "size": 96,
+      "name": "cortex/handlers/handlers.(*InvokeSubagentHandler).foldCascadeConfigIntoAgent.func1",
+      "indirect_blr_count": 0,
+      "direct_jetski_calls": [
+        {
+          "site": "0x103579858",
+          "target": "0x10163c2a0",
+          "name": "cortex/config/config.AgentScriptStaticConfig"
+        }
+      ]
+    },
+    {
+      "address": "0x1036d3510",
+      "size": 40048,
+      "name": "language_server/language_server.CreateLanguageServerAndServe",
+      "indirect_blr_count": 32,
+      "direct_jetski_calls": [
+        {
+          "site": "0x1036d3560",
+          "target": "0x1036c9dc0",
+          "name": "language_server/language_server.setUpLogging"
+        },
+        {
+          "site": "0x1036d35d4",
+          "target": "0x100a246c0",
+          "name": "fs/local/local.NewFS"
+        },
+        {
+          "site": "0x1036d3618",
+          "target": "0x1036c9fa0",
+          "name": "language_server/language_server.setUpFS"
+        },
+        {
+          "site": "0x1036d3628",
+          "target": "0x1036ca390",
+          "name": "language_server/language_server.setUpTracing"
+        },
+        {
+          "site": "0x1036d36d4",
+          "target": "0x1035a96b0",
+          "name": "language_server/otel/otel.NewExporter"
+        },
+        {
+          "site": "0x1036d3750",
+          "target": "0x1032e5420",
+          "name": "language_server/tracing/tracing.Install"
+        },
+        {
+          "site": "0x1036d37e0",
+          "target": "0x1032e4c00",
+          "name": "language_server/tracing/tracing.StartupTrace"
+        },
+        {
+          "site": "0x1036d37f8",
+          "target": "0x1036d2c70",
+          "name": "language_server/language_server.setUpCrashReporter"
+        },
+        {
+          "site": "0x1036d3820",
+          "target": "0x1036df390",
+          "name": "language_server/language_server.ResolveCsrfTokensFromEnv"
+        },
+        {
+          "site": "0x1036d3828",
+          "target": "0x1036df430",
+          "name": "language_server/language_server.resolveLocaleFromEnv"
+        },
+        {
+          "site": "0x1036d38a4",
+          "target": "0x1035fca30",
+          "name": "language_server/language_server.LanguageServerConfig.Redacted"
+        },
+        {
+          "site": "0x1036d396c",
+          "target": "0x1036ca050",
+          "name": "language_server/language_server.setUpFSInjection"
+        },
+        {
+          "site": "0x1036d3980",
+          "target": "0x1036f4750",
+          "name": "language_server/language_server.workflowPython"
+        },
+        {
+          "site": "0x1036d39b8",
+          "target": "0x1036ca4d0",
+          "name": "language_server/language_server.setUpGoMaxProcs"
+        },
+        {
+          "site": "0x1036d39cc",
+          "target": "0x1036ca1a0",
+          "name": "language_server/language_server.setUpSecPlugins"
+        },
+        {
+          "site": "0x1036d39e0",
+          "target": "0x1036ca5c0",
+          "name": "language_server/language_server.setUpInstallationID"
+        },
+        {
+          "site": "0x1036d3a10",
+          "target": "0x1036cac00",
+          "name": "language_server/language_server.setUpMetadataProvider"
+        },
+        {
+          "site": "0x1036d3a1c",
+          "target": "0x1035a9a70",
+          "name": "language_server/otel/otel.(*Exporter).MarkMetadataReady"
+        },
+        {
+          "site": "0x1036d3a20",
+          "target": "0x10105ca20",
+          "name": "language_server/metadata_provider/metadata_provider.GetMetadata"
+        },
+        {
+          "site": "0x1036d3ab0",
+          "target": "0x1035fcaf0",
+          "name": "language_server/language_server.ValidateServeHubOverAutobahn"
+        },
+        {
+          "site": "0x1036d3abc",
+          "target": "0x1035fcbb0",
+          "name": "language_server/language_server.ValidateSidecarGatewayFront"
+        },
+        {
+          "site": "0x1036d3b48",
+          "target": "0x1036cb010",
+          "name": "language_server/language_server.setUpServerPortListeners"
+        },
+        {
+          "site": "0x1036d3b9c",
+          "target": "0x100a2c230",
+          "name": "go_utils/go_utils.NewPortListener"
+        },
+        {
+          "site": "0x1036d3ca0",
+          "target": "0x1035d2a50",
+          "name": "language_server/language_server.shouldRegisterEvalBrowserHost"
+        },
+        {
+          "site": "0x1036d3cdc",
+          "target": "0x101663190",
+          "name": "admin_controls/admincontrols.LoadDefaultEffectiveSettings"
+        },
+        {
+          "site": "0x1036d3d70",
+          "target": "0x101669470",
+          "name": "admin_controls/admincontrols.AuthPolicyFromLoad"
+        },
+        {
+          "site": "0x1036d3d88",
+          "target": "0x10165c0a0",
+          "name": "admin_controls/admincontrols.(*AdminSettings).IsGatewayEnabled"
+        },
+        {
+          "site": "0x1036d3dac",
+          "target": "0x1036cafd0",
+          "name": "language_server/language_server.shouldUseSnapshotMendelFP"
+        },
+        {
+          "site": "0x1036d3dcc",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d3de4",
+          "target": "0x10165c0a0",
+          "name": "admin_controls/admincontrols.(*AdminSettings).IsGatewayEnabled"
+        },
+        {
+          "site": "0x1036d3ed8",
+          "target": "0x1036df600",
+          "name": "language_server/language_server.resolveHostBridgeToken"
+        },
+        {
+          "site": "0x1036d3f3c",
+          "target": "0x1035fc030",
+          "name": "language_server/language_server.NewConnectHostBridge"
+        },
+        {
+          "site": "0x1036d3fdc",
+          "target": "0x101d7f4d0",
+          "name": "language_server/code_assist_client/codeassistclient.NewCLIAuthProvider"
+        },
+        {
+          "site": "0x1036d40d8",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d4118",
+          "target": "0x1036cbd30",
+          "name": "language_server/language_server.setUpClients"
+        },
+        {
+          "site": "0x1036d41dc",
+          "target": "0x10165a590",
+          "name": "admin_controls/admincontrols.NewManagerWithSettings"
+        },
+        {
+          "site": "0x1036d41e4",
+          "target": "0x100a246c0",
+          "name": "fs/local/local.NewFS"
+        },
+        {
+          "site": "0x1036d4214",
+          "target": "0x101635980",
+          "name": "experiments/experiments.NewMendelStateCache"
+        },
+        {
+          "site": "0x1036d4290",
+          "target": "0x101d9e670",
+          "name": "language_server/code_assist_client/codeassistclient.(*CodeAssistClient).SetTelemetryLocked"
+        },
+        {
+          "site": "0x1036d4300",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d4310",
+          "target": "0x1036e6ba0",
+          "name": "language_server/language_server.remoteAgentUberProxySSOEnabled"
+        },
+        {
+          "site": "0x1036d4314",
+          "target": "0x101dc5a20",
+          "name": "language_server/code_assist_client/codeassistclient.SetRemoteAgentUberProxySSOEnabled"
+        },
+        {
+          "site": "0x1036d431c",
+          "target": "0x1035fa980",
+          "name": "language_server/language_server.newSessionSnapshotFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d4354",
+          "target": "0x1036f0660",
+          "name": "language_server/language_server.newStaticMendelFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d4514",
+          "target": "0x1036ef4a0",
+          "name": "language_server/language_server.newSnapshotFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d45c8",
+          "target": "0x1036ef5d0",
+          "name": "language_server/language_server.newSnapshotFallbackFactory"
+        },
+        {
+          "site": "0x1036d45f4",
+          "target": "0x1035ff110",
+          "name": "language_server/language_server.newModelExperimentOverrideFactory"
+        },
+        {
+          "site": "0x1036d4610",
+          "target": "0x1035d5ae0",
+          "name": "language_server/language_server.newCLIBrowserGate"
+        },
+        {
+          "site": "0x1036d466c",
+          "target": "0x1035d6650",
+          "name": "language_server/language_server.newCLIBuiltinBrowserFactory"
+        },
+        {
+          "site": "0x1036d4678",
+          "target": "0x1035faae0",
+          "name": "language_server/language_server.layerFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d46c8",
+          "target": "0x1036d3100",
+          "name": "language_server/language_server.applySnapshotMendelFlags"
+        },
+        {
+          "site": "0x1036d4788",
+          "target": "0x10237d9a0",
+          "name": "telemetryinterface/telemetryinterface.(*CompositeTelemetryClient).AddClient"
+        },
+        {
+          "site": "0x1036d47fc",
+          "target": "0x10237d9a0",
+          "name": "telemetryinterface/telemetryinterface.(*CompositeTelemetryClient).AddClient"
+        },
+        {
+          "site": "0x1036d480c",
+          "target": "0x103605460",
+          "name": "language_server/language_server.remotePluginAdminPolicyAtStartup"
+        },
+        {
+          "site": "0x1036d4904",
+          "target": "0x103611530",
+          "name": "language_server/language_server.registerRemotePluginOAuthHooks"
+        },
+        {
+          "site": "0x1036d494c",
+          "target": "0x10105ca20",
+          "name": "language_server/metadata_provider/metadata_provider.GetMetadata"
+        },
+        {
+          "site": "0x1036d49a0",
+          "target": "0x1036ed0d0",
+          "name": "language_server/language_server.omnitraceUserTelemetryDisabledFn"
+        },
+        {
+          "site": "0x1036d49b0",
+          "target": "0x10237dad0",
+          "name": "telemetryinterface/telemetryinterface.(*CompositeTelemetryClient).AddUnredactedClient"
+        },
+        {
+          "site": "0x1036d49c8",
+          "target": "0x1035c57f0",
+          "name": "language_server/telemetry/telemetry.NewBAICTelemetryClient"
+        },
+        {
+          "site": "0x1036d49dc",
+          "target": "0x10237d9a0",
+          "name": "telemetryinterface/telemetryinterface.(*CompositeTelemetryClient).AddClient"
+        },
+        {
+          "site": "0x1036d4a2c",
+          "target": "0x101d9e100",
+          "name": "language_server/code_assist_client/codeassistclient.(*CodeAssistClient).SetAnalyticsEventRecorder"
+        },
+        {
+          "site": "0x1036d4aac",
+          "target": "0x101e3d620",
+          "name": "language_server/auth_client/authclient.(*AuthClient).SetAnalyticsEventRecorder"
+        },
+        {
+          "site": "0x1036d4ac8",
+          "target": "0x1036d3030",
+          "name": "language_server/language_server.registerMendelUpdateListener"
+        },
+        {
+          "site": "0x1036d4b34",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d4b68",
+          "target": "0x1036edd60",
+          "name": "language_server/language_server.wireMendelPolicyBackoffRecovery"
+        },
+        {
+          "site": "0x1036d4b7c",
+          "target": "0x101635b50",
+          "name": "experiments/experiments.(*MendelStateCache).Start"
+        },
+        {
+          "site": "0x1036d4bf4",
+          "target": "0x10165a300",
+          "name": "admin_controls/admincontrols.(*Manager).SetFlagChecker"
+        },
+        {
+          "site": "0x1036d4c88",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d4cc4",
+          "target": "0x1036cd570",
+          "name": "language_server/language_server.setUpTelemetryErrorReporter"
+        },
+        {
+          "site": "0x1036d4d78",
+          "target": "0x103681830",
+          "name": "language_server/language_server.loadEligibleHubGeminiAPIKey"
+        },
+        {
+          "site": "0x1036d4da8",
+          "target": "0x1036ccc10",
+          "name": "language_server/language_server.setUpModelClients"
+        },
+        {
+          "site": "0x1036d4de4",
+          "target": "0x1016adcf0",
+          "name": "models/defaults/defaultmodels.GetModelInfosWithOverride"
+        },
+        {
+          "site": "0x1036d4e1c",
+          "target": "0x1036ed1b0",
+          "name": "language_server/language_server.prepareCustomModels"
+        },
+        {
+          "site": "0x1036d4eec",
+          "target": "0x1036cd670",
+          "name": "language_server/language_server.setUpWorkspaceManager"
+        },
+        {
+          "site": "0x1036d4efc",
+          "target": "0x1036cd760",
+          "name": "language_server/language_server.setUpConversationAnnotationsManager"
+        },
+        {
+          "site": "0x1036d4fa0",
+          "target": "0x1035d7040",
+          "name": "language_server/language_server.NewClientStorageStore"
+        },
+        {
+          "site": "0x1036d5320",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d53a8",
+          "target": "0x102cf1350",
+          "name": "language_server/jetbox_summaries_store/jetbox_summaries_store.New"
+        },
+        {
+          "site": "0x1036d53b8",
+          "target": "0x102cf18a0",
+          "name": "language_server/jetbox_summaries_store/jetbox_summaries_store.(*Store).Init"
+        },
+        {
+          "site": "0x1036d53c4",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d53d4",
+          "target": "0x102cf42c0",
+          "name": "language_server/jetbox_summaries_store/jetbox_summaries_store.(*Store).Start"
+        },
+        {
+          "site": "0x1036d54fc",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d5570",
+          "target": "0x102fb2970",
+          "name": "language_server/jetbox_state_store/jetbox_state_store.New"
+        },
+        {
+          "site": "0x1036d5608",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d561c",
+          "target": "0x102fb2f40",
+          "name": "language_server/jetbox_state_store/jetbox_state_store.(*Store).Init"
+        },
+        {
+          "site": "0x1036d562c",
+          "target": "0x102fb3300",
+          "name": "language_server/jetbox_state_store/jetbox_state_store.(*Store).GetState"
+        },
+        {
+          "site": "0x1036d56fc",
+          "target": "0x102fb4800",
+          "name": "language_server/jetbox_state_store/jetbox_state_store.(*Store).WriteState"
+        },
+        {
+          "site": "0x1036d5790",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d5840",
+          "target": "0x1036101a0",
+          "name": "language_server/language_server.seedDefaultRemoteControlHostname"
+        },
+        {
+          "site": "0x1036d594c",
+          "target": "0x1036eccc0",
+          "name": "language_server/language_server.writeUserSettings"
+        },
+        {
+          "site": "0x1036d5a54",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d5ac0",
+          "target": "0x10164ccb0",
+          "name": "cortex/config/config.LoadUserConfig"
+        },
+        {
+          "site": "0x1036d5b18",
+          "target": "0x102fb3300",
+          "name": "language_server/jetbox_state_store/jetbox_state_store.(*Store).GetState"
+        },
+        {
+          "site": "0x1036d5b64",
+          "target": "0x101d9e4b0",
+          "name": "language_server/code_assist_client/codeassistclient.(*CodeAssistClient).SetVertexServiceTier"
+        },
+        {
+          "site": "0x1036d5bd0",
+          "target": "0x100818960",
+          "name": "fs/fs.ConfigDir"
+        },
+        {
+          "site": "0x1036d5c64",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d5c94",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d5d8c",
+          "target": "0x102bcbcd0",
+          "name": "language_server/projects/projects.(*Store).StartWatcher"
+        },
+        {
+          "site": "0x1036d5e30",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d6020",
+          "target": "0x1036f48e0",
+          "name": "language_server/language_server.workspaceTrustFlagEnabled"
+        },
+        {
+          "site": "0x1036d603c",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d6078",
+          "target": "0x1036cd8b0",
+          "name": "language_server/language_server.setUpCustomizationOptions"
+        },
+        {
+          "site": "0x1036d6168",
+          "target": "0x1036cb6c0",
+          "name": "language_server/language_server.newSyncOrgPoliciesFn"
+        },
+        {
+          "site": "0x1036d6190",
+          "target": "0x1036cda60",
+          "name": "language_server/language_server.composeSyncOrgPoliciesFns"
+        },
+        {
+          "site": "0x1036d6218",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d6254",
+          "target": "0x1021bd9f0",
+          "name": "cortex/customizations/policy/policy.ComposeOrgPolicyProviders"
+        },
+        {
+          "site": "0x1036d6334",
+          "target": "0x1036cbb90",
+          "name": "language_server/language_server.newSyncUserContextFn"
+        },
+        {
+          "site": "0x1036d63b0",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d6440",
+          "target": "0x1024d8800",
+          "name": "cortex/customizations/customizations.NewPromptPins"
+        },
+        {
+          "site": "0x1036d648c",
+          "target": "0x1035dd690",
+          "name": "language_server/language_server.newComputerRuntime"
+        },
+        {
+          "site": "0x1036d64a4",
+          "target": "0x1035ddf10",
+          "name": "language_server/language_server.newComputerViewerBackend"
+        },
+        {
+          "site": "0x1036d655c",
+          "target": "0x1035da610",
+          "name": "language_server/language_server.(*computerGate).updateFromMendel"
+        },
+        {
+          "site": "0x1036d656c",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d66dc",
+          "target": "0x103607440",
+          "name": "language_server/language_server.newStartupPluginMcpSpecs"
+        },
+        {
+          "site": "0x1036d66e4",
+          "target": "0x100d73550",
+          "name": "cortex/utils/authstore/authstore.UserScope"
+        },
+        {
+          "site": "0x1036d67f8",
+          "target": "0x1036cdd80",
+          "name": "language_server/language_server.setUpMcpManager"
+        },
+        {
+          "site": "0x1036d6828",
+          "target": "0x1036cdba0",
+          "name": "language_server/language_server.wireMcpAppsFlag"
+        },
+        {
+          "site": "0x1036d68d0",
+          "target": "0x10214b410",
+          "name": "cortex/utils/mcp/mcp.(*McpManager).SetOAuthRedirectEnabled"
+        },
+        {
+          "site": "0x1036d68e0",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d69a8",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d69bc",
+          "target": "0x1036ce200",
+          "name": "language_server/language_server.setUpTrajectorySaver"
+        },
+        {
+          "site": "0x1036d69e0",
+          "target": "0x102575e60",
+          "name": "code_edit/utils/utils.NewFileStateTracker"
+        },
+        {
+          "site": "0x1036d6a44",
+          "target": "0x102ce0f40",
+          "name": "cortex/state/state.NewFileViewTracker"
+        },
+        {
+          "site": "0x1036d6b10",
+          "target": "0x1036ce690",
+          "name": "language_server/language_server.setUpImplicitTrajectoryManager"
+        },
+        {
+          "site": "0x1036d6b30",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d6bf4",
+          "target": "0x10349b0d0",
+          "name": "language_server/completion_provider/completion_provider.NewSessionRouter"
+        },
+        {
+          "site": "0x1036d6c28",
+          "target": "0x1011617c0",
+          "name": "cortex/artifacts/artifacts.NewOSWatcher"
+        },
+        {
+          "site": "0x1036d6cc8",
+          "target": "0x100807430",
+          "name": "go_utils/errorreport/errorreport.ReportError"
+        },
+        {
+          "site": "0x1036d6cf0",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d6df8",
+          "target": "0x102bae670",
+          "name": "cortex/sdk/sdkprocess/sdkprocess.NewSdkProcessManager"
+        },
+        {
+          "site": "0x1036d6e48",
+          "target": "0x1013ceae0",
+          "name": "cortex/messages/messages.NewFileStore"
+        },
+        {
+          "site": "0x1036d6e58",
+          "target": "0x1013ccfa0",
+          "name": "cortex/messages/messages.NewHub"
+        },
+        {
+          "site": "0x1036d6ea8",
+          "target": "0x1015dc100",
+          "name": "cortex/subagents/subagents.NewFileSubagentHub"
+        },
+        {
+          "site": "0x1036d6fcc",
+          "target": "0x1036ece90",
+          "name": "language_server/language_server.platformWebFetchServices"
+        },
+        {
+          "site": "0x1036d6fec",
+          "target": "0x1035d2ad0",
+          "name": "language_server/language_server.selectActuatorProfile"
+        },
+        {
+          "site": "0x1036d7040",
+          "target": "0x1035d5bf0",
+          "name": "language_server/language_server.(*cliBrowserGate).profile"
+        },
+        {
+          "site": "0x1036d70d4",
+          "target": "0x10364bae0",
+          "name": "language_server/language_server.newBrowserViewerBackend"
+        },
+        {
+          "site": "0x1036d711c",
+          "target": "0x10235a740",
+          "name": "cortex/ext/plugins/browser/broker/agentbrowser.NewStreamBroker"
+        },
+        {
+          "site": "0x1036d712c",
+          "target": "0x1035de070",
+          "name": "language_server/language_server.computerActuatorBackends"
+        },
+        {
+          "site": "0x1036d7250",
+          "target": "0x1035d2f30",
+          "name": "language_server/language_server.ActuatorHostProfile.build"
+        },
+        {
+          "site": "0x1036d7364",
+          "target": "0x1035d61c0",
+          "name": "language_server/language_server.(*cliBrowserGate).setEnabled"
+        },
+        {
+          "site": "0x1036d737c",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d7394",
+          "target": "0x100a2bae0",
+          "name": "go_utils/go_utils.IsNil"
+        },
+        {
+          "site": "0x1036d7530",
+          "target": "0x102193ea0",
+          "name": "cortex/command/command.WithPluginCLIToken"
+        },
+        {
+          "site": "0x1036d7550",
+          "target": "0x10218de40",
+          "name": "cortex/command/command.WithGoogleEnv"
+        },
+        {
+          "site": "0x1036d75bc",
+          "target": "0x100a2bae0",
+          "name": "go_utils/go_utils.IsNil"
+        },
+        {
+          "site": "0x1036d75f0",
+          "target": "0x102197200",
+          "name": "cortex/command/command.WithProxyTelemetry"
+        },
+        {
+          "site": "0x1036d7604",
+          "target": "0x102197960",
+          "name": "cortex/command/command.WithDecisionTelemetry"
+        },
+        {
+          "site": "0x1036d7710",
+          "target": "0x10217d790",
+          "name": "cortex/command/command.NewManager"
+        },
+        {
+          "site": "0x1036d7720",
+          "target": "0x1016b1090",
+          "name": "modelapiinterface/modelapiinterface.AsImageGenerationClient"
+        },
+        {
+          "site": "0x1036d7734",
+          "target": "0x1016b1170",
+          "name": "modelapiinterface/modelapiinterface.AsVideoUnderstandingClient"
+        },
+        {
+          "site": "0x1036d7748",
+          "target": "0x1016b1100",
+          "name": "modelapiinterface/modelapiinterface.AsWebSearchClient"
+        },
+        {
+          "site": "0x1036d7954",
+          "target": "0x103587250",
+          "name": "cortex/sharedfragment/sharedfragment.New"
+        },
+        {
+          "site": "0x1036d7ab8",
+          "target": "0x1016426b0",
+          "name": "cortex/config/config.GetSystemOverrideConfig"
+        },
+        {
+          "site": "0x1036d7b78",
+          "target": "0x1011744f0",
+          "name": "models/model_config/model_config.GetModelInfoFromKeyWithFallback"
+        },
+        {
+          "site": "0x1036d7de0",
+          "target": "0x1022eedd0",
+          "name": "cortex/trajectory_store/trajectorystore.NewDefaultManager"
+        },
+        {
+          "site": "0x1036d7e84",
+          "target": "0x1036cb5d0",
+          "name": "language_server/language_server.applyTrajectoryCacheTTLs"
+        },
+        {
+          "site": "0x1036d7e90",
+          "target": "0x1036cb570",
+          "name": "language_server/language_server.useDBTrajectoryV2FromFeatureProvider"
+        },
+        {
+          "site": "0x1036d7e9c",
+          "target": "0x1022eed20",
+          "name": "cortex/trajectory_store/trajectorystore.(*Manager).SetUseDBTrajectoryV2"
+        },
+        {
+          "site": "0x1036d7eac",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036d80b8",
+          "target": "0x1035d2a50",
+          "name": "language_server/language_server.shouldRegisterEvalBrowserHost"
+        },
+        {
+          "site": "0x1036d846c",
+          "target": "0x10165c0a0",
+          "name": "admin_controls/admincontrols.(*AdminSettings).IsGatewayEnabled"
+        },
+        {
+          "site": "0x1036d8484",
+          "target": "0x1036d2e20",
+          "name": "language_server/language_server.baseOverlayConfig"
+        },
+        {
+          "site": "0x1036d864c",
+          "target": "0x1036ed0c0",
+          "name": "language_server/language_server.shouldRegisterBundleMintClient"
+        },
+        {
+          "site": "0x1036d8ae4",
+          "target": "0x1035de4c0",
+          "name": "language_server/language_server.computerConsentOwners"
+        },
+        {
+          "site": "0x1036d8c00",
+          "target": "0x1035d6750",
+          "name": "language_server/language_server.newCLIBuiltinBrowserCascadeFactory"
+        },
+        {
+          "site": "0x1036d8c1c",
+          "target": "0x1035faae0",
+          "name": "language_server/language_server.layerFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d8c2c",
+          "target": "0x1035db1f0",
+          "name": "language_server/language_server.newComputerFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d8c40",
+          "target": "0x10164e6b0",
+          "name": "cortex/config/config.NewPluginEnablementCache"
+        },
+        {
+          "site": "0x1036d8d88",
+          "target": "0x1035ffda0",
+          "name": "language_server/language_server.wrapNativeMemoryFeatureProviderFactory"
+        },
+        {
+          "site": "0x1036d8d98",
+          "target": "0x10165c0a0",
+          "name": "admin_controls/admincontrols.(*AdminSettings).IsGatewayEnabled"
+        },
+        {
+          "site": "0x1036d9140",
+          "target": "0x1035ff5e0",
+          "name": "language_server/language_server.initNativeMemory"
+        },
+        {
+          "site": "0x1036d91e0",
+          "target": "0x103601570",
+          "name": "language_server/language_server.(*consolidationGate).watchUserConfig"
+        },
+        {
+          "site": "0x1036d921c",
+          "target": "0x1036018e0",
+          "name": "language_server/language_server.(*consolidationGate).attach"
+        },
+        {
+          "site": "0x1036d92f8",
+          "target": "0x1036f4340",
+          "name": "language_server/language_server.newWorkEfficientlyDisableFactory"
+        },
+        {
+          "site": "0x1036d9448",
+          "target": "0x102d1acd0",
+          "name": "cortex/cortex.NewCascadeManager"
+        },
+        {
+          "site": "0x1036d94c4",
+          "target": "0x1036d2840",
+          "name": "language_server/language_server.setUpLspOrFileWatcher"
+        },
+        {
+          "site": "0x1036d951c",
+          "target": "0x100d4a880",
+          "name": "terminal/terminal.NewLocalTerminalManager"
+        },
+        {
+          "site": "0x1036d95a8",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036d95c0",
+          "target": "0x101558ea0",
+          "name": "cortex/customizations/builtin/builtin.PopulateBuiltins"
+        },
+        {
+          "site": "0x1036d96a8",
+          "target": "0x1036c9660",
+          "name": "language_server/language_server.newOriginCheckerForServer"
+        },
+        {
+          "site": "0x1036d9714",
+          "target": "0x1035d43c0",
+          "name": "language_server/language_server.(*BootstrapTokenManager).RegisterPersistentToken"
+        },
+        {
+          "site": "0x1036d97b4",
+          "target": "0x10360e990",
+          "name": "language_server/language_server.newRemoteControlCache"
+        },
+        {
+          "site": "0x1036d981c",
+          "target": "0x103666ec0",
+          "name": "language_server/language_server.newComputerViewerService"
+        },
+        {
+          "site": "0x1036d9834",
+          "target": "0x103668d70",
+          "name": "language_server/language_server.newComputerOutcomeService"
+        },
+        {
+          "site": "0x1036da04c",
+          "target": "0x103610cf0",
+          "name": "language_server/language_server.(*Server).remotePluginManager"
+        },
+        {
+          "site": "0x1036da0f8",
+          "target": "0x10364bc60",
+          "name": "language_server/language_server.newBrowserViewerService"
+        },
+        {
+          "site": "0x1036da1d4",
+          "target": "0x1035d3f10",
+          "name": "language_server/language_server.(*Server).initRemoteAuthOriginChecker"
+        },
+        {
+          "site": "0x1036da274",
+          "target": "0x103601400",
+          "name": "language_server/language_server.(*consolidationGate).setAuthGuards"
+        },
+        {
+          "site": "0x1036da294",
+          "target": "0x100a2bae0",
+          "name": "go_utils/go_utils.IsNil"
+        },
+        {
+          "site": "0x1036da2d4",
+          "target": "0x1035fd1a0",
+          "name": "language_server/language_server.(*mcpSessionReloader).initSignedIn"
+        },
+        {
+          "site": "0x1036da350",
+          "target": "0x101e22470",
+          "name": "language_server/auth_client/authclient.(*AuthClient).SetOnSessionReplaced"
+        },
+        {
+          "site": "0x1036da3a0",
+          "target": "0x101e22560",
+          "name": "language_server/auth_client/authclient.(*AuthClient).SetOnAuthValidated"
+        },
+        {
+          "site": "0x1036da3ac",
+          "target": "0x1036ea4a0",
+          "name": "language_server/language_server.(*Server).setNonHubAuthCredentialsChangedHook"
+        },
+        {
+          "site": "0x1036da408",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036da458",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036da4ec",
+          "target": "0x1036cb6e0",
+          "name": "language_server/language_server.(*Server).scheduleOrgPolicyReconcile"
+        },
+        {
+          "site": "0x1036da534",
+          "target": "0x103689190",
+          "name": "language_server/language_server.(*Server).syncRemoteControlAuthScope"
+        },
+        {
+          "site": "0x1036da53c",
+          "target": "0x10363a300",
+          "name": "language_server/language_server.newBackendRouter"
+        },
+        {
+          "site": "0x1036da5dc",
+          "target": "0x101637600",
+          "name": "experiments/experiments.(*MendelStateCache).AddUpdateListener"
+        },
+        {
+          "site": "0x1036da658",
+          "target": "0x101e22650",
+          "name": "language_server/auth_client/authclient.(*AuthClient).SetOnPlanChanged"
+        },
+        {
+          "site": "0x1036da6e4",
+          "target": "0x10336c9c0",
+          "name": "language_server/lsp/lsp.NewCompositeProvider"
+        },
+        {
+          "site": "0x1036da710",
+          "target": "0x1036392f0",
+          "name": "language_server/language_server.(*Server).wireMissingAICodeScopeSignOut"
+        },
+        {
+          "site": "0x1036da7a0",
+          "target": "0x10302a6e0",
+          "name": "language_server/marketplace/marketplace.NewFeaturedCacheWithPolicy"
+        },
+        {
+          "site": "0x1036da83c",
+          "target": "0x1036e1ce0",
+          "name": "language_server/language_server.(*Server).startFeaturedWarmup"
+        },
+        {
+          "site": "0x1036da890",
+          "target": "0x1035fbe20",
+          "name": "language_server/language_server.(*Server).SetHostBridge"
+        },
+        {
+          "site": "0x1036da8a8",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036da8e8",
+          "target": "0x10362fe70",
+          "name": "language_server/language_server.(*Server).configureTitleHints"
+        },
+        {
+          "site": "0x1036da8fc",
+          "target": "0x10362fda0",
+          "name": "language_server/language_server.shouldWarmTitleHints"
+        },
+        {
+          "site": "0x1036da914",
+          "target": "0x10362ffe0",
+          "name": "language_server/language_server.(*Server).startTitleHintsWarmup"
+        },
+        {
+          "site": "0x1036da97c",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036da990",
+          "target": "0x1036e4dc0",
+          "name": "language_server/language_server.(*Server).maybeStartSidecarManager"
+        },
+        {
+          "site": "0x1036da9b4",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036da9c0",
+          "target": "0x103606c30",
+          "name": "language_server/language_server.(*Server).watchPluginEnablementForMcp"
+        },
+        {
+          "site": "0x1036da9e4",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036da9f0",
+          "target": "0x103606500",
+          "name": "language_server/language_server.(*Server).watchPluginEnablementForDataDirs"
+        },
+        {
+          "site": "0x1036daa14",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036daaf0",
+          "target": "0x1035c1b90",
+          "name": "language_server/migrations/migrations.NewProjectUrisMigration"
+        },
+        {
+          "site": "0x1036dadc8",
+          "target": "0x1035c0160",
+          "name": "language_server/migrations/migrations.NewLinPluginMigration"
+        },
+        {
+          "site": "0x1036db4dc",
+          "target": "0x102bcb3e0",
+          "name": "language_server/projects/projects.(*Store).SetGrantsV2Deps"
+        },
+        {
+          "site": "0x1036db634",
+          "target": "0x1035bf450",
+          "name": "language_server/migrations/migrations.NewGrantsV2CleanupMigration"
+        },
+        {
+          "site": "0x1036db738",
+          "target": "0x102d1a4b0",
+          "name": "cortex/cortex.(*CascadeManager).SetGrantsV2Activator"
+        },
+        {
+          "site": "0x1036db884",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036db89c",
+          "target": "0x1035c0af0",
+          "name": "language_server/migrations/migrations.(*Manager).RunMigrations"
+        },
+        {
+          "site": "0x1036db8b0",
+          "target": "0x103679640",
+          "name": "language_server/language_server.shouldCheckAndUpgradePlugins"
+        },
+        {
+          "site": "0x1036db8c4",
+          "target": "0x1036796b0",
+          "name": "language_server/language_server.(*Server).startPluginUpgradeCheck"
+        },
+        {
+          "site": "0x1036db99c",
+          "target": "0x1032e5130",
+          "name": "language_server/tracing/tracing.Region"
+        },
+        {
+          "site": "0x1036db9fc",
+          "target": "0x1036cf3f0",
+          "name": "language_server/language_server.(*Server).setUpHTTPServeMux"
+        },
+        {
+          "site": "0x1036dbb44",
+          "target": "0x10364be30",
+          "name": "language_server/language_server.appendBrowserViewerTunnelRoutes"
+        },
+        {
+          "site": "0x1036dbc60",
+          "target": "0x1035e4d50",
+          "name": "language_server/language_server.WrapWithCorpSSOValidation"
+        },
+        {
+          "site": "0x1036dbca8",
+          "target": "0x10360b150",
+          "name": "language_server/language_server.isDesktopHubLaunch"
+        },
+        {
+          "site": "0x1036dbcbc",
+          "target": "0x10360b330",
+          "name": "language_server/language_server.parentProcessStartMs"
+        },
+        {
+          "site": "0x1036dbcdc",
+          "target": "0x10360b190",
+          "name": "language_server/language_server.computeHubColdStartNavMs"
+        },
+        {
+          "site": "0x1036dbce4",
+          "target": "0x10360b390",
+          "name": "language_server/language_server.selfProcessStartMs"
+        },
+        {
+          "site": "0x1036dbd04",
+          "target": "0x10360b220",
+          "name": "language_server/language_server.newHubStartupMarks"
+        },
+        {
+          "site": "0x1036dbe20",
+          "target": "0x1036cf3f0",
+          "name": "language_server/language_server.(*Server).setUpHTTPServeMux"
+        },
+        {
+          "site": "0x1036dbe74",
+          "target": "0x1036c9750",
+          "name": "language_server/language_server.newRequestOriginCheckerForServer"
+        },
+        {
+          "site": "0x1036dbf0c",
+          "target": "0x1036c9a90",
+          "name": "language_server/language_server.newWSRequestOriginCheckerForServer"
+        },
+        {
+          "site": "0x1036dbfa0",
+          "target": "0x1036c9b70",
+          "name": "language_server/language_server.newVoiceRequestOriginCheckerForServer"
+        },
+        {
+          "site": "0x1036dc00c",
+          "target": "0x1036f1520",
+          "name": "language_server/language_server.NewWSConnectBridgeWithRequestOriginCheck"
+        },
+        {
+          "site": "0x1036dc158",
+          "target": "0x10105cb30",
+          "name": "language_server/metadata_provider/metadata_provider.SafeGetMetadata"
+        },
+        {
+          "site": "0x1036dc190",
+          "target": "0x10105cb30",
+          "name": "language_server/metadata_provider/metadata_provider.SafeGetMetadata"
+        },
+        {
+          "site": "0x1036dc1e4",
+          "target": "0x10105cb30",
+          "name": "language_server/metadata_provider/metadata_provider.SafeGetMetadata"
+        },
+        {
+          "site": "0x1036dc224",
+          "target": "0x1036f1290",
+          "name": "language_server/language_server.(*Server).voiceSummarizer"
+        },
+        {
+          "site": "0x1036dc6d4",
+          "target": "0x103167140",
+          "name": "language_server/voice/voice.New"
+        },
+        {
+          "site": "0x1036dc75c",
+          "target": "0x101d98870",
+          "name": "language_server/code_assist_client/codeassistclient.(*CodeAssistClient).SetOnAuthInvalidated"
+        },
+        {
+          "site": "0x1036dc7e0",
+          "target": "0x1036e65e0",
+          "name": "language_server/language_server.(*Server).newLiveBrowserHandler"
+        },
+        {
+          "site": "0x1036dc8b8",
+          "target": "0x1036c93b0",
+          "name": "language_server/language_server.newLoopbackSSOOriginCheckerForServer"
+        },
+        {
+          "site": "0x1036dc964",
+          "target": "0x1036c6340",
+          "name": "language_server/language_server.(*LanguageServerConfig).enableOriginAgentCluster"
+        },
+        {
+          "site": "0x1036dca30",
+          "target": "0x1036ee920",
+          "name": "language_server/language_server.setUpHTTPServers"
+        },
+        {
+          "site": "0x1036dca70",
+          "target": "0x1036e1f20",
+          "name": "language_server/language_server.(*Server).startBootPostAuthInit"
+        },
+        {
+          "site": "0x1036dca90",
+          "target": "0x1032e4d10",
+          "name": "language_server/tracing/tracing.StartupRegionDurations"
+        },
+        {
+          "site": "0x1036dcc98",
+          "target": "0x1036de310",
+          "name": "language_server/language_server.(*Server).writeDiscoveryFile"
+        },
+        {
+          "site": "0x1036dcce0",
+          "target": "0x1036e01b0",
+          "name": "language_server/language_server.(*Server).Shutdown"
+        },
+        {
+          "site": "0x1036dcd28",
+          "target": "0x1036de930",
+          "name": "language_server/language_server.writesHubDiscoveryFile"
+        },
+        {
+          "site": "0x1036dcd48",
+          "target": "0x1036dec90",
+          "name": "language_server/language_server.(*Server).writeHubDiscoveryFile"
+        },
+        {
+          "site": "0x1036dceb4",
+          "target": "0x1036dfbf0",
+          "name": "language_server/language_server.(*Server).waitForShutdown"
+        }
+      ]
+    }
+  ],
+  "limitations": "Direct ARM64 BL to known function starts only. No resolution of BLR dispatch, stored callbacks, inlined code or script/model-directed tool invocation. Negative results do not prove unreachability."
+}

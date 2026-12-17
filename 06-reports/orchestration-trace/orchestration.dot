@@ -1,0 +1,33 @@
+digraph Orchestration {
+ graph [rankdir=TB,bgcolor="white",pad=.30,nodesep=.35,ranksep=.52,fontname="Helvetica",labelloc=t,label="JET SKI 2.41.1  /  Three orchestration paths, one agent creation seam",fontsize=22]
+ node [shape=box,style="rounded,filled",color="#aab8b7",fillcolor="#f4f6f5",fontname="Helvetica",fontsize=12,margin=".17,.12"]
+ edge [color="#52696a",fontname="Helvetica",fontsize=10,arrowsize=.7]
+ tw [label="/teamwork\nSystem slash command",fillcolor="#daeae2"]
+ sw [label="/swarm\nBuilt-in skill",fillcolor="#daeae2"]
+ rw [label="/run-workflow\nBuilt-in skill",fillcolor="#daeae2"]
+ ta [label="Sentinel + named archetypes\nModel chooses dispatch and gates"]
+ sa [label="Native coordinator\nModel chooses workers + ownership"]
+ ra [label="Python workflow\nScript chooses sequence / fan-out"]
+ st [label="invoke_subagent\nGeneric parent/child handler"]
+ nt [label="swarm add\nNative worker configuration"]
+ wt [label="run_workflow → agent()\nSingle- or multi-turn main agents"]
+ hub [label="Subagent hub + message client\nParent/child identity + handoffs",fillcolor="#f7efdf"]
+ board [label="Board registry + wake engine\nRoster · channels · cursors · mentions",fillcolor="#f7efdf"]
+ state [label="Workflow state + Python RPC\nPhases · finish schema · cleanup",fillcolor="#f7efdf"]
+ manager [label="AgentManager interface · CreateAgent seam\nCreate / Run / Revive / Kill / State / Trajectory\nLocalAgentManager or host-side adapter",fillcolor="#dce7f4",color="#6885a2"]
+ conv [label="Cascade conversation execution\nIdentity · configuration · trajectory",fillcolor="#dce7f4",color="#6885a2"]
+ tw -> ta -> st
+ sw -> sa -> nt
+ rw -> ra -> wt
+ st -> hub [dir=both]
+ nt -> board [dir=both]
+ wt -> state [dir=both]
+ st -> manager [minlen=2]
+ nt -> manager [minlen=2]
+ wt -> manager [minlen=2]
+ manager -> conv
+ {rank=same;tw;sw;rw}
+ {rank=same;ta;sa;ra}
+ {rank=same;st;nt;wt}
+ {rank=same;hub;board;state}
+}

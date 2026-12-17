@@ -22,3 +22,12 @@ No harness functionality depends on the function-name table: the listener,
 containment host list, and client knobs are all grounded in
 `harness_facts.json` (rodata strings) and `proto_files.json` (descriptors),
 both of which extracted cleanly.
+
+## Update — 2026-12-17
+
+The existing `07-tools/extract_symbols.py` successfully recovered all 217,223
+function entries in 2.41.1; it already handles the leading zero/padding
+field in the pcHeader. The degraded artifact status above applies to
+`extract_jetski.py` output, not the recoverability of the binary itself.
+See [the current orchestration trace](../../06-reports/ORCHESTRATION-COMMAND-TRACE.md)
+for validated current-build addresses and reproducible call extraction.
