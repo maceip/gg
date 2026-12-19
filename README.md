@@ -25,11 +25,34 @@ product — roles, hierarchy, and a survivor's memory.
 
 ![Sapper v2 org chart: watchdog and handover file over the commander, generals, soldiers, scouts and signalman, all writing to the board](docs/images/sapper-orgchart.svg)
 
+That org chart works as long as the whole night fits in one context
+window. The commander is the coordination: it rereads the folder, briefs
+the panes, and its private notes are the only place that says who owns
+what. One team, one brain, one folder — that is the shape, and the night
+never asked it for more than that.
+
+Multi-swarm asks it for more. Many swarms means many coordinators as
+peers over one mission, and the shared folder gives peers nothing to
+divide the mission with: no claims a second team could see, no lease
+that hands work back when a holder dies, no fence to refuse the writer
+everyone gave up on, no push — each brain rereads the folder on its own
+clock. Coordination held in one context window does not compose across
+context windows; a taller org chart grows the problem, not the
+substrate.
+
+The evolution is not a taller chart. It moves coordination itself onto
+a substrate many peers can share safely: claims a second team can see,
+leases that hand work back when the holder dies, fences that refuse the
+stale writer, a log each brain reads from its own cursor, and a witness
+above it all. That is the strategy Antigravity uses — its swarms
+coordinate through one board, and anything past one team's size splits
+into sub-orchestrators that recurse — and it is the strategy this
+repository is built to test at engagement scale.
+
 ### Where this is headed
 
-The org chart still leaves the board as a folder of notes. This project
-replaces prose with structure — a stack of three layers, per mission and
-across swarms:
+Here, that substrate is a three-layer stack, per mission and across
+swarms:
 
 - **Board, at the bottom** — an append-only log with per-worker cursors,
   exclusive leases with fencing numbers, and a fact graph of the target.
