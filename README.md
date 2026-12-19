@@ -40,7 +40,11 @@ across swarms:
 - **Gates, on top** — milestones with two gates each and a success auditor
   who did none of the work: nothing is reported that nobody checked.
 
-![Three stacked isometric layers: teamwork gates on top, the swarm in the middle, the board at the bottom](docs/images/stacked-red-team.svg)
+The middle of it, in one scene — workers that hire their own helpers, a
+kill that stays dead, defects posted back by a verifier woken by mention,
+and a narrator under the board writing the engagement's overview:
+
+![Antigravity swarm: a coordinator with an investigator and monitor beside it, workers each hiring helpers, a verifier posting defects, and a narrator under the board](docs/images/antigravity-swarm.svg)
 
 Multi-swarm means this stacks horizontally too: one board per mission, many
 swarms as labeled task groups on it, bounded spawn and budget rules, and
