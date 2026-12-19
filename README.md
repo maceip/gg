@@ -1,9 +1,56 @@
-# GG
+# gg
 
-An experiment in frontier multi-swarm autonomous red team pen testing.
+**Goal: coordinated multi-swarm autonomous red teams.**
+
+Swarms that take an engagement, divide it among themselves, keep one shared
+model of the target so that any worker can die mid-task, check every finding
+with a witness that did none of the work, and converge without an operator
+driving each turn.
+
+The build is underway. A public capability story would run ahead of the
+authorizations it has to respect, so this README stays at the orchestration
+level and says nothing about where the work currently stands.
+
+## Orchestration direction
+
+Both diagrams are from *Hackers solved agent memory first* (forthcoming).
+
+### Where the other pentest projects are headed
+
+The strongest autonomous pentest run to date converged on an org chart: one
+expensive commander that decides but never touches a target, cheap workers
+that do the typing and get recycled, a watchdog with no model keeping the
+processes alive, and one shared floor of facts underneath. The shape is the
+product — roles, hierarchy, and a survivor's memory.
+
+![Sapper v2 org chart: watchdog and handover file over the commander, generals, soldiers, scouts and signalman, all writing to the board](docs/images/sapper-orgchart.svg)
+
+### Where this is headed
+
+The org chart still leaves the board as a folder of notes. This project
+replaces prose with structure — a stack of three layers, per mission and
+across swarms:
+
+- **Board, at the bottom** — an append-only log with per-worker cursors,
+  exclusive leases with fencing numbers, and a fact graph of the target.
+  Work survives the worker; whoever resumes gets the predecessor's state,
+  and the worker given up for dead cannot overwrite its replacement.
+- **Swarm, in the middle** — a coordinator per swarm, workers in a standing
+  pool, and a verifier for every few, all reading the same board.
+- **Gates, on top** — milestones with two gates each and a success auditor
+  who did none of the work: nothing is reported that nobody checked.
+
+![Three stacked isometric layers: teamwork gates on top, the swarm in the middle, the board at the bottom](docs/images/stacked-red-team.svg)
+
+Multi-swarm means this stacks horizontally too: one board per mission, many
+swarms as labeled task groups on it, bounded spawn and budget rules, and
+findings flowing between swarms as board facts rather than private notes.
 
 ## Layout
 
-- `armory/` — Authorization-aware MCP control plane and tool catalog.
 - `orchestrator/` — Go multi-agent and swarm orchestration runtime.
-- `arsenal.lock.json` — Pinned upstream URLs and commit SHAs for external arsenal repositories (not vendored here).
+- `armory/` — authorization-aware MCP control plane over the pinned arsenal.
+- `arsenal.lock.json` — pinned upstream URLs and commit SHAs for external
+  arsenal repositories (not vendored here).
+- `06-reports/` — research notes.
+- `docs/` — diagrams and paper material.
