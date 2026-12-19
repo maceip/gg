@@ -13,8 +13,8 @@ go run ./extract -src ../13-reconstituted -theme "${THEME}" \
   -hero-json callgraph-cortex.json \
   -hero-d2 callgraph-cortex.d2
 
-echo "[2/5] Rendering Cortex-hero poster (D2 TALA) -> callgraph.svg..."
-d2 --pad=48 --layout=tala --tala-seeds=1,2,3 callgraph-cortex.d2 callgraph.svg
+echo "[2/5] Rendering Cortex-hero poster (D2 TALA 2x3 grid) -> callgraph.svg..."
+d2 --pad=56 --layout=tala --tala-seeds=1,2,3,4,5 callgraph-cortex.d2 callgraph.svg
 
 echo "[3/5] Rendering full 260-node call graph (D2 TALA) -> callgraph-full.svg..."
 d2 --pad=64 --layout=tala --tala-seeds=1,2,3,4,5 callgraph-full.d2 callgraph-full.svg
@@ -93,7 +93,7 @@ poster_html = f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
   * {{ box-sizing: border-box; }}
   html, body {{
-    margin: 0; width: 3840px; height: 2400px; overflow: hidden;
+    margin: 0; width: 3840px; height: 2160px; overflow: hidden;
     background: {bg}; color: {ink};
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -149,7 +149,7 @@ poster_html = f"""<!DOCTYPE html>
     <main>{svg_hero}</main>
     <footer>
       <div class="legend">{"".join(legend_items)}</div>
-      <div class="edge-key"><span>━━ Direct Call</span><span>╌╌ Go Interface Seam</span></div>
+      <div class="edge-key"><span>━━ Direct Call</span><span>╌╌ Go Interface Seam</span><span>┄┄ Bootstrap DI</span></div>
     </footer>
   </div>
 </body></html>"""
@@ -161,7 +161,7 @@ svg_full = open("callgraph-full.svg").read().replace(
 full_html = f'<html><body style="margin:0;background:{bg};display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;">{svg_full}</body></html>'
 open("/tmp/jetski_poster_full.html", "w").write(full_html)
 PY
-  "${CHROME}" --headless=new --disable-gpu --window-size=3840,2400 --screenshot="callgraph.png" "file:///tmp/jetski_poster_hero.html" 2>/dev/null
+  "${CHROME}" --headless=new --disable-gpu --window-size=3840,2160 --screenshot="callgraph.png" "file:///tmp/jetski_poster_hero.html" 2>/dev/null
   "${CHROME}" --headless=new --disable-gpu --window-size=2400,2000 --screenshot="callgraph-full.png" "file:///tmp/jetski_poster_full.html" 2>/dev/null
   rm -f /tmp/jetski_poster_hero.html /tmp/jetski_poster_full.html
 fi

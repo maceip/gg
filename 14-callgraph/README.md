@@ -3,7 +3,7 @@
 Built with **[Terrastruct D2](https://github.com/terrastruct/d2)** (`--layout=tala`) driven by a stdlib-only Go AST + `go/types` static analyzer (`extract/`) targeting `../13-reconstituted`.
 
 ## Two Verified Views (100% real `go/ast` + `go/types` extraction)
-- **Cortex Hero Poster (`callgraph.png` / `callgraph.svg`)** — **33** architectural clusters and **70** weighted call flows projected mathematically from all **260** Go functions & **358** edges, rendered as a crisp **3840×2400 4K** editorial print legible at a glance.
+- **Cortex Hero Poster (`callgraph.png` / `callgraph.svg`)** — **30** architectural clusters and **60** weighted call flows in a balanced 2×3 center-Cortex grid projected mathematically from all **260** Go functions & **358** edges, rendered as a crisp **3840×2160 16:9 4K** editorial print legible at a glance.
 - **Full Surface (`callgraph-full.png` / `callgraph-full.svg`)** — every single one of the **260** functions/methods across **18** runtime packages and all **358** verified edges (**314** direct calls, **36** resolved Go interface seams, **7** handler refs, **1** goroutine).
 
 ## Outputs

@@ -1,83 +1,40 @@
 {
   "mode": "cortex-hero",
   "sourceDir": "13-reconstituted",
-  "totalNodes": 33,
-  "totalEdges": 70,
+  "totalNodes": 30,
+  "totalEdges": 60,
   "rawNodes": 260,
   "rawEdges": 358,
   "nodes": [
     {
-      "id": "cli_main",
-      "d2Id": "cli_main",
-      "d2Path": "control_plane.cli_main",
+      "id": "cli_bootstrap",
+      "d2Id": "cli_bootstrap",
+      "d2Path": "arch.control_plane.cli_bootstrap",
       "domain": "control_plane",
       "group": "CLI",
-      "label": "jetskictl CLI",
-      "subtitle": "2 funcs",
-      "hero": false,
-      "memberCount": 2,
-      "members": [
-        "cmd/jetskictl.firstArg",
-        "cmd/jetskictl.main"
-      ],
-      "inDegree": 0,
-      "outDegree": 2
-    },
-    {
-      "id": "cli_member",
-      "d2Id": "cli_member",
-      "d2Path": "control_plane.cli_member",
-      "domain": "control_plane",
-      "group": "CLI",
-      "label": "jetskictl member",
-      "hero": false,
-      "memberCount": 1,
-      "members": [
-        "cmd/jetskictl.memberCmd"
-      ],
-      "inDegree": 1,
-      "outDegree": 8
-    },
-    {
-      "id": "cli_serve",
-      "d2Id": "cli_serve",
-      "d2Path": "control_plane.cli_serve",
-      "domain": "control_plane",
-      "group": "CLI",
-      "label": "jetskictl serve",
-      "subtitle": "6 funcs",
+      "label": "jetskictl Bootstrap",
+      "subtitle": "10 funcs",
       "hero": true,
-      "memberCount": 6,
+      "memberCount": 10,
       "members": [
+        "cmd/jetskictl.buildManager",
         "cmd/jetskictl.call",
         "cmd/jetskictl.envBool",
         "cmd/jetskictl.envOr",
+        "cmd/jetskictl.firstArg",
         "cmd/jetskictl.logf",
+        "cmd/jetskictl.main",
+        "cmd/jetskictl.memberCmd",
         "cmd/jetskictl.models",
         "cmd/jetskictl.serve"
       ],
-      "inDegree": 2,
-      "outDegree": 7
-    },
-    {
-      "id": "cli_wire",
-      "d2Id": "cli_wire",
-      "d2Path": "control_plane.cli_wire",
-      "domain": "control_plane",
-      "group": "CLI",
-      "label": "buildManager",
-      "hero": false,
-      "memberCount": 1,
-      "members": [
-        "cmd/jetskictl.buildManager"
-      ],
-      "inDegree": 1,
-      "outDegree": 5
+      "inDegree": 0,
+      "outDegree": 12
     },
     {
       "id": "ls_http",
       "d2Id": "ls_http",
-      "d2Path": "control_plane.ls_http",
+      "d2Path": "arch.control_plane.ls_http",
       "domain": "control_plane",
       "group": "Control Plane",
       "label": "Connect-JSON Handler",
@@ -100,7 +57,7 @@
     {
       "id": "ls_invoke",
       "d2Id": "ls_invoke",
-      "d2Path": "control_plane.ls_invoke",
+      "d2Path": "arch.control_plane.ls_invoke",
       "domain": "control_plane",
       "group": "Control Plane",
       "label": "Server.invoke (RPC)",
@@ -121,7 +78,7 @@
     {
       "id": "cortex_branch",
       "d2Id": "cortex_branch",
-      "d2Path": "cortex_core.cortex_branch",
+      "d2Path": "arch.cortex_core.cortex_branch",
       "domain": "cortex_core",
       "group": "Cascade Manager",
       "label": "Fork \u0026 RevertToStep",
@@ -138,7 +95,7 @@
     {
       "id": "cortex_config_tiers",
       "d2Id": "cortex_config_tiers",
-      "d2Path": "cortex_core.cortex_config_tiers",
+      "d2Path": "arch.cortex_core.cortex_config_tiers",
       "domain": "cortex_core",
       "group": "Cortex State",
       "label": "CascadeConfig \u0026 Tiers",
@@ -157,13 +114,13 @@
         "cortex/modelutils.ResolveModelTierFromConfig",
         "cortex/modelutils.cfgOrErr"
       ],
-      "inDegree": 3,
+      "inDegree": 2,
       "outDegree": 0
     },
     {
       "id": "cortex_interact",
       "d2Id": "cortex_interact",
-      "d2Path": "cortex_core.cortex_interact",
+      "d2Path": "arch.cortex_core.cortex_interact",
       "domain": "cortex_core",
       "group": "Cascade Manager",
       "label": "HandleUserInteraction",
@@ -180,7 +137,7 @@
     {
       "id": "cortex_mgr_init",
       "d2Id": "cortex_mgr_init",
-      "d2Path": "cortex_core.cortex_mgr_init",
+      "d2Path": "arch.cortex_core.cortex_mgr_init",
       "domain": "cortex_core",
       "group": "Cascade Manager",
       "label": "Manager Wiring",
@@ -195,13 +152,13 @@
         "cortex.NewManager",
         "cortex.NewManagerWithBoard"
       ],
-      "inDegree": 3,
+      "inDegree": 2,
       "outDegree": 5
     },
     {
       "id": "cortex_planexecute",
       "d2Id": "cortex_planexecute",
-      "d2Path": "cortex_core.cortex_planexecute",
+      "d2Path": "arch.cortex_core.cortex_planexecute",
       "domain": "cortex_core",
       "group": "Cortex State",
       "label": "PlanExecute State",
@@ -224,7 +181,7 @@
     {
       "id": "cortex_prompt_parse",
       "d2Id": "cortex_prompt_parse",
-      "d2Path": "cortex_core.cortex_prompt_parse",
+      "d2Path": "arch.cortex_core.cortex_prompt_parse",
       "domain": "cortex_core",
       "group": "Cortex Engine",
       "label": "Prompt \u0026 ToolCall Parser",
@@ -247,7 +204,7 @@
     {
       "id": "cortex_runturn",
       "d2Id": "cortex_runturn",
-      "d2Path": "cortex_core.cortex_runturn",
+      "d2Path": "arch.cortex_core.cortex_runturn",
       "domain": "cortex_core",
       "group": "Cortex Engine",
       "label": "Engine.RunTurn",
@@ -262,7 +219,7 @@
     {
       "id": "cortex_subagent_api",
       "d2Id": "cortex_subagent_api",
-      "d2Path": "cortex_core.cortex_subagent_api",
+      "d2Path": "arch.cortex_core.cortex_subagent_api",
       "domain": "cortex_core",
       "group": "Cascade Manager",
       "label": "Invoke \u0026 Manage Subagents",
@@ -280,7 +237,7 @@
     {
       "id": "cortex_swarm_api",
       "d2Id": "cortex_swarm_api",
-      "d2Path": "cortex_core.cortex_swarm_api",
+      "d2Path": "arch.cortex_core.cortex_swarm_api",
       "domain": "cortex_core",
       "group": "Cascade Manager",
       "label": "Swarm \u0026 Board RPCs",
@@ -303,7 +260,7 @@
     {
       "id": "cortex_traj_api",
       "d2Id": "cortex_traj_api",
-      "d2Path": "cortex_core.cortex_traj_api",
+      "d2Path": "arch.cortex_core.cortex_traj_api",
       "domain": "cortex_core",
       "group": "Cascade Manager",
       "label": "Trajectory API",
@@ -324,7 +281,7 @@
     {
       "id": "cortex_trajectory",
       "d2Id": "cortex_trajectory",
-      "d2Path": "cortex_core.cortex_trajectory",
+      "d2Path": "arch.cortex_core.cortex_trajectory",
       "domain": "cortex_core",
       "group": "Cortex State",
       "label": "Trajectory Store",
@@ -351,7 +308,7 @@
     {
       "id": "gw_adapters",
       "d2Id": "gw_adapters",
-      "d2Path": "gateway.gw_adapters",
+      "d2Path": "arch.gateway.gw_adapters",
       "domain": "gateway",
       "group": "Model Gateway",
       "label": "Gateway Adapters",
@@ -368,7 +325,7 @@
     {
       "id": "gw_catalog",
       "d2Id": "gw_catalog",
-      "d2Path": "gateway.gw_catalog",
+      "d2Path": "arch.gateway.gw_catalog",
       "domain": "gateway",
       "group": "Model Gateway",
       "label": "HTTPModel.Catalog",
@@ -387,7 +344,7 @@
     {
       "id": "gw_codecs",
       "d2Id": "gw_codecs",
-      "d2Path": "gateway.gw_codecs",
+      "d2Path": "arch.gateway.gw_codecs",
       "domain": "gateway",
       "group": "Model Gateway",
       "label": "OpenAI · Anthropic · Gemini",
@@ -410,13 +367,13 @@
         "gateway.splitSpec",
         "gateway.truncate"
       ],
-      "inDegree": 3,
+      "inDegree": 2,
       "outDegree": 0
     },
     {
       "id": "gw_complete",
       "d2Id": "gw_complete",
-      "d2Path": "gateway.gw_complete",
+      "d2Path": "arch.gateway.gw_complete",
       "domain": "gateway",
       "group": "Model Gateway",
       "label": "HTTPModel.Complete",
@@ -434,7 +391,7 @@
     {
       "id": "admin_overrides",
       "d2Id": "admin_overrides",
-      "d2Path": "policy_safety.admin_overrides",
+      "d2Path": "arch.policy_safety.admin_overrides",
       "domain": "policy_safety",
       "group": "Governance",
       "label": "Admin Overrides",
@@ -458,7 +415,7 @@
     {
       "id": "fp_shell",
       "d2Id": "fp_shell",
-      "d2Path": "policy_safety.fp_shell",
+      "d2Path": "arch.policy_safety.fp_shell",
       "domain": "policy_safety",
       "group": "FastPath",
       "label": "ClassifyShell",
@@ -473,7 +430,7 @@
     {
       "id": "fp_vet",
       "d2Id": "fp_vet",
-      "d2Path": "policy_safety.fp_vet",
+      "d2Path": "arch.policy_safety.fp_vet",
       "domain": "policy_safety",
       "group": "FastPath",
       "label": "VetFileWrite \u0026 Checks",
@@ -499,7 +456,7 @@
     {
       "id": "pg_guardian",
       "d2Id": "pg_guardian",
-      "d2Path": "policy_safety.pg_guardian",
+      "d2Path": "arch.policy_safety.pg_guardian",
       "domain": "policy_safety",
       "group": "Safety Gate",
       "label": "Guardian.Check",
@@ -514,13 +471,13 @@
         "cortex/policyguardian.argString",
         "cortex/policyguardian.orDefault"
       ],
-      "inDegree": 3,
+      "inDegree": 2,
       "outDegree": 2
     },
     {
       "id": "vetting_judge",
       "d2Id": "vetting_judge",
-      "d2Path": "policy_safety.vetting_judge",
+      "d2Path": "arch.policy_safety.vetting_judge",
       "domain": "policy_safety",
       "group": "Safety Gate",
       "label": "Vetting.AskJudge",
@@ -533,13 +490,13 @@
         "cortex/vetting.New",
         "cortex/vetting.isJudgeApproval"
       ],
-      "inDegree": 3,
+      "inDegree": 2,
       "outDegree": 1
     },
     {
       "id": "swarm_abbstore",
       "d2Id": "swarm_abbstore",
-      "d2Path": "swarm.swarm_abbstore",
+      "d2Path": "arch.swarm.swarm_abbstore",
       "domain": "swarm",
       "group": "Native Swarm",
       "label": "ABBStore (outbox.sh)",
@@ -610,7 +567,7 @@
     {
       "id": "swarm_backend",
       "d2Id": "swarm_backend",
-      "d2Path": "swarm.swarm_backend",
+      "d2Path": "arch.swarm.swarm_backend",
       "domain": "swarm",
       "group": "Native Swarm",
       "label": "ChooseBackend",
@@ -625,7 +582,7 @@
     {
       "id": "swarm_hub",
       "d2Id": "swarm_hub",
-      "d2Path": "swarm.swarm_hub",
+      "d2Path": "arch.swarm.swarm_hub",
       "domain": "swarm",
       "group": "Subagents",
       "label": "Subagents.Hub (128 cap)",
@@ -654,7 +611,7 @@
     {
       "id": "swarm_member",
       "d2Id": "swarm_member",
-      "d2Path": "swarm.swarm_member",
+      "d2Path": "arch.swarm.swarm_member",
       "domain": "swarm",
       "group": "Native Swarm",
       "label": "Remote Member Loop",
@@ -686,7 +643,7 @@
     {
       "id": "swarm_memboard",
       "d2Id": "swarm_memboard",
-      "d2Path": "swarm.swarm_memboard",
+      "d2Path": "arch.swarm.swarm_memboard",
       "domain": "swarm",
       "group": "Native Swarm",
       "label": "Memory Board",
@@ -718,7 +675,7 @@
     {
       "id": "tools_builtins",
       "d2Id": "tools_builtins",
-      "d2Path": "tools.tools_builtins",
+      "d2Path": "arch.tools.tools_builtins",
       "domain": "tools",
       "group": "Tools",
       "label": "read · write · search · exec",
@@ -739,7 +696,7 @@
     {
       "id": "tools_dispatch",
       "d2Id": "tools_dispatch",
-      "d2Path": "tools.tools_dispatch",
+      "d2Path": "arch.tools.tools_dispatch",
       "domain": "tools",
       "group": "Tools",
       "label": "Tools.Dispatch",
@@ -753,148 +710,63 @@
         "cortex/tools.(Registry).resolve",
         "cortex/tools.New"
       ],
-      "inDegree": 5,
+      "inDegree": 4,
       "outDegree": 1
     }
   ],
   "edges": [
     {
-      "from": "cli_main",
-      "to": "cli_member",
-      "kind": "call",
-      "crossDomain": false,
-      "weight": 1
-    },
-    {
-      "from": "cli_main",
-      "to": "cli_serve",
-      "kind": "call",
-      "crossDomain": false,
-      "weight": 3
-    },
-    {
-      "from": "cli_member",
-      "to": "cli_serve",
-      "kind": "call",
-      "crossDomain": false,
-      "weight": 3
-    },
-    {
-      "from": "cli_member",
+      "from": "cli_bootstrap",
       "to": "cortex_config_tiers",
       "kind": "call",
+      "bootstrap": true,
       "crossDomain": true,
-      "weight": 1
+      "weight": 2
     },
     {
-      "from": "cli_member",
+      "from": "cli_bootstrap",
       "to": "cortex_mgr_init",
       "kind": "call",
+      "bootstrap": true,
       "crossDomain": true,
-      "weight": 2
+      "weight": 5
     },
     {
-      "from": "cli_member",
-      "to": "gw_codecs",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 2
-    },
-    {
-      "from": "cli_member",
-      "to": "pg_guardian",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 1
-    },
-    {
-      "from": "cli_member",
-      "to": "swarm_member",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 2
-    },
-    {
-      "from": "cli_member",
-      "to": "tools_dispatch",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 1
-    },
-    {
-      "from": "cli_member",
-      "to": "vetting_judge",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 1
-    },
-    {
-      "from": "cli_serve",
-      "to": "cli_wire",
-      "kind": "call",
-      "crossDomain": false,
-      "weight": 1
-    },
-    {
-      "from": "cli_serve",
+      "from": "cli_bootstrap",
       "to": "gw_catalog",
       "kind": "call",
+      "bootstrap": true,
       "crossDomain": true,
       "weight": 1
     },
     {
-      "from": "cli_serve",
+      "from": "cli_bootstrap",
       "to": "gw_codecs",
       "kind": "call",
+      "bootstrap": true,
       "crossDomain": true,
-      "weight": 4
+      "weight": 6
     },
     {
-      "from": "cli_serve",
+      "from": "cli_bootstrap",
       "to": "ls_http",
       "kind": "call",
       "crossDomain": false,
       "weight": 2
     },
     {
-      "from": "cli_serve",
+      "from": "cli_bootstrap",
       "to": "pg_guardian",
       "kind": "call",
+      "bootstrap": true,
       "crossDomain": true,
-      "weight": 1
+      "weight": 2
     },
     {
-      "from": "cli_serve",
-      "to": "tools_dispatch",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 1
-    },
-    {
-      "from": "cli_serve",
-      "to": "vetting_judge",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 1
-    },
-    {
-      "from": "cli_wire",
-      "to": "cortex_config_tiers",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 1
-    },
-    {
-      "from": "cli_wire",
-      "to": "cortex_mgr_init",
-      "kind": "call",
-      "crossDomain": true,
-      "weight": 3
-    },
-    {
-      "from": "cli_wire",
+      "from": "cli_bootstrap",
       "to": "swarm_abbstore",
       "kind": "interface",
+      "bootstrap": true,
       "crossDomain": true,
       "weight": 2,
       "interfaceName": "board.Store",
@@ -903,22 +775,48 @@
       ]
     },
     {
-      "from": "cli_wire",
+      "from": "cli_bootstrap",
       "to": "swarm_backend",
       "kind": "call",
+      "bootstrap": true,
       "crossDomain": true,
       "weight": 1
     },
     {
-      "from": "cli_wire",
+      "from": "cli_bootstrap",
+      "to": "swarm_member",
+      "kind": "call",
+      "bootstrap": true,
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "cli_bootstrap",
       "to": "swarm_memboard",
       "kind": "interface",
+      "bootstrap": true,
       "crossDomain": true,
       "weight": 1,
       "interfaceName": "board.Store",
       "interfaces": [
         "board.Store"
       ]
+    },
+    {
+      "from": "cli_bootstrap",
+      "to": "tools_dispatch",
+      "kind": "call",
+      "bootstrap": true,
+      "crossDomain": true,
+      "weight": 2
+    },
+    {
+      "from": "cli_bootstrap",
+      "to": "vetting_judge",
+      "kind": "call",
+      "bootstrap": true,
+      "crossDomain": true,
+      "weight": 2
     },
     {
       "from": "cortex_branch",

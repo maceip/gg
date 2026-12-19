@@ -29,6 +29,7 @@ type HeroEdge struct {
 	From          string   `json:"from"`
 	To            string   `json:"to"`
 	Kind          string   `json:"kind"` // call, go, interface, ref
+	Bootstrap     bool     `json:"bootstrap,omitempty"`
 	CrossDomain   bool     `json:"crossDomain"`
 	Weight        int      `json:"weight"` // number of underlying real AST edges
 	InterfaceName string   `json:"interfaceName,omitempty"`
@@ -61,20 +62,15 @@ func classifyHeroNode(n Node) heroSpec {
 	switch n.Pkg {
 	case "cmd/jetskictl":
 		switch n.Label {
-		case "main", "firstArg":
-			return heroSpec{"cli_main", "control_plane", "CLI", "jetskictl CLI", false}
-		case "serve", "models", "call", "envOr", "envBool", "logf":
-			return heroSpec{"cli_serve", "control_plane", "CLI", "jetskictl serve", true}
-		case "buildManager":
-			return heroSpec{"cli_wire", "control_plane", "CLI", "buildManager", false}
-		case "memberCmd":
-			return heroSpec{"cli_member", "control_plane", "CLI", "jetskictl member", false}
 		case "memberRunner.RunTask":
 			// Thin runner adapter in cmd/jetskictl that invokes cortex.Manager for remote swarm tasks
 			return heroSpec{"swarm_member", "swarm", "Native Swarm", "Remote Member Loop", false}
-		default:
-			// gatewayModel.Complete, promptsAdapter.CompleteJudgePrompt — thin adapters into gateway.HTTPModel
+		case "gatewayModel.Complete", "promptsAdapter.CompleteJudgePrompt":
+			// Thin adapters in cmd/jetskictl bridging cortex.Model & vetting.Completer into gateway.HTTPModel
 			return heroSpec{"gw_adapters", "gateway", "Model Gateway", "Gateway Adapters", false}
+		default:
+			// All CLI entry & startup DI wiring (main, serve, memberCmd, buildManager, models, call)
+			return heroSpec{"cli_bootstrap", "control_plane", "CLI", "jetskictl Bootstrap", true}
 		}
 
 	case "language_server":
@@ -180,7 +176,7 @@ func buildHeroGraph(cg CallGraph) HeroGraph {
 			hn = &HeroNode{
 				ID:     spec.id,
 				D2ID:   d2id,
-				D2Path: fmt.Sprintf("%s.%s", spec.domain, d2id),
+				D2Path: fmt.Sprintf("arch.%s.%s", spec.domain, d2id),
 				Domain: spec.domain,
 				Group:  spec.group,
 				Label:  spec.label,
@@ -206,11 +202,13 @@ func buildHeroGraph(cg CallGraph) HeroGraph {
 		p := pair{hf, ht}
 		he, ok := edgeAgg[p]
 		if !ok {
+			cross := heroNodes[hf].Domain != heroNodes[ht].Domain
 			he = &HeroEdge{
 				From:        hf,
 				To:          ht,
 				Kind:        e.Kind,
-				CrossDomain: heroNodes[hf].Domain != heroNodes[ht].Domain,
+				Bootstrap:   hf == "cli_bootstrap" && cross,
+				CrossDomain: cross,
 			}
 			edgeAgg[p] = he
 			ifaceSets[p] = map[string]bool{}
@@ -275,7 +273,7 @@ func buildHeroGraph(cg CallGraph) HeroGraph {
 func writeHeroD2(path string, hg HeroGraph, theme Theme) error {
 	var b strings.Builder
 
-	b.WriteString("# Jet Ski 13-reconstituted — Cortex-Hero Architectural Call Graph\n")
+	b.WriteString("# Jet Ski 13-reconstituted — Cortex-Hero Architectural Call Graph (2x3 Center-Cortex Grid)\n")
 	b.WriteString("# Mathematically projected from 260 real Go AST functions & 358 verified call edges.\n")
 	b.WriteString("# Edit theme.json and run ./build.sh to restyle palette, typography, and weights.\n\n")
 	b.WriteString("direction: right\n")
@@ -283,19 +281,29 @@ func writeHeroD2(path string, hg HeroGraph, theme Theme) error {
 		fmt.Fprintf(&b, "style.fill: %q\n\n", theme.Background)
 	}
 
+	// Column-major order for D2 `grid-columns: 3` puts Cortex dead-center so every
+	// primary runtime call path is a short, direct 1-hop bridge:
+	//   Col 1: Control Plane & CLI (top)     | Workspace Tools (bottom)
+	//   Col 2: CORTEX ENGINE & CASCADE (top) | Subagents & Native Swarm (bottom)
+	//   Col 3: Model Gateway (top)           | Policy Guardian · Vetting · Admin (bottom)
 	heroDomainOrder := []domainMeta{
 		{"control_plane", "CONTROL PLANE & CLI", 1},
-		{"cortex_core", "CORTEX ENGINE & CASCADE", 2},
-		{"policy_safety", "POLICY GUARDIAN · VETTING · ADMIN", 3},
-		{"tools", "WORKSPACE TOOLS", 4},
-		{"gateway", "MODEL GATEWAY", 5},
-		{"swarm", "SUBAGENTS & NATIVE SWARM", 6},
+		{"tools", "WORKSPACE TOOLS", 2},
+		{"cortex_core", "CORTEX ENGINE & CASCADE", 3},
+		{"swarm", "SUBAGENTS & NATIVE SWARM", 4},
+		{"gateway", "MODEL GATEWAY & PROVIDER CODECS", 5},
+		{"policy_safety", "POLICY GUARDIAN · VETTING · ADMIN", 6},
 	}
 
 	byDom := map[string][]HeroNode{}
 	for _, n := range hg.Nodes {
 		byDom[n.Domain] = append(byDom[n.Domain], n)
 	}
+
+	b.WriteString("arch: \"\" {\n")
+	b.WriteString("  grid-columns: 3\n")
+	b.WriteString("  grid-gap: 88\n")
+	b.WriteString("  style: {\n    fill: transparent\n    stroke: transparent\n  }\n\n")
 
 	for _, dm := range heroDomainOrder {
 		nodes := byDom[dm.Key]
@@ -309,15 +317,15 @@ func writeHeroD2(path string, hg HeroGraph, theme Theme) error {
 		}
 
 		containerStrokeWidth := 3
-		domainFontSize := 32
+		domainFontSize := 30
 		if dm.Key == "cortex_core" {
 			containerStrokeWidth = 5
-			domainFontSize = 40
+			domainFontSize = 38
 		}
 
-		fmt.Fprintf(&b, "%s: %q {\n", dm.Key, title)
-		fmt.Fprintf(&b, "  label.near: top-center\n")
-		fmt.Fprintf(&b, "  style: {\n    fill: %q\n    stroke: %q\n    stroke-width: %d\n    border-radius: 20\n    font-color: %q\n    font-size: %d\n    bold: true\n  }\n\n",
+		fmt.Fprintf(&b, "  %s: %q {\n", dm.Key, title)
+		b.WriteString("    label.near: top-center\n")
+		fmt.Fprintf(&b, "    style: {\n      fill: %q\n      stroke: %q\n      stroke-width: %d\n      border-radius: 20\n      font-color: %q\n      font-size: %d\n      bold: true\n    }\n\n",
 			dt.ContainerFill, dt.ContainerStroke, containerStrokeWidth, dt.ContainerText, domainFontSize)
 
 		for _, n := range nodes {
@@ -326,21 +334,22 @@ func writeHeroD2(path string, hg HeroGraph, theme Theme) error {
 				displayLabel = fmt.Sprintf("%s\n%d funcs", n.Label, n.MemberCount)
 			}
 
-			fmt.Fprintf(&b, "  %s: %q {\n", n.D2ID, displayLabel)
+			fmt.Fprintf(&b, "    %s: %q {\n", n.D2ID, displayLabel)
 			if n.ID == "cortex_runturn" {
-				fmt.Fprintf(&b, "    style: {\n      fill: %q\n      stroke: %q\n      stroke-width: 5\n      border-radius: 14\n      font-color: %q\n      font-size: 32\n      bold: true\n      shadow: true\n    }\n",
+				fmt.Fprintf(&b, "      style: {\n        fill: %q\n        stroke: %q\n        stroke-width: 5\n        border-radius: 14\n        font-color: %q\n        font-size: 32\n        bold: true\n        shadow: true\n      }\n",
 					dt.EntryFill, dt.EntryStroke, dt.EntryText)
 			} else if n.Hero {
-				fmt.Fprintf(&b, "    style: {\n      fill: %q\n      stroke: %q\n      stroke-width: 3\n      border-radius: 12\n      font-color: %q\n      font-size: 25\n      bold: true\n      shadow: true\n    }\n",
+				fmt.Fprintf(&b, "      style: {\n        fill: %q\n        stroke: %q\n        stroke-width: 3\n        border-radius: 12\n        font-color: %q\n        font-size: 24\n        bold: true\n        shadow: true\n      }\n",
 					dt.EntryFill, dt.EntryStroke, dt.EntryText)
 			} else {
-				fmt.Fprintf(&b, "    style: {\n      fill: %q\n      stroke: %q\n      stroke-width: 2\n      border-radius: 10\n      font-color: %q\n      font-size: 22\n    }\n",
+				fmt.Fprintf(&b, "      style: {\n        fill: %q\n        stroke: %q\n        stroke-width: 2\n        border-radius: 10\n        font-color: %q\n        font-size: 21\n      }\n",
 					dt.NodeFill, dt.NodeStroke, dt.NodeText)
 			}
-			b.WriteString("  }\n")
+			b.WriteString("    }\n")
 		}
-		b.WriteString("}\n\n")
+		b.WriteString("  }\n\n")
 	}
+	b.WriteString("}\n\n")
 
 	b.WriteString("# --- AGGREGATED CALL FLOWS ---\n")
 	nodeByID := map[string]HeroNode{}
@@ -351,6 +360,13 @@ func writeHeroD2(path string, hg HeroGraph, theme Theme) error {
 	for _, e := range hg.Edges {
 		fn := nodeByID[e.From]
 		tn := nodeByID[e.To]
+
+		if e.Bootstrap {
+			// Whisper-quiet startup DI wiring so live runtime call paths remain clear
+			fmt.Fprintf(&b, "%s -> %s {\n  style: {\n    stroke: \"#9C9286\"\n    stroke-width: 1\n    stroke-dash: 3\n    opacity: 0.42\n  }\n}\n",
+				fn.D2Path, tn.D2Path)
+			continue
+		}
 
 		edgeKey := "intra"
 		switch {
@@ -407,7 +423,7 @@ func writeHeroD2(path string, hg HeroGraph, theme Theme) error {
 			if e.Kind == "interface" {
 				fc = "#7A1F3D"
 			}
-			fmt.Fprintf(&b, "    font-color: %q\n    font-size: 18\n    bold: true\n", fc)
+			fmt.Fprintf(&b, "    font-color: %q\n    font-size: 17\n    bold: true\n", fc)
 		}
 		b.WriteString("  }\n}\n")
 	}

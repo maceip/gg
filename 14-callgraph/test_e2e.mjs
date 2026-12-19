@@ -117,12 +117,12 @@ try {
   await cdp.send('Page.navigate', { url: 'file://' + indexPath });
   await new Promise((r) => setTimeout(r, 800));
 
-  // 1. Default mode = Cortex Hero (33 clusters / 70 flows)
+  // 1. Default mode = Cortex Hero (30 clusters / 60 flows)
   const heroSt = await cdp.eval('window.__CALLGRAPH_STATE__');
   console.log('Hero state:', heroSt);
   assert(heroSt.mode === 'hero', `expected hero mode, got ${heroSt.mode}`);
-  assert(heroSt.boundNodes === heroSt.totalNodes && heroSt.totalNodes === 33, `expected 33/33 hero nodes, got ${heroSt.boundNodes}/${heroSt.totalNodes}`);
-  assert(heroSt.boundEdges === heroSt.totalEdges && heroSt.totalEdges === 70, `expected 70/70 hero edges, got ${heroSt.boundEdges}/${heroSt.totalEdges}`);
+  assert(heroSt.boundNodes === heroSt.totalNodes && heroSt.totalNodes === 30, `expected 30/30 hero nodes, got ${heroSt.boundNodes}/${heroSt.totalNodes}`);
+  assert(heroSt.boundEdges === heroSt.totalEdges && heroSt.totalEdges === 60, `expected 60/60 hero edges, got ${heroSt.boundEdges}/${heroSt.totalEdges}`);
   const svgRect = await cdp.eval(`(() => {
     const r = document.querySelector('#stage svg').getBoundingClientRect();
     return { w: Math.round(r.width), h: Math.round(r.height) };
@@ -178,7 +178,7 @@ try {
   const exceptions = cdp.events.filter((e) => e.method === 'Runtime.exceptionThrown');
   assert(exceptions.length === 0, `unexpected runtime exceptions: ${JSON.stringify(exceptions)}`);
 
-  console.log('ALL E2E ASSERTIONS PASSED (Hero 33/33 & 70/70 + Full 260/260 & 358/358)');
+  console.log('ALL E2E ASSERTIONS PASSED (Hero 30/30 & 60/60 + Full 260/260 & 358/358)');
   ws.close();
 } finally {
   chrome.kill();
