@@ -1,0 +1,28 @@
+# Autonomous mode — engineering directives
+
+**Objective:** give an already-running swarm one mission and allow it to discover, distribute, execute, share, recover, check, escalate and converge without an operator driving each turn. Fleet remediation is an example, not the product definition.
+
+## Keep the topology unchanged
+
+One existing ABB board. One existing Jet Ski lead (`jetskictl serve`). A standing pool of existing `jetskictl member` processes. The existing model gateway. No new server, database, queue, graph, scheduler, workflow language, supervisor, event bus, verification service, or API. Use the existing workspace and board as the two places where artifacts and coordination already live. A logical subagent is a task, not necessarily a new OS process.
+
+## Implement in this order
+
+| Directive | Existing implementation seam | Real run evidence |
+|---|---|---|
+| 1. Keep members resident | Member.Run already claims, executes, settles and waits; leave the process running after a turn. A temporary task failure is not a reason to kill an identity. Explicit kill remains terminal; idle is not killed. | Three original members remain alive through work, idle, and later work. No restarts by the harness. |
+| 2. Make the lead autonomous | Existing Manager and engine own the mission. Bind existing InvokeSubagent, ManageSubagents, BoardRead/Post operations into the existing tool dispatcher rather than adding RPCs or a separate coordinator. The lead runs a bounded turn at mission arrival and resumes on relevant ABB events; no polling-driven inference when idle. Today these operations are outside the engine's tool registry, so this is an implementation gap, not a finished capability. | One mission prompt creates model-chosen tasks; operator does not submit a task graph. Lead resumes from results and makes a new decision. |
+| 3. Make discovery and delegation ordinary work | The lead reads the authorized workspace/inventory and delegates only independent work that benefits from concurrency. When a worker discovers a needed child, report it in the existing task result or message. Lead admits it via the same InvokeSubagent path. Keep the pool fixed unless a human expands its capacity. | An unexpected finding causes one useful additional task, with no predetermined task graph; no duplicate or unbounded expansion. |
+| 4. Share and recover | Existing ABB task body, notes, messages and results carry the material a successor needs. Feed claim history and relevant board findings into member turns; persist artifact paths and observed state, not just prose. On lease loss, a standing peer may claim the existing task; do not recreate it. Reconcile interrupted side effects before repeating them. | A replacement resumes an interrupted task using its predecessor's checkpoint. An earlier finding changes a later choice. |
+| 5. Check and escalate within the work | A task carries its observable expected outcome. Use the same existing engine/tools to inspect the result, with the lead requesting independent inspection when consequential. Don't equate a final sentence or empty queue with success. Use ABB's existing block/ask and decision notes for uncertainty or missing authority; a denial or no answer cannot authorize an action. | Mission reports actual artifacts or observed state; a blocked task is visible and no unauthorized action follows. No separate verification subsystem. |
+| 6. Stop creating work at convergence | Lead reconciles the existing task states and results against the mission. Bound elapsed time, admitted tasks and worker capacity at mission start. Stop dispatch at completion, budget exhaustion, or missing authority. The standing pool parks instead of being destroyed. | Lead reports achieved, partial or blocked with evidence; the original members can accept a later mission without being recreated. |
+
+## Execution shape
+
+Mission → lead turn → existing task creation → members claim/work/settle → board change → lead continuation. Reuse the same loop for discoveries, handoffs, and completion. No new persistence model. Only the lead decides admission; workers propose follow-ups in existing messages/results. Keep the task and member identities distinct. Do not make persistent unattended commands part of the first run.
+
+## One real harness
+
+`13-reconstituted/scripts/autonomous_endurance.py` runs the real lead, one real ABB process with a disposable database, three real members, and an explicitly configured real inference endpoint. It admits a bounded set of small file-reading assignments through the existing RPC, leaves workers resident, submits later work halfway through a fixed-duration window, and records actual process exits and board results. The fixtures are isolated and commands disabled. No scripted model, fake board, unit tests, injected kill, automatic restart, or new service. This first run intentionally uses harness-driven dispatch because the lead's autonomous tool loop is not wired yet. It measures runtime endurance, work delivery, and post-idle usability; it does **not** certify autonomous planning or recovery from a forced crash. Once directive 2 is implemented, replace manual assignment submission in this same harness with one mission prompt; do not build a second harness.
+
+Default acceptance: 60 continuous seconds after all workers join; ABB, lead and all three original workers alive at the deadline; all admitted tasks settled with the requested file evidence, including the later assignment. A process exit or bad/missing result is reported, never hidden by a restart. Intentional shutdown begins only after evidence is captured. Do not expand workload until this minimal real run is understood.

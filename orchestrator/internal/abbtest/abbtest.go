@@ -1,5 +1,5 @@
 // Package abbtest boots a real abb server for live contract tests: the
-// owner's board source (~/Downloads/GG/abb first, then ~/abb), or any
+// owner's board source (~/Downloads/gg-research/ABB first, then ~/abb), or any
 // server named by ABB_TEST_URL. Throwaway db, free port, killed on
 // cleanup; no keys are written outside the test's temp dirs.
 package abbtest
@@ -37,7 +37,7 @@ func URL(t *testing.T) string {
 			filepath.Join(root, "..", "..", "ABB", "abb"))
 	}
 	if home, err := os.UserHomeDir(); err == nil {
-		cands = append(cands, filepath.Join(home, "Downloads", "GG", "abb", "abb"),
+		cands = append(cands, filepath.Join(home, "Downloads", "gg-research", "ABB", "abb"),
 			filepath.Join(home, "abb", "abb"))
 	}
 	for _, bin := range cands {

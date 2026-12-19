@@ -1,0 +1,39 @@
+digraph Teamwork {
+ graph [rankdir=TB,bgcolor="white",pad=.35,nodesep=.35,ranksep=.58,fontname="Helvetica",labelloc=t,label="TEAMWORK  /  role-based orchestration patterns",fontsize=23]
+ node [shape=box,style="rounded,filled",color="#BAC3C5",fillcolor="#F5F7F6",fontname="Helvetica",fontsize=12,margin=".16,.12"]
+ edge [color="#55676C",fontname="Helvetica",fontsize=10,arrowsize=.65]
+ sentinel [label="SENTINEL\nInterview · route · report",fillcolor="#D8E9E1",color="#497661"]
+ swe [label="SWE / GENERAL ORCHESTRATOR\nSpec → milestones → two gates",fillcolor="#D8E9E1"]
+ pipeline [label="PIPELINE CONDUCTOR\nStage dependencies",fillcolor="#D8E9E1"]
+ domain [label="DOMAIN ROUTES\nDocument · Lean · large proof\nOptimization · dependency",fillcolor="#D8E9E1"]
+ spec [label="SPEC MINER + SPEC REVIEWER\nDraft / independent audit"]
+ impl [label="IMPLEMENTER + TEST WRITER\nDisjoint edits / acceptance test"]
+ gate1 [label="GATE 1\nCanonical tests"]
+ gate2 [label="GATE 2\nReviewer + challenger"]
+ audit [label="VICTORY AUDITOR\nIndependent completion check",fillcolor="#E5EDF5"]
+ updater [label="BLACKBOARD UPDATER\nPipeline progress"]
+ stage [label="SWARM ORCHESTRATOR\nOne stage / stage artifact"]
+ layer [label="LAYER ORCHESTRATOR\nPartition and dispatch; no judgment"]
+ leaf [label="DOMAIN LEAVES\nExplorer · solver · judge\nOutliner · falser · merger"]
+ sentinel -> swe
+ sentinel -> pipeline
+ sentinel -> domain
+ swe -> spec
+ spec -> impl [label="approved spec"]
+ impl -> gate1
+ impl -> gate2
+ gate1 -> impl [style=dashed,label="repair",constraint=false]
+ gate2 -> impl [style=dashed,label="repair",constraint=false,headport=e,tailport=e]
+ gate1 -> audit [style=dotted]
+ gate2 -> audit [style=dotted]
+ sentinel -> audit [style=dashed,label="route-specific audit"]
+ pipeline -> updater
+ pipeline -> stage
+ stage -> leaf [style=dotted,label="ordinary stage"]
+ domain -> layer [label="proof route"]
+ layer -> layer [label="partition"]
+ layer -> leaf
+ {rank=same;swe;pipeline;domain}
+ {rank=same;spec;updater;stage;layer}
+ {rank=same;gate1;gate2}
+}

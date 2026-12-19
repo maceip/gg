@@ -17,9 +17,9 @@ set -e
 cd "$(dirname "$0")/.."
 
 freeport() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()'; }
-ABB_BIN="${ABB_BIN:-$HOME/Downloads/GG/abb/abb}"
+ABB_BIN="${ABB_BIN:-$HOME/Downloads/gg-research/ABB/abb}"
 [ -x "$ABB_BIN" ] || ABB_BIN="$HOME/abb/abb"
-[ -x "$ABB_BIN" ] || { echo "no abb binary: set ABB_BIN (or place ~/Downloads/GG/abb/abb)"; exit 1; }
+[ -x "$ABB_BIN" ] || { echo "no abb binary: set ABB_BIN (or place ~/abb/abb)"; exit 1; }
 
 UP_PORT=$(freeport); ABB_PORT=$(freeport); LEAD_PORT=$(freeport)
 TMP=$(mktemp -d)

@@ -1,0 +1,346 @@
+{
+  "binary": "/Applications/Antigravity.app/Contents/Resources/bin/language_server",
+  "sha256": "452444bbb69646c8afea31e730710369c42be481ed10c4d7586c2ee8a0fab20e",
+  "size_bytes": 216971168,
+  "offset_kind": "physical file byte offset, not virtual address",
+  "anchors": {
+    "native_coordinator": {
+      "anchor": "You are the coordinator:",
+      "offsets": [
+        "0x41d229a",
+        "0x41d746c",
+        "0x41dc809"
+      ]
+    },
+    "native_worker_helpers": {
+      "anchor": "You can kill and switch the model of the agents you added yourself",
+      "offsets": [
+        "0x40a0784",
+        "0x40a6e2c",
+        "0x40d08ec"
+      ]
+    },
+    "native_non_cascade": {
+      "anchor": "Killing you does not kill the helpers",
+      "offsets": [
+        "0x40a09bd",
+        "0x40a7065"
+      ]
+    },
+    "native_tool_authority": {
+      "anchor": "worker may `kill` only the workers it added",
+      "offsets": [
+        "0x3e95890"
+      ]
+    },
+    "native_channel_rules": {
+      "anchor": "## Channels\n\nWhen the `swarm` tool offers",
+      "offsets": [
+        "0x41d54a1",
+        "0x41da83e"
+      ]
+    },
+    "native_monitor": {
+      "anchor": "# You are the swarm's stall monitor",
+      "offsets": [
+        "0x403aa6b"
+      ]
+    },
+    "native_narrator": {
+      "anchor": "# You are the swarm's narrator",
+      "offsets": [
+        "0x40e6d1a"
+      ]
+    },
+    "native_coordinator_only_error": {
+      "anchor": "only the coordinator may do this",
+      "offsets": [
+        "0x3d7a131"
+      ]
+    },
+    "native_mid_turn_model_error": {
+      "anchor": "worker %q is mid-turn",
+      "offsets": [
+        "0x3e42af3"
+      ]
+    },
+    "native_live_limit": {
+      "anchor": "workers can be live at once (the coordinator is not counted",
+      "offsets": [
+        "0x3eb2072"
+      ]
+    },
+    "native_tool_exclusion": {
+      "anchor": "minus subagents, direct",
+      "offsets": [
+        "0x41d82ba"
+      ]
+    },
+    "swe_loop": {
+      "anchor": "## SWE Team Loop",
+      "offsets": [
+        "0x406502f"
+      ]
+    },
+    "role_declarations": {
+      "anchor": "You are a Teamwork agent with roles:",
+      "offsets": [
+        "0x4007ea0",
+        "0x4031fbf",
+        "0x416fd0c",
+        "0x41af4b2",
+        "0x41b8e98",
+        "0x41be3fa",
+        "0x41c3e2f",
+        "0x426bd97",
+        "0x427bc9e",
+        "0x42950b1",
+        "0x42e9612",
+        "0x42fd673",
+        "0x4328b12",
+        "0x4346389",
+        "0x43815b2",
+        "0x43c1206",
+        "0x43d2c3a"
+      ]
+    },
+    "teamwork_spawn_policy": {
+      "anchor": "Spawn policy: `orchestrator_only`",
+      "offsets": [
+        "0x432d0c3",
+        "0x4385b63",
+        "0x43c564c",
+        "0x43d71eb"
+      ]
+    },
+    "teamwork_retirement": {
+      "anchor": "Iron rule",
+      "offsets": [
+        "0x42ebe6d",
+        "0x432d316",
+        "0x4349ae5",
+        "0x4385db6",
+        "0x43c589f",
+        "0x43d743e"
+      ]
+    },
+    "teamwork_succession_16": {
+      "anchor": "Spawn count: [N] / 16",
+      "offsets": []
+    },
+    "teamwork_succession_32": {
+      "anchor": "**Threshold reached**: Your cumulative sub-agent spawn count",
+      "offsets": [
+        "0x4148c54",
+        "0x4165a91",
+        "0x4331ab3",
+        "0x438deec",
+        "0x43d0cb4",
+        "0x43e3383"
+      ]
+    },
+    "proof_partition": {
+      "anchor": "If `num_nodes` is above 16",
+      "offsets": [
+        "0x417d140"
+      ]
+    },
+    "proof_leaf_templates": {
+      "anchor": "teamwork_explorer: Context:",
+      "offsets": [
+        "0x417f8bf"
+      ]
+    },
+    "pipeline_updater": {
+      "anchor": "teamwork_pipeline_updater",
+      "offsets": [
+        "0x3d24e8c",
+        "0x4146e79"
+      ]
+    },
+    "sentinel_routes": {
+      "anchor": "## Routing Decision Table",
+      "offsets": [
+        "0x42efa21"
+      ]
+    },
+    "native_named_reuse": {
+      "anchor": "Every `waiting` worker except the narrator",
+      "offsets": [
+        "0x41d3d31",
+        "0x41d90b5"
+      ]
+    },
+    "native_kill_terminal": {
+      "anchor": "A killed worker cannot be revived",
+      "offsets": [
+        "0x41d6434",
+        "0x41db7d1"
+      ]
+    },
+    "native_model_default": {
+      "anchor": "Leaving `model` off runs the worker on your own model",
+      "offsets": [
+        "0x41d2c2a",
+        "0x41d7e1c"
+      ]
+    }
+  },
+  "teamwork_role_declarations": [
+    {
+      "offset": "0x4007ea0",
+      "roles": [
+        "implementer",
+        "qa"
+      ]
+    },
+    {
+      "offset": "0x4031fbf",
+      "roles": [
+        "reviewer",
+        "qa"
+      ]
+    },
+    {
+      "offset": "0x416fd0c",
+      "roles": [
+        "critic",
+        "specialist"
+      ]
+    },
+    {
+      "offset": "0x41af4b2",
+      "roles": [
+        "reviewer",
+        "critic"
+      ]
+    },
+    {
+      "offset": "0x41b8e98",
+      "roles": [
+        "reviewer",
+        "critic",
+        "specialist"
+      ]
+    },
+    {
+      "offset": "0x41be3fa",
+      "roles": [
+        "implementer",
+        "qa",
+        "specialist"
+      ]
+    },
+    {
+      "offset": "0x41c3e2f",
+      "roles": [
+        "specialist",
+        "qa"
+      ]
+    },
+    {
+      "offset": "0x426bd97",
+      "roles": [
+        "critic",
+        "specialist",
+        "auditor"
+      ]
+    },
+    {
+      "offset": "0x427bc9e",
+      "roles": [
+        "implementer",
+        "qa",
+        "specialist"
+      ]
+    },
+    {
+      "offset": "0x42950b1",
+      "roles": [
+        "critic",
+        "specialist",
+        "auditor",
+        "victory_verifier"
+      ]
+    },
+    {
+      "offset": "0x42e9612",
+      "roles": [
+        "user_liaison",
+        "sentinel_reporter",
+        "dispatcher",
+        "interview_host",
+        "task_router"
+      ]
+    },
+    {
+      "offset": "0x42fd673",
+      "roles": [
+        "critic",
+        "specialist",
+        "auditor",
+        "victory_verifier"
+      ]
+    },
+    {
+      "offset": "0x4328b12",
+      "roles": [
+        "orchestrator",
+        "user_liaison",
+        "human_reporter",
+        "successor"
+      ]
+    },
+    {
+      "offset": "0x4346389",
+      "roles": [
+        "orchestrator",
+        "user_liaison",
+        "human_reporter"
+      ]
+    },
+    {
+      "offset": "0x43815b2",
+      "roles": [
+        "orchestrator",
+        "user_liaison",
+        "human_reporter",
+        "successor"
+      ]
+    },
+    {
+      "offset": "0x43c1206",
+      "roles": [
+        "orchestrator",
+        "successor"
+      ]
+    },
+    {
+      "offset": "0x43d2c3a",
+      "roles": [
+        "orchestrator",
+        "user_liaison",
+        "human_reporter",
+        "successor"
+      ]
+    }
+  ],
+  "distinct_declared_roles": [
+    "auditor",
+    "critic",
+    "dispatcher",
+    "human_reporter",
+    "implementer",
+    "interview_host",
+    "orchestrator",
+    "qa",
+    "reviewer",
+    "sentinel_reporter",
+    "specialist",
+    "successor",
+    "task_router",
+    "user_liaison",
+    "victory_verifier"
+  ],
+  "limitations": "Strings show compiled-in text, not enablement, actual invocation, or live authorization. No binary code executed."
+}

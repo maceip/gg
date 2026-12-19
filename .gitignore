@@ -2,4 +2,6 @@
 /*/
 !/armory/
 !/orchestrator/
+!/06-reports/
 .DS_Store
+.zcode/
