@@ -100,9 +100,9 @@ every process start (an empty frozen binary takes ~0.5 s; a warm `--help` takes
 ~1.8 s), and ~0.2 s is Armory init. Warm per-call path: the first
 `armory_capability_call` pays ~1.9 s for its private adapter worker (same
 binary, same extraction) and subsequent calls on that lane take ~0.01 s.
-`armory_code_execute` currently spawns a one-shot QuickJS worker per call
-(~1.7 s each) — the obvious warm-path optimization if code-mode latency
-matters.
+`armory_code_execute` reuses one QuickJS worker per lane: the first call pays
+the ~2.3 s spawn, subsequent calls take ~1-2 ms (a fresh QuickJS context per
+call keeps guest state isolated). Timeouts retire and respawn the worker.
 
 Acceptance: broker launch <= 3 s is accepted for the async scan use case;
 the warm per-call path is the latency that matters. A sub-1.5 s broker launch

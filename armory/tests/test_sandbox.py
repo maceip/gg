@@ -69,3 +69,28 @@ def test_nuclei_command_is_bounded_argv():
     assert len(argv) <= 32
     assert '-no-interactive' in argv
     assert '-follow-redirects=false' in argv
+
+
+def test_worker_is_reused_across_calls_and_fresh_context_per_call():
+    sandbox = Sandbox()
+    try:
+        first = sandbox.run('globalThis.leak = 41; return {n: 1};', {})
+        second = sandbox.run('return {n: 2, leaked: typeof globalThis.leak};', {})
+        assert first == {'ok': True, 'result': {'n': 1}, 'operations': 0}
+        assert second == {'ok': True, 'result': {'n': 2, 'leaked': 'undefined'}, 'operations': 0}
+        assert len(sandbox._workers) == 1
+    finally:
+        sandbox.close()
+    assert sandbox._workers == {}
+
+
+def test_timeout_retires_worker_and_next_call_spawns_fresh():
+    sandbox = Sandbox(timeout=0.3)
+    try:
+        first = sandbox.run('while(true){}', {})
+        assert first['ok'] is False and 'exceeded' in first['error']
+        second = sandbox.run('return {recovered:true};', {})
+        assert second == {'ok': True, 'result': {'recovered': True}, 'operations': 0}
+        assert len(sandbox._workers) == 1
+    finally:
+        sandbox.close()

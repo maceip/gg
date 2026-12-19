@@ -111,71 +111,86 @@ def _read_bounded_line() -> str | None:
     return line
 
 
+def _run_once(quickjs_module, user_source: str) -> None:
+    """Evaluate one guest script in a fresh QuickJS context."""
+    context = quickjs_module.Context()
+    context.set_memory_limit(64 * 1024 * 1024)
+    context.set_max_stack_size(256 * 1024)
+
+    source_consumed = False
+    finished = False
+
+    def get_source() -> str:
+        nonlocal source_consumed
+        if source_consumed:
+            return ""
+        source_consumed = True
+        return user_source
+
+    def host_call(name: str, payload: str) -> str:
+        if not isinstance(name, str) or name.startswith("__"):
+            return json.dumps({"ok": False, "error": "Reserved or invalid host binding name"})
+        if not isinstance(payload, str):
+            return json.dumps({"ok": False, "error": "Host binding payload must be JSON text"})
+        send({"type": "request", "name": name, "payload": payload})
+        resp_line = _read_bounded_line()
+        if resp_line is None:
+            return json.dumps({"ok": False, "error": "Host closed sandbox channel"})
+        try:
+            data = json.loads(resp_line)
+        except json.JSONDecodeError:
+            return json.dumps({"ok": False, "error": "Malformed host response"})
+        if not isinstance(data, dict):
+            return json.dumps({"ok": False, "error": "Malformed host response"})
+        if data.get("error"):
+            return json.dumps({"ok": False, "error": str(data["error"])})
+        return json.dumps({"ok": True, "payload": str(data.get("payload", "null"))})
+
+    def host_finish(payload: str) -> None:
+        nonlocal finished
+        if finished:
+            return
+        finished = True
+        send({"type": "request", "name": "__result", "payload": str(payload)})
+
+    context.add_callable("__armory_get_source", get_source)
+    context.add_callable("__armory_host_call", host_call)
+    context.add_callable("__armory_finish", host_finish)
+    context.eval(BOOT)
+    while context.execute_pending_job():
+        pass
+
+
 def run(expected_handshake: str | None = None) -> None:
     try:
         if expected_handshake is not None and expected_handshake not in sys.argv:
             send({"type": "request", "name": "__fatal", "payload": "Private worker handshake missing"})
             return
-        raw_line = _read_bounded_line()
-        if raw_line is None:
-            return
-        request = json.loads(raw_line)
-        if not isinstance(request, dict) or not isinstance(request.get("code"), str):
-            send({"type": "request", "name": "__fatal", "payload": "Malformed initial code payload"})
-            return
-        user_source = request["code"]
-
         import quickjs
 
-        context = quickjs.Context()
-        context.set_memory_limit(64 * 1024 * 1024)
-        context.set_max_stack_size(256 * 1024)
-
-        source_consumed = False
-        finished = False
-
-        def get_source() -> str:
-            nonlocal source_consumed
-            if source_consumed:
-                return ""
-            source_consumed = True
-            return user_source
-
-        def host_call(name: str, payload: str) -> str:
-            if not isinstance(name, str) or name.startswith("__"):
-                return json.dumps({"ok": False, "error": "Reserved or invalid host binding name"})
-            if not isinstance(payload, str):
-                return json.dumps({"ok": False, "error": "Host binding payload must be JSON text"})
-            send({"type": "request", "name": name, "payload": payload})
-            resp_line = _read_bounded_line()
-            if resp_line is None:
-                return json.dumps({"ok": False, "error": "Host closed sandbox channel"})
-            try:
-                data = json.loads(resp_line)
-            except json.JSONDecodeError:
-                return json.dumps({"ok": False, "error": "Malformed host response"})
-            if not isinstance(data, dict):
-                return json.dumps({"ok": False, "error": "Malformed host response"})
-            if data.get("error"):
-                return json.dumps({"ok": False, "error": str(data["error"])})
-            return json.dumps({"ok": True, "payload": str(data.get("payload", "null"))})
-
-        def host_finish(payload: str) -> None:
-            nonlocal finished
-            if finished:
+        # One worker process serves many calls; each call gets a fresh
+        # QuickJS context so guest state never leaks between calls.
+        while True:
+            raw_line = _read_bounded_line()
+            if raw_line is None:
                 return
-            finished = True
-            send({"type": "request", "name": "__result", "payload": str(payload)})
-
-        context.add_callable("__armory_get_source", get_source)
-        context.add_callable("__armory_host_call", host_call)
-        context.add_callable("__armory_finish", host_finish)
-        context.eval(BOOT)
-        while context.execute_pending_job():
-            pass
+            try:
+                request = json.loads(raw_line)
+            except json.JSONDecodeError as exc:
+                send({"type": "request", "name": "__fatal", "payload": f"Malformed request payload ({type(exc).__name__})"})
+                return
+            if isinstance(request, dict) and request.get("op") == "shutdown":
+                return
+            if not isinstance(request, dict) or not isinstance(request.get("code"), str):
+                send({"type": "request", "name": "__fatal", "payload": "Malformed initial code payload"})
+                return
+            _run_once(quickjs, request["code"])
     except Exception as exc:
         # Never leak raw host stack traces or filesystem paths through __fatal.
-        send({"type": "request", "name": "__fatal", "payload": f"Code runner error ({type(exc).__name__})"})
+        try:
+            send({"type": "request", "name": "__fatal", "payload": f"Code runner error ({type(exc).__name__})"})
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

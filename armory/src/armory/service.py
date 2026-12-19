@@ -493,6 +493,7 @@ class Service:
             jobs.close()
         if store is not None:
             store.close()
+        self.sandbox.close()
         if self._cleanup_state_root and self._state_root is not None:
             import shutil
 
