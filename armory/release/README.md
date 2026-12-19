@@ -38,11 +38,15 @@ platform-specific. Intel macOS is a separate future artifact.
    required file. It never copies `.git`, `.data`, scratch trees, or the
    optional AGPL signatures pack.
 
-3. **Build the native executable** with PyInstaller onefile:
+3. **Build the native executable** with PyInstaller. Default is onefile; pass
+   `--mode onedir` for the faster-launch unpacked directory (measured: ~0.3 s
+   launch vs ~2.1 s; see `docs/ARCHITECTURE-RESEARCH.md`):
 
    ```bash
    python release/build.py --target macos-arm64 --corpus .ci-staged/corpus --out dist/
    python release/build.py --target windows-x64 --corpus .ci-staged/corpus --out dist/
+   # faster startup, directory artifact:
+   python release/build.py --target macos-arm64 --corpus .ci-staged/corpus --out dist/ --mode onedir
    ```
 
    The launcher is `release/entry.py` (absolute import; PyInstaller executes

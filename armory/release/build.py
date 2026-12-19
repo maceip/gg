@@ -62,9 +62,11 @@ def _verify_corpus(corpus: Path) -> None:
         raise SystemExit(f"corpus is not staged: {corpus}")
 
 
-def build(target: str, corpus: Path, out: Path) -> Path:
+def build(target: str, corpus: Path, out: Path, *, mode: str = "onefile") -> Path:
     if target not in TARGETS:
         raise SystemExit(f"unsupported target {target!r}; expected one of {sorted(TARGETS)}")
+    if mode not in ("onefile", "onedir"):
+        raise SystemExit(f"unsupported mode {mode!r}; expected onefile or onedir")
     if (target == "macos-arm64" and sys.platform != "darwin") or (
         target == "windows-x64" and not sys.platform.startswith("win")
     ):
@@ -72,7 +74,7 @@ def build(target: str, corpus: Path, out: Path) -> Path:
     _verify_corpus(corpus)
     out.mkdir(parents=True, exist_ok=True)
     name = "armory-mcp.exe" if target == "windows-x64" else "armory-mcp"
-    build_dir = out / f"build-{target}"
+    build_dir = out / f"build-{target}-{mode}"
     if build_dir.exists():
         shutil.rmtree(build_dir)
 
@@ -84,7 +86,7 @@ def build(target: str, corpus: Path, out: Path) -> Path:
         sys.executable,
         "-m",
         "PyInstaller",
-        "--onefile",
+        f"--{mode}",
         "--clean",
         "--noconfirm",
         "--log-level",
@@ -114,7 +116,10 @@ def build(target: str, corpus: Path, out: Path) -> Path:
     env.setdefault("PYTHONHASHSEED", "0")
     subprocess.run(cmd, check=True, cwd=REPO_ROOT, env=env)
 
-    artifact = out / name
+    if mode == "onedir":
+        artifact = out / "armory-mcp" / name
+    else:
+        artifact = out / name
     if not artifact.is_file():
         raise SystemExit(f"build produced no artifact at {artifact}")
     return artifact
@@ -125,8 +130,11 @@ def main() -> int:
     parser.add_argument("--target", choices=sorted(TARGETS), required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("dist"))
+    parser.add_argument("--mode", choices=("onefile", "onedir"), default="onefile",
+                        help="onefile: single self-extracting executable (~2s launch); "
+                             "onedir: unpacked directory (~0.3s launch)")
     args = parser.parse_args()
-    artifact = build(args.target, args.corpus.resolve(), args.out.resolve())
+    artifact = build(args.target, args.corpus.resolve(), args.out.resolve(), mode=args.mode)
     print(artifact)
     return 0
 
