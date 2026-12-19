@@ -110,7 +110,6 @@ class ArsenalProjectInspector:
             for field in ("license_files", "build_markers", "docker_files", "cli_scripts", "top_level_entries"):
                 if field in snapshot_inventory:
                     inspection[field] = snapshot_inventory[field]
-            inspection["source"] = "immutable corpus snapshot inventory"
             return inspection
 
         project_dir = self.arsenal / project.id

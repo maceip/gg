@@ -533,6 +533,8 @@ class Jobs:
         }
 
     def close(self) -> None:
+        from .platform_safe import close_process_pipes
+
         with self._lock:
             job_ids = list(self.running.keys())
             lane_pairs = list(self._lane_workers.values())
@@ -541,10 +543,12 @@ class Jobs:
             self.scheduler.cancel(job_id)
         for process, job_object in lane_pairs:
             terminate_process_tree(process)
+            close_process_pipes(process)
             if job_object is not None:
                 job_object.close()
         for process in active:
             terminate_process_tree(process)  # type: ignore[arg-type]
+            close_process_pipes(process)  # type: ignore[arg-type]
         self.scheduler.close(wait=True, timeout=2.0)
         with self._lock:
             remaining = list(self._lane_workers.values()) + list(self._active_processes.values())
@@ -554,7 +558,9 @@ class Jobs:
             if isinstance(item, tuple):
                 process, job_object = item
                 terminate_process_tree(process)
+                close_process_pipes(process)
                 if job_object is not None:
                     job_object.close()
             else:
                 terminate_process_tree(item)  # type: ignore[arg-type]
+                close_process_pipes(item)  # type: ignore[arg-type]

@@ -13,7 +13,8 @@
   ],
   "include": [
     "argus-validation-benchmarks/schemas/benchmark-v2.schema.json",
-    "argus-validation-benchmarks/benchmarks/*/src/benchmark.json",
+    "argus-validation-benchmarks/benchmarks/*/src/*",
+    "argus-validation-benchmarks/benchmarks/*/src/**/*",
     "argus-validation-benchmarks/benchmarks/threat-model/apps/*/ground-truth.json",
     "argus-validation-benchmarks/ranges/*/src/range.json",
     "ai-agent-attack-signatures/signatures/rules.json",

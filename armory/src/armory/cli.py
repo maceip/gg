@@ -45,18 +45,50 @@ def resolve_default_arsenal() -> Path:
     raise ArmoryError("Could not locate arsenal root; pass --arsenal PATH or set ARMORY_ARSENAL")
 
 
+def _corpus_platform_tag() -> str:
+    import platform
+
+    return f"{sys.platform}-{platform.machine() or 'native'}"
+
+
+def _resolve_corpus_dir(candidate: Path, cache_root: Path) -> Path | None:
+    """Resolve one candidate (staged manifest+archive or already materialized)."""
+    from .resources import find_embedded_corpus, materialize_corpus
+
+    embedded = find_embedded_corpus(candidate)
+    if embedded is not None:
+        manifest, archive = embedded
+        location = materialize_corpus(
+            manifest,
+            archive,
+            cache_root,
+            platform=_corpus_platform_tag(),
+        )
+        return location.root
+    if (candidate / "corpus-manifest.json").is_file():
+        # Already materialized (extracted) corpus directory.
+        return candidate
+    return None
+
+
 def resolve_packaged_arsenal() -> Path:
     """Resolve the immutable packaged corpus without consulting cwd or siblings."""
+    from .resources import user_roots
+
+    cache_root = user_roots(profile="jetski")["cache"].root
     env = os.environ.get("ARMORY_PACKAGED_CORPUS", "").strip()
     if env:
         candidate = Path(env).expanduser().resolve()
-        if candidate.is_dir():
-            return candidate
-        raise ArmoryError(f"ARMORY_PACKAGED_CORPUS directory does not exist: {candidate}")
+        if not candidate.is_dir():
+            raise ArmoryError(f"ARMORY_PACKAGED_CORPUS directory does not exist: {candidate}")
+        resolved = _resolve_corpus_dir(candidate, cache_root)
+        if resolved is None:
+            raise ArmoryError(
+                f"ARMORY_PACKAGED_CORPUS contains no corpus manifest/archive: {candidate}"
+            )
+        return resolved
     base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
     executable_dir = Path(sys.executable).resolve().parent
-    from .resources import find_embedded_corpus, materialize_corpus, user_roots
-
     roots = [
         base / "corpus",
         executable_dir / "corpus",
@@ -64,19 +96,9 @@ def resolve_packaged_arsenal() -> Path:
         executable_dir,
     ]
     for candidate in roots:
-        if candidate.is_dir() and (candidate / "corpus-manifest.json").is_file():
-            # Already materialized next to the executable.
-            return candidate
-        embedded = find_embedded_corpus(candidate)
-        if embedded is not None:
-            manifest, archive = embedded
-            location = materialize_corpus(
-                manifest,
-                archive,
-                user_roots(profile="jetski")["cache"].root,
-                platform=f"{os.name}-{os.uname().machine if hasattr(os, 'uname') else 'native'}",
-            )
-            return location.root
+        resolved = _resolve_corpus_dir(candidate, cache_root)
+        if resolved is not None:
+            return resolved
     raise ArmoryError("Packaged corpus is not embedded; use --arsenal or install the complete release")
 
 

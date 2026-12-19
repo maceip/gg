@@ -657,7 +657,7 @@ class Registry:
             caps_by_project.setdefault(cap.project_id, []).append(cap)
 
         self.projects = {}
-        all_names = sorted(set(CATALOG_SPECS) | on_disk)
+        all_names = sorted(set(CATALOG_SPECS) | on_disk | set(self.unclassified))
         for name in all_names:
             present = name in on_disk
             project_caps = caps_by_project.get(name, [])
@@ -673,9 +673,15 @@ class Registry:
                         docs_path = None
                     upstream_url = packaged_meta.get("upstream") or spec.upstream
                     commit_sha = packaged_meta.get("commit")
-                    prerequisites = list(spec.prerequisites)
-                    raw_missing = packaged_meta.get("missing_prerequisites")
-                    missing_prereqs = list(raw_missing) if isinstance(raw_missing, list) else []
+                    raw_prereqs = packaged_meta.get("prerequisites")
+                    prerequisites = (
+                        [str(req) for req in raw_prereqs]
+                        if isinstance(raw_prereqs, list)
+                        else list(spec.prerequisites)
+                    )
+                    # Host readiness is always probed on the running machine,
+                    # never taken from the build host that froze the corpus.
+                    missing_prereqs = [req for req in prerequisites if shutil.which(req) is None]
                 else:
                     docs_path = self._find_doc(name) if present else None
                     upstream_url = (self._read_git_origin(name) if present else None) or spec.upstream

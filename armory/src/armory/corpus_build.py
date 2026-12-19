@@ -64,12 +64,23 @@ def build_snapshot(
     lock_path: Path | None = None,
     projects: dict[str, Any] | None = None,
     unclassified_projects: list[str] | None = None,
+    required: Iterable[str] = (),
 ) -> dict[str, Any]:
     """Write corpus-manifest.json and corpus.tar.gz from an explicit allowlist."""
     source = source.resolve()
-    destination.mkdir(parents=True, exist_ok=True)
     entries: list[dict[str, Any]] = []
     files = _iter_allowlisted(source, patterns)
+    if not files:
+        raise ArmoryError(
+            f"Corpus snapshot selected zero files from {source}; refusing to publish an empty snapshot"
+        )
+    selected = {rel for _, rel in files}
+    missing = [rel for rel in required if rel not in selected]
+    if missing:
+        raise ArmoryError(
+            "Corpus snapshot is missing required files: " + ", ".join(missing)
+        )
+    destination.mkdir(parents=True, exist_ok=True)
     for path, rel in files:
         data = path.read_bytes()
         entries.append({"path": rel, "size": len(data), "sha256": sha256_bytes(data), "source": "allowlist"})
@@ -126,7 +137,8 @@ def build_with_armory_defaults(
     registry = Registry(source)
     patterns = [
         "argus-validation-benchmarks/schemas/benchmark-v2.schema.json",
-        "argus-validation-benchmarks/benchmarks/*/src/benchmark.json",
+        "argus-validation-benchmarks/benchmarks/*/src/*",
+        "argus-validation-benchmarks/benchmarks/*/src/**/*",
         "argus-validation-benchmarks/benchmarks/threat-model/apps/*/ground-truth.json",
         "argus-validation-benchmarks/ranges/*/src/range.json",
         "ai-agent-attack-signatures/signatures/rules.json",
@@ -172,7 +184,7 @@ def build_with_armory_defaults(
             "docs": project.docs,
             "upstream": str(project.upstream) if project.upstream is not None else None,
             "commit": project.commit,
-            "missing_prerequisites": list(project.missing_prerequisites),
+            "prerequisites": list(project.prerequisites),
             "inventory": inventory,
         }
     return build_snapshot(
@@ -182,5 +194,6 @@ def build_with_armory_defaults(
         patterns=patterns,
         lock_path=lock_path,
         projects=projects,
-        unclassified_projects=[],
+        unclassified_projects=list(registry.unclassified),
+        required=[rel for rel, _kind in REQUIRED_FILES],
     )

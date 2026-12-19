@@ -179,11 +179,24 @@ def terminate_process_tree(process: subprocess.Popen[Any]) -> None:
                 process.kill()
             except OSError:
                 pass
+        _reap(process)
         return
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError, OSError, AttributeError):
         pass
+    _reap(process)
+
+
+def _reap(process: subprocess.Popen[Any]) -> None:
+    """Wait for a killed worker so it cannot linger as a zombie or orphan."""
+    try:
+        process.wait(timeout=5)
+    except (subprocess.TimeoutExpired, OSError, AttributeError):
+        try:
+            process.kill()
+        except OSError:
+            pass
 
 
 def close_process_pipes(process: subprocess.Popen[Any]) -> None:
