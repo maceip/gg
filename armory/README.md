@@ -121,6 +121,14 @@ lazy, and bounded:
 - See `docs/JETSKI-INTEGRATION.md`, `docs/PACKAGING.md`, and `release/README.md`
   for the consumer contract, process/state layout, signing, and release
   composition.
+- Global definitions are not grants: the consumer projects a scoped per-agent
+  view (workspace roots, tool enablement/visibility, trust, principal, action
+  policy) and applies the same predicate at discovery and invocation. Parent to
+  child propagation uses explicit `inherit` / `none` / `override`; remote swarm
+  members resolve local configuration and never receive manager state or
+  secrets over the board. Skills are instructional metadata, not tool grants.
+  The recovered Antigravity evidence and normative rules are in
+  `armorment.md` sections 2.4 and 6.5 and `docs/JETSKI-INTEGRATION.md`.
 
 ## Code Mode QuickJS SDK
 

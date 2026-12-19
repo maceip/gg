@@ -88,6 +88,28 @@ Current stage 13 also serializes same-turn tools and has mutable shared workspac
 
 Supporting **600 logical agents issuing requests, awaiting results without polling, receiving fair admission and cancelling promptly** is the design objective. It is not an unsupported claim that an unspecified host can execute 600 CPU-intensive scans or QuickJS scripts simultaneously. Heavy concurrency is explicitly bounded by host resource budgets.
 
+### 2.4 Recovered Antigravity skill and MCP policy flow
+
+Follow-up read-only research into the recovered product and private archive clarified how global MCP and skills reach orchestrating swarms. Evidence is from the archived Antigravity 2.32.1 disassembly/symbols and the 2.41.1 orchestration trace; the archive has no 2.41.3 artifact, so 2.41.3-specific claims remain separate from this recovered evidence.
+
+Recovered behavior:
+
+- **MCP is process-scoped, not fleet-global.** A startup-created `McpManager` is attached to the running `CascadeManager` and shared by agents in that process. It is not an OS-wide, user-wide, or multi-host singleton; custom/SDK contexts can create alternate managers. Remote swarm members do not receive the manager over the board; they resolve local configuration.
+- **Global means definition scope, not unrestricted access.** `McpServerSpec` carries an explicit `is_global` marker and `config_path`; global/user plugins can carry both MCP servers and skills. Workspace skills use `<workspace>/.agents/skills/<name>/SKILL.md` with `.agents/skills.json`. Enterprise policy uses `admin_settings.json` (`mcpEnabled`, `mcpAllowlist`, MCP settings/overrides, plugin/marketplace switches, plugin kill switches).
+- **Agents see a scoped projection, not the raw manager.** `McpManager.ScopedAccessorFor` filters specs through admin enablement/allowlist/server overrides; `ScopedAccessor` resolves specs, merges allowed specs, and applies `IsToolEnabled`. Server/tool enable/disable lists, lazy/eager loading, prompt omission, visibility, strict argument validation, and permissions further narrow exposure. A connected server does not mean a given agent can see or call its tools.
+- **Workspace roots and agent/conversation identity travel separately.** `AddWorkspaceRoots` is shared by manager and scoped accessors; MCP calls carry parent/root conversation, agent name, artifact paths, and workspace paths. Whether an external MCP subprocess honors roots or is OS-sandboxed was not established.
+- **Skills are discovered as a merged scoped set, then narrowed for runtime.** Discovery combines global/personal, plugin, and workspace scopes with shadowing; `SkillsConfig` carries builtin names, exclusions, inherit-user, preload names, and explicit paths. `narrowSkillsForRuntime` filters the active set. Skills are principally instructional metadata; a skill role or name is not itself a tool grant. A compiled schema exposes `Skill.allowed_tools`, but its enforcement path was not traced.
+- **Children get explicit inheritance modes, not blanket inheritance.** Teamwork/generic subagents inherit and fold parent subagent Cascade config plus selected overrides; native-swarm workers additionally rebuild tool/skill/browser-server config (`workerBuiltinSkills`, `workerBrowserServers`, `workerItem`/`ensureToolItems`). Recovered schemas show `subagentMcpConfig`, `SubagentSkillsConfig` (`inherit_config` / `none_config` / `override_config`), and `DefineSubagent.tool_names`. Dynamic-workflow parent MCP/skill inheritance is not proven. Remote workers receive mission text and construct their own local engine and five built-ins in the handwritten trees; no recovered board protocol transfers global definitions, credentials, or skills.
+- **Permission and customization trust are separate gates.** Workspace trust gated onboarding, plugin trust/restriction, MCP enable/allowlist/scoping, MCP tool visibility/enablement, and action permissions all narrow execution. Exact precedence between all these policy layers was not fully decoded. The current handwritten `orchestrator` and `13-reconstituted` implement none of this; their `McpEnabled`/`McpAllowlist` struct is inert, local subagents are metadata records, and `PolicyGuardian` has no MCP branch (unknown tools take the permissive non-shell path).
+
+Implications for Armory:
+
+1. Keep capability/skill **definitions** globally cataloged and immutable, but compute an **effective policy projection per agent/workspace/turn**; never treat global catalog presence as access.
+2. Keep four scopes distinct: definition scope (global/personal/plugin/workspace), runtime scope (workspace roots + conversation/agent), action authorization (receipts/permissions), and transport scope (shared broker/session pool).
+3. Model child inheritance explicitly with `inherit` / `none` / `override` for MCP servers and skills, plus explicit per-agent tool allowlists. Do not propagate an orchestrator's full tool set. Remote members resolve local configuration; do not assume board-carried credentials or definitions.
+4. Treat skills as instructional/schema metadata that suggests capabilities. Tool authorization remains a separate predicate: admin/allowlist gate, server enabled/visible, tool enabled in scope, workspace trust, principal allowed, and policy approved.
+5. Apply the same predicate at discovery and invocation; reject unknown/unclassified tools by default rather than falling through to a permissive "non-shell" rule.
+
 ## 3. Target architecture
 
 ### 3.1 One artifact, bounded process topology
@@ -336,6 +358,39 @@ The consumer must:
 
 The current stage 13 `run_command` uses a shell and captures unbounded output (`13-reconstituted/cortex/tools/tools.go:223-262`); it must **not** be repurposed as this integration. The consumer's missing lifecycle, MCP client and descriptor registry are separately owned work. This document does not imply modifying or cleaning the entire messy jet-ski repository.
 
+### 6.5 Global definitions, scoped access, and agent inheritance
+
+The shape of the boundary follows the recovered Antigravity model:
+
+```text
+Global definitions (one immutable catalog/pack set)
+  capability/skill manifests, MCP server specs, tool schemas, policy metadata
+                    │
+                    ▼
+Admin + workspace trust + allowlist + plugin enablement gates
+                    │
+                    ▼
+Per-agent effective scope (conversation/tree, workspace roots, risk class)
+  - ScopedAccessor-like view of servers/tools/skills
+  - explicit inherit / none / override from parent
+  - explicit per-agent tool list where defined
+                    │
+                    ▼
+Discovery (tools/list) and invocation both evaluate the same predicate:
+  enabled ∧ allowlisted ∧ visible ∧ tool-enabled-in-scope
+  ∧ workspace-trusted ∧ principal-allowed ∧ policy-approved
+```
+
+Rules:
+
+- **Definitions are global; grants are local.** A skill or MCP server may be installed once and cataloged for all agents, but an agent sees only its scoped projection. No agent receives an unfiltered manager view.
+- **Do not conflate scopes.** Global/personal/plugin/workspace definition scope is independent of workspace roots, conversation identity, MCP transport session, and action-permission receipts.
+- **Skill ≠ grant.** A skill provides instructions, trigger language, examples, and typed schemas. Its referenced capabilities remain subject to the full policy predicate. `allowed_tools`-style hints are advisory unless the consumer enforces them.
+- **Explicit child inheritance.** Orchestrator-to-subagent propagation uses `inherit`, `none`, or `override` for skills/MCP config, plus optional explicit tool names. Native-swarm/teamwork curation may further narrow. Dynamic-workflow and remote-member inheritance must be explicitly specified rather than assumed.
+- **Remote members are local-first.** A remote member resolves its own local configuration, credentials, and policy; the swarm board carries mission/role coordination, not MCP managers, global skill definitions, or secrets.
+- **Same predicate at both ends.** `tools/list` discovery and `tools/call` invocation evaluate the same admission/visibility/trust/principal/policy checks. An unknown or unclassified tool is denied by default, never admitted by a permissive generic branch.
+- **Trust and permissions are layered.** Workspace trust, plugin trust, admin allowlist, server/tool enablement, prompt visibility/lazy loading, and action approval are separate controls. A test/implementation must not collapse them into one boolean.
+
 ## 7. Engineering requirements
 
 The following requirements are the initial implementable baseline. “Support” means shipped native behavior within the declared platform matrix; it does not imply every logical request executes simultaneously.
@@ -410,6 +465,21 @@ The following requirements are the initial implementable baseline. “Support”
 - **JET-003 — No repository coupling:** Armory does not import jet-ski recovered/internal packages or run its harness/disassembly/reconstitution. This plan creates no files under `../jet-ski`.
 - **JET-004 — Versioned discovery and policy:** Immutable tool descriptors, pinned generations, request-review classes, trusted workspace/principal routing, idempotency, cancellation and bounded shutdown are mandatory consumer obligations.
 - **JET-005 — Reconstitution containment:** A future stage-13/orchestrator client uses the official Go MCP SDK and a bounded manager/provider seam, not hand-rolled JSON-RPC, an assumed `CallMcpTool` RPC or `run_command` proxy. The existing permissive unknown-tool policy must not automatically admit Armory actions.
+- **JET-006 — Global definition, local projection:** Armory publishes immutable capability/skill definitions once; the consumer scopes each agent/workspace/turn to an explicit view. Global catalog presence is never treated as an access grant.
+- **JET-007 — Explicit child inheritance:** Parent-to-subagent propagation uses explicit `inherit` / `none` / `override` for skills and MCP configuration plus optional explicit tool lists; do not copy the orchestrator's full tool surface by default. Native-swarm, teamwork, dynamic-workflow, and remote-member behavior are specified separately.
+- **JET-008 — Remote members resolve locally:** Remote swarm members load local MCP/skill configuration, credentials, and policy; the swarm board does not carry global definitions or secrets.
+- **JET-009 — Skill is not a grant:** A skill or its `allowed_tools` hint never bypasses tool enablement, workspace trust, principal scope, or approval policy. Discovery and invocation use the same admission predicate.
+
+### Skill and policy flow
+
+- **SKILL-001 — Declarative manifest:** A drop-in skill is an allowlisted manifest (id/version, description, trigger/when-to-use text, examples, input schema, secrets references, declarative binding, limits) with optional documentation. No arbitrary code runs by default.
+- **SKILL-002 — Approved scopes only:** Load skills from packaged/global/personal/plugin scopes and, only for trusted workspaces, workspace scope. Reject duplicates, schema errors, unsafe paths, and unauthorized binding types at load; preserve shadowing/precedence explicitly.
+- **SKILL-003 — Secrets by reference:** Skill manifests reference credentials (environment/keychain names); secrets are resolved at execution time and never appear in manifests, prompts, tool schemas, results, or logs.
+- **SKILL-004 — Generation and reload:** A skill load/update produces an immutable catalog generation. Consumers discover once per generation and receive a one-time `tools/list` change notification; no per-agent polling.
+- **SKILL-005 — Policy-bound execution:** Telephony and other network skills declare risk, target kind, and authorization requirements (for example a `phone_number` target bound to an exact number) and are subject to rate/spend limits and external egress containment where applicable.
+- **POLICY-001 — Layered gates:** Enforce admin enablement/allowlist, plugin/skill trust, workspace trust, server/tool enablement and visibility, per-agent scope, and action approval as separate controls.
+- **POLICY-002 — Same discovery/invocation predicate:** Compute the effective policy once per agent/turn and apply the identical predicate to `tools/list` and `tools/call`; unknown/unclassified tools deny by default.
+- **POLICY-003 — Permission scope propagation:** Document exactly which permission grants, workspace roots, and skill selections flow to children (inherit/none/override) and which remain conversation-local; never infer blanket inheritance.
 
 ## 8. Engineering implementation plan
 
@@ -500,7 +570,7 @@ The following stages are source/build/release engineering, not testing or verifi
 
 ### Stage F — jet-ski binding and high-fanout adapter specifications
 
-**Requirements:** JET-001–005, SCALE-001–006, SCALE-009–010, DORM-001–004.
+**Requirements:** JET-001–009, POLICY-001–003, SCALE-001–006, SCALE-009–010, DORM-001–004.
 
 **Armory deliverable:** a language-neutral reference contract and bounded deployment/provider behavior. Consumer-side work is enumerated for jet-ski, not performed by editing its repository.
 
@@ -508,9 +578,11 @@ The following stages are source/build/release engineering, not testing or verifi
 2. Define the consumer supervisor's workspace/root-set/shard pool keys, multiplexed request-ID tables, bounded per-class admission and stable job principal/partition routing.
 3. Specify immutable discovered-schema generation, same-generation barrier across brokers, atomic tool registry replacement and per-turn version pinning.
 4. Specify explicit per-tool policy/approval and sensitive-result redaction; MCP-capable native Antigravity policy is not replaced with the reconstituted unknown-tool allow path.
-5. For `13-reconstituted`/`orchestrator`, use official Go MCP SDK connectors/sessions and add the missing schema-aware tool registry, workspace trust, request policy and graceful server/child lifecycle. Preserve per-conversation serialization and separate logical workspace contexts rather than a mutable global registry workspace.
-6. Use the recovered sixteen-child invocation batches as logical fan-out input, but keep current 128-agent-per-hub caps and partition additional logical agents (for example, eight approximately 75-agent partitions for 600). Never convert these counts directly into Armory processes.
-7. Define launch/refresh/disconnect semantics where new generations drain or explicitly cancel old requests, no late result crosses a generation boundary, and every exit reaps the complete tree.
+5. Specify the global-definition/local-projection model: admin enablement, allowlist, plugin/skill trust, workspace trust, server/tool enablement and visibility, per-agent scope, and action approval as separate gates; apply the same predicate at `tools/list` and `tools/call`.
+6. Define explicit parent-to-child inheritance (`inherit` / `none` / `override`, optional tool lists) for MCP servers and skills across teamwork/subagents, native swarm, dynamic workflows, and remote members; remote members resolve local configuration and never receive manager state or secrets over the board.
+7. For `13-reconstituted`/`orchestrator`, use official Go MCP SDK connectors/sessions and add the missing schema-aware tool registry, workspace trust, request policy and graceful server/child lifecycle. Preserve per-conversation serialization and separate logical workspace contexts rather than a mutable global registry workspace.
+8. Use the recovered sixteen-child invocation batches as logical fan-out input, but keep current 128-agent-per-hub caps and partition additional logical agents (for example, eight approximately 75-agent partitions for 600). Never convert these counts directly into Armory processes.
+9. Define launch/refresh/disconnect semantics where new generations drain or explicitly cancel old requests, no late result crosses a generation boundary, and every exit reaps the complete tree.
 
 **Outputs:** standardized native-binding contract, bounded supervisor design, stage-13 implementation requirements and orchestrator-partition mapping.
 
@@ -560,6 +632,8 @@ The first usable boundary is the existing native Antigravity MCP manager/connect
 - Live scanning, target acquisition, templates, C2, tunnels or persistent implants.
 - Automatic downloads, auto-updates, startup services, auto-index updates or background activity.
 - Tests, verification methodology, test cases, benchmark plans or acceptance-test phases (intentionally deferred).
+- A fleet-global MCP manager or shared credential/skill store across machines; global means catalog/installation scope, with per-agent/workspace scoped views and local-first remote members.
+- Unrestricted skill-to-tool grants; a skill manifest or `allowed_tools` hint is never an authorization bypass.
 
 ## 11. Design completion boundary
 

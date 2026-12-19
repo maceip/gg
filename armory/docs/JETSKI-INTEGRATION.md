@@ -84,6 +84,45 @@ cancellation, and target engagement should default to request-review in the
 consumer's policy layer and must not inherit any permissive "non-shell tool"
 fallback.
 
+## Global definitions, scoped access, and child inheritance
+
+The recovered Antigravity design separates definition scope from access scope:
+
+- **Global/personal/plugin/workspace definitions** (MCP server specs, skills,
+  manifests) are discovered centrally.
+- **Admin and trust gates** (MCP enablement/allowlist/overrides, plugin and
+  workspace trust) narrow the candidate set.
+- **Per-agent scoped views** (analogous to `ScopedAccessor`) apply workspace
+  roots, conversation identity, server/tool enablement and visibility, risk
+  class, and action policy. Agents do not receive the unfiltered manager.
+
+Armory's side of that contract:
+
+- Publish immutable capability/skill definitions once per catalog generation.
+- Expose skill/capability metadata (`description`, `when_to_use`, `examples`,
+  `input_schema`, risk, target kind) for scoped discovery; do not treat catalog
+  presence as authorization.
+- Apply the same predicate at discovery and invocation:
+  `enabled ∧ allowlisted ∧ visible ∧ tool-enabled-in-scope ∧ workspace-trusted ∧ principal-allowed ∧ policy-approved`.
+- Deny unknown or unclassified tools by default. A skill or `allowed_tools` hint
+  never bypasses policy.
+- Treat a skill as instructional metadata plus a declared binding/schema; it is
+  not a tool grant.
+
+Parent-to-child propagation must be explicit:
+
+| Scope | Rule |
+|---|---|
+| Teamwork / generic subagent | Inherit parent subagent config only where the consumer explicitly chooses; apply agent overrides; optional explicit tool list. |
+| Native swarm worker | Rebuild/narrow worker tools, builtin skills, and browser servers from inherited config; never copy the coordinator's entire tool surface. |
+| Dynamic workflow agent | Resolve its own agent item/spec; do not assume parent MCP/skill inheritance. |
+| Remote swarm member | Resolve local MCP/skill config, credentials, and policy. The board carries mission/role coordination, not MCP managers, skill definitions, or secrets. |
+
+Use `inherit` / `none` / `override` for skills and MCP config where the consumer
+supports it, and document exactly which permission grants and workspace roots
+flow to children. Workspace roots, conversation identity, MCP transport
+session and action-permission receipts remain separate scopes.
+
 ## High fan-out
 
 - Do not start one Armory process or MCP session per logical agent.
