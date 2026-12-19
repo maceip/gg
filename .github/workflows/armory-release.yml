@@ -1,0 +1,118 @@
+name: armory-release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "armory-v*"
+  pull_request:
+    paths:
+      - "armory/**"
+      - ".github/workflows/armory-release.yml"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: macos-arm64
+            platform: macos
+            architecture: arm64
+            minimum_os: "15"
+            artifact: armory-mcp
+          - os: windows-latest
+            target: windows-x64
+            platform: windows
+            architecture: x64
+            minimum_os: "11"
+            artifact: armory-mcp.exe
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
+      MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+      NOTARY_PROFILE: ${{ secrets.NOTARY_PROFILE }}
+      WINDOWS_CERTIFICATE_PFX: ${{ secrets.WINDOWS_CERTIFICATE_PFX }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      WINDOWS_CERT_SHA1: ${{ secrets.WINDOWS_CERT_SHA1 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies and build tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "armory[test]"
+          pip install "pyinstaller>=6.22,<7"
+
+      - name: Stage pinned corpus inputs from arsenal.lock.json
+        run: python armory/release/stage_corpus.py --lock arsenal.lock.json --destination .ci-staged/corpus-src
+
+      - name: Run armory test suite against staged corpus
+        shell: bash
+        run: |
+          set -e
+          cd armory
+          ARMORY_ARSENAL="${{ github.workspace }}/.ci-staged/corpus-src" pytest -q -W error
+
+      - name: Build offline corpus snapshot
+        run: |
+          armory corpus --source .ci-staged/corpus-src --destination .ci-staged/corpus --snapshot-id "ci-${{ github.sha }}" --lock arsenal.lock.json
+
+      - name: Build native artifact
+        run: python armory/release/build.py --target ${{ matrix.target }} --corpus .ci-staged/corpus --out .ci-staged/dist
+
+      - name: Sign and notarize (macOS)
+        if: matrix.platform == 'macos' && env.APPLE_CERTIFICATE_P12 != ''
+        shell: bash
+        run: |
+          set -e
+          echo "$APPLE_CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$APPLE_KEYCHAIN_PASSWORD" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "$APPLE_KEYCHAIN_PASSWORD" build.keychain
+          security import "$RUNNER_TEMP/cert.p12" -k build.keychain -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -k "$APPLE_KEYCHAIN_PASSWORD" build.keychain
+          python armory/release/sign.py ".ci-staged/dist/${{ matrix.artifact }}" \
+            --macos-identity "$MACOS_SIGNING_IDENTITY" --notary-profile "$NOTARY_PROFILE"
+
+      - name: Sign (Windows)
+        if: matrix.platform == 'windows' && env.WINDOWS_CERTIFICATE_PFX != ''
+        shell: pwsh
+        run: |
+          $bytes = [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_PFX)
+          $pfxPath = Join-Path $env:RUNNER_TEMP "cert.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, $bytes)
+          Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force) | Out-Null
+          python armory/release/sign.py ".ci-staged/dist/${{ matrix.artifact }}" --signtool-arg /sha1 --signtool-arg "$env:WINDOWS_CERT_SHA1"
+
+      - name: Smoke and dormancy verification
+        run: python armory/release/smoke.py ".ci-staged/dist/${{ matrix.artifact }}"
+
+      - name: Compose release record, SBOM and checksums
+        shell: bash
+        run: |
+          set -e
+          ARGS=(--platform "${{ matrix.platform }}" --architecture "${{ matrix.architecture }}" --minimum-os "${{ matrix.minimum_os }}")
+          if [ "${{ matrix.platform }}" = "macos" ] && [ -n "$APPLE_CERTIFICATE_P12" ]; then
+            ARGS+=(--signed --signing-detail "Developer ID + hardened runtime + notarized + stapled")
+          fi
+          if [ "${{ matrix.platform }}" = "windows" ] && [ -n "$WINDOWS_CERTIFICATE_PFX" ]; then
+            ARGS+=(--signed --signing-detail "Authenticode + trusted timestamp")
+          fi
+          python armory/release/compose.py ".ci-staged/dist/${{ matrix.artifact }}" \
+            --corpus .ci-staged/corpus --out .ci-staged/release "${ARGS[@]}"
+          cp armory/release/THIRD-PARTY-NOTICES.md .ci-staged/release/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: armory-${{ matrix.target }}
+          path: .ci-staged/release/

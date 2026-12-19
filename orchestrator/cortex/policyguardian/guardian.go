@@ -110,15 +110,21 @@ func (g *Guardian) Check(ctx context.Context, action map[string]any) GuardVerdic
 	}
 
 	var fp fastpath.Verdict
-	switch tool {
-	case "run_command", "execute", "terminal":
+	switch {
+	case tool == "run_command" || tool == "execute" || tool == "terminal":
 		command := argString(args, "command")
 		if command == "" {
 			command = fmt.Sprint(args)
 		}
 		fp = g.Fastpath.VetCommand(command)
-	case "write_file", "create_file", "edit_file", "file_write":
+	case tool == "write_file" || tool == "create_file" || tool == "edit_file" || tool == "file_write":
 		fp = g.Fastpath.VetFileWrite(argString(args, "path"), argString(args, "content"))
+	case isMCPAction(action):
+		// External MCP tools (e.g. the Armory broker) never take the
+		// permissive "non-shell tool" routine path: they default to
+		// request-review and escalate to the judge.
+		fp = fastpath.Verdict{Allowed: true, Routine: false, Escalate: true,
+			Reason: "mcp tool requires request review", Category: "F"}
 	default:
 		fp = fastpath.Verdict{Allowed: true, Routine: tool == "" || ROUTINE[tool],
 			Reason: "non-shell tool"}
@@ -153,6 +159,18 @@ func (g *Guardian) Check(ctx context.Context, action map[string]any) GuardVerdic
 
 	return GuardVerdict{Allowed: true, Severity: baseSeverity, Routine: fp.Routine,
 		Reason: orDefault(fp.Reason, "routine"), RiskSignal: fp.Category}
+}
+
+// isMCPAction reports whether the engine marked this action as an external
+// MCP broker tool (registered with tools.Descriptor.MCP).
+func isMCPAction(action map[string]any) bool {
+	if action == nil {
+		return false
+	}
+	if v, ok := action["mcp"].(bool); ok {
+		return v
+	}
+	return false
 }
 
 func argString(args map[string]any, key string) string {

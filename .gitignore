@@ -4,5 +4,6 @@
 !/orchestrator/
 !/06-reports/
 !/docs/
+!/.github/
 .DS_Store
 .zcode/

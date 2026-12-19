@@ -61,11 +61,35 @@ shipped Antigravity.
 
 ## Stage 13 / orchestrator
 
-The hand-written `13-reconstituted` and `orchestrator` Go trees do not have a
-wired MCP client yet. Their future adapter should use the official Go MCP SDK
-command transport/session, not hand-rolled JSON-RPC or a `run_command` shell
-proxy. The tool registry must carry descriptors (name, description, JSON
-schema) rather than names alone.
+The monorepo `orchestrator` (the tracked copy of the reconstituted engine) has
+an MCP client at `cortex/mcpclient`: it uses the official Go MCP SDK
+(`github.com/modelcontextprotocol/go-sdk/mcp`) with `CommandTransport` and a
+snapshotted `tools/list`, never hand-rolled JSON-RPC or a `run_command` shell
+proxy. The registry stores tool descriptors (name, description, input schema);
+engine prompts render the description and the PolicyGuardian treats MCP tools
+as request-review (they escalate to the judge instead of taking the permissive
+"non-shell tool" path).
+
+Wiring in `jetskictl serve` is explicit opt-in:
+
+```bash
+jetskictl serve --mcp-armory /abs/path/armory-mcp \
+  [--mcp-principal jetski] [--admin-settings admin_settings.json]
+```
+
+- With no `--mcp-armory`, the broker is never started.
+- `--admin-settings` `mcpControls.mcpEnabled=false` disables registration;
+  `mcpControls.mcpAllowlist` narrows which tools are registered. Entries may
+  name a tool (`armory_catalog_search`), a server-qualified tool
+  (`armory/armory_catalog_search`), or the server (`armory`).
+- Disallowed tools are omitted at registration and re-checked at call time.
+- The child gets a minimal environment (PATH/HOME/TMP/TEMP/SYSTEMROOT/...) plus
+  an explicit delta; gateway/board/cloud credentials are not inherited.
+- Trusted identity travels in `_meta` (`armory_workspace_id`,
+  `armory_principal_id`), never as model-supplied arguments.
+
+Also note: `13-reconstituted` is the read-only reverse-engineering archive; the
+monorepo `orchestrator` is where the integration lives.
 
 ## Trusted identity and policy
 

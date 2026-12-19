@@ -20,6 +20,14 @@ Python, package manager, sibling checkout, or `.git` directory at runtime.
 Universal cross-OS binaries are not claimed: native Python extensions require
 separate per-platform builds. Intel macOS is a separate later artifact.
 
+The frozen executable defaults to the packaged (`jetski`) profile, so
+`armory-mcp stdio` starts the embedded-corpus broker with no flags. The
+one-file bootstrapper extracts its runtime into the platform temporary
+directory (`%TEMP%`, `$TMPDIR`) on launch; that is freezer behavior, not Armory
+state, and is removed on exit. The MCP stdio transport runs on duplicated
+stdin/stdout descriptors so its teardown does not close the interpreter's own
+stdout.
+
 ## Process tree
 
 ```
