@@ -27,6 +27,17 @@ SAFE_GIT_CONFIG: tuple[str, ...] = (
 
 
 def _git_env() -> dict[str, str]:
+    if os.name == "nt":
+        path = os.environ.get("PATH", "")
+        env = {
+            "PATH": path,
+            "GIT_TERMINAL_PROMPT": "0",
+        }
+        if "USERPROFILE" in os.environ:
+            env["USERPROFILE"] = os.environ["USERPROFILE"]
+        if "SYSTEMROOT" in os.environ:
+            env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+        return env
     return {
         "PATH": "/usr/bin:/bin:/opt/homebrew/bin",
         "HOME": os.environ.get("HOME", ""),

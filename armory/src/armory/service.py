@@ -2,14 +2,19 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from pathlib import Path
+import threading
 from typing import Any
+
+import tempfile
 
 from . import docs_manifest
 from .errors import ArmoryError
 from .jobs import Jobs
 from .policy import Policy
 from .registry import Registry
+from .scheduler import AdmissionManager, ScaleProfile
 from .sandbox import SDK_DECLARATIONS, Sandbox
 from .storage import Store
 
@@ -32,20 +37,242 @@ def _require_key(data: dict[str, Any], key: str, binding: str) -> Any:
 class Service:
     def __init__(
         self,
-        arsenal: Path,
+        arsenal: Path | None = None,
         *,
         data_dir: Path | None = None,
         strict: bool = False,
         max_concurrent_executions: int = 4,
+        lazy: bool = False,
+        profile: str = "development",
+        admission: AdmissionManager | None = None,
+        scale_profile: str | None = None,
+        arsenal_loader: Any = None,
+        cleanup_state_root: bool = False,
     ):
-        self.arsenal = arsenal
-        self.registry = Registry(arsenal, strict=strict)
-        state_root = data_dir if data_dir is not None else (arsenal / "armory" / ".data")
-        self.store = Store(state_root)
-        self.policy = Policy(self.store)
-        self.jobs = Jobs(self.store, self.policy, self.registry, state_root / "workspaces")
+        self._arsenal_loader = arsenal_loader
+        self._arsenal: Path | None = None if arsenal_loader is not None else arsenal
+        self.profile = profile
+        self.lazy = lazy
+        self._strict = strict
+        self._cleanup_state_root = cleanup_state_root
+        self.scale_profile = ScaleProfile.from_name(scale_profile)
+        self._registry: Registry | None = None if lazy else Registry(
+            self._require_arsenal(), strict=strict
+        )
+        self._job_futures: dict[str, list[tuple[asyncio.AbstractEventLoop, asyncio.Future]]] = {}
+        self._job_waiters_lock = threading.RLock()
+        self._state_root: Path | None = (
+            data_dir
+            if data_dir is not None
+            else (None if lazy and profile == "jetski" else self._require_arsenal() / "armory" / ".data")
+        )
+        self._lazy_lock = threading.RLock()
+        self.admission = admission or AdmissionManager.from_profile(self.scale_profile)
+        self._store: Store | None = None
+        self._policy: Policy | None = None
+        self._jobs: Jobs | None = None
         self.sandbox = Sandbox()
         self._exec_semaphore = asyncio.Semaphore(max(1, max_concurrent_executions))
+        self._activity_lock = threading.Lock()
+        self._active_requests = 0
+        self._request_count = 0
+        self._activity_callback: Any = None
+        if not lazy:
+            self._activate_state()
+
+    def _require_arsenal(self) -> Path:
+        if self._arsenal is None:
+            if self._arsenal_loader is None:
+                raise ArmoryError("Armory resource root is not available")
+            self._arsenal = Path(self._arsenal_loader()).resolve()
+        return self._arsenal
+
+    def set_arsenal_loader(self, loader: Any) -> None:
+        with self._lazy_lock:
+            if self._registry is None:
+                self._arsenal_loader = loader
+
+    @property
+    def arsenal(self) -> Path:
+        return self._require_arsenal()
+
+    @property
+    def registry(self) -> Registry:
+        if self._registry is None:
+            self._registry = Registry(self._require_arsenal(), strict=self._strict)
+        return self._registry
+
+    @property
+    def state_root(self) -> Path:
+        if self._state_root is None:
+            return self._resolve_state_root()
+        return self._state_root
+
+    def _resolve_state_root(self) -> Path:
+        with self._lazy_lock:
+            if self._state_root is None:
+                self._state_root = Path(tempfile.mkdtemp(prefix="armory-jetski-"))
+                self._cleanup_state_root = True
+            return self._state_root
+
+    @property
+    def store(self) -> Store:
+        if self._store is None:
+            self._activate_state()
+        assert self._store is not None
+        return self._store
+
+    @property
+    def policy(self) -> Policy:
+        return self._activate_state()[0]
+
+    @property
+    def jobs(self) -> Jobs:
+        return self._activate_state()[1]
+
+    @property
+    def state_initialized(self) -> bool:
+        return self._store is not None
+
+    @staticmethod
+    def identity_parts(owner: str) -> tuple[str | None, str | None]:
+        if not isinstance(owner, str):
+            return None, None
+        if owner.startswith("ws:") and "|principal:" in owner:
+            workspace, principal = owner[3:].split("|principal:", 1)
+            return workspace or None, principal or None
+        if owner.startswith("principal:"):
+            return None, owner[len("principal:") :] or None
+        return None, None
+
+    def _notify_job_state(self, job_id: str, _event: str) -> None:
+        with self._job_waiters_lock:
+            waiters = list(self._job_futures.get(job_id, ()))
+        for loop, future in waiters:
+            def wake(fut: asyncio.Future = future) -> None:
+                if not fut.done():
+                    try:
+                        fut.set_result(True)
+                    except RuntimeError:
+                        pass
+
+            try:
+                loop.call_soon_threadsafe(wake)
+            except RuntimeError:
+                continue
+
+    async def wait_for_job(
+        self,
+        owner: str,
+        job_id: str,
+        *,
+        timeout: float | None = None,
+        on_state: Any = None,
+    ) -> dict[str, Any]:
+        jobs = self.jobs
+        loop = asyncio.get_running_loop()
+        deadline = None if timeout is None else loop.time() + max(0.0, timeout)
+        future: asyncio.Future = loop.create_future()
+        entry = (loop, future)
+        with self._job_waiters_lock:
+            self._job_futures.setdefault(job_id, []).append(entry)
+        try:
+            while True:
+                record = jobs.get(owner, job_id)
+                if on_state is not None:
+                    try:
+                        maybe = on_state(record)
+                        if asyncio.iscoroutine(maybe):
+                            await maybe
+                    except Exception:
+                        pass
+                if record["status"] in {"succeeded", "failed", "cancelled"}:
+                    return record
+                if future.done():
+                    old_entry = entry
+                    future = loop.create_future()
+                    entry = (loop, future)
+                    with self._job_waiters_lock:
+                        entries = self._job_futures.setdefault(job_id, [])
+                        entries[:] = [(lp, fut) for lp, fut in entries if (lp, fut) != old_entry]
+                        entries.append(entry)
+                if deadline is None:
+                    await future
+                else:
+                    remaining = deadline - loop.time()
+                    if remaining <= 0:
+                        return jobs.get(owner, job_id)
+                    await asyncio.wait_for(asyncio.shield(future), timeout=remaining)
+        except asyncio.TimeoutError:
+            return jobs.get(owner, job_id)
+        except asyncio.CancelledError:
+            try:
+                jobs.cancel(owner, job_id)
+            except Exception:
+                pass
+            raise
+        finally:
+            with self._job_waiters_lock:
+                entries = self._job_futures.get(job_id)
+                if entries is not None:
+                    entries[:] = [(lp, fut) for lp, fut in entries if (lp, fut) != entry]
+                    if not entries:
+                        self._job_futures.pop(job_id, None)
+
+    def _activate_state(self) -> tuple[Policy, Jobs]:
+        with self._lazy_lock:
+            if self._store is None:
+                state_root = self._resolve_state_root()
+                self._store = Store(state_root)
+                self._store.add_listener(self._notify_job_state)
+                self._policy = Policy(self._store)
+                self._jobs = Jobs(
+                    self._store,
+                    self._policy,
+                    self.registry,
+                    state_root / "workspaces",
+                    process_workers=self.profile == "jetski",
+                    max_workers=self.scale_profile.adapter_lanes,
+                    max_queue=self.scale_profile.job_queue,
+                    principal_limit=self.scale_profile.principal_heavy_limit,
+                )
+            assert self._policy is not None and self._jobs is not None
+            return self._policy, self._jobs
+
+    def set_activity_callback(self, callback: Any) -> None:
+        with self._activity_lock:
+            self._activity_callback = callback
+
+    def begin_activity(self) -> None:
+        with self._activity_lock:
+            self._active_requests += 1
+            self._request_count += 1
+        self._notify_activity()
+
+    def end_activity(self) -> None:
+        with self._activity_lock:
+            self._active_requests = max(0, self._active_requests - 1)
+        self._notify_activity()
+
+    def activity_snapshot(self) -> tuple[int, int]:
+        with self._activity_lock:
+            return self._active_requests, self._request_count
+
+    def _notify_activity(self) -> None:
+        with self._activity_lock:
+            callback = self._activity_callback
+            active, total = self._active_requests, self._request_count
+        if callback is not None:
+            try:
+                callback(active, total)
+            except Exception:
+                pass
+
+    @asynccontextmanager
+    async def admit(self, owner: str, tool_name: str):
+        lane = self.admission.classify(tool_name)
+        async with self.admission.gate(lane).slot(owner):
+            yield
 
     def bindings(self, owner: str) -> dict:
         def catalog_search(data: Any) -> dict[str, Any]:
@@ -151,7 +378,7 @@ class Service:
             args = _require_key(payload, "args", "capabilities.call")
             if not isinstance(capability, str):
                 raise ArmoryError("capabilities.call 'capability' must be a string")
-            return self.jobs.submit(owner, capability, args)
+            return self.jobs.submit(owner, capability, args, principal=owner)
 
         def jobs_get(data: Any) -> dict[str, Any]:
             payload = _require_mapping(data, "jobs.get", frozenset({"job_id"}))
@@ -196,6 +423,8 @@ class Service:
             run = await asyncio.to_thread(self.sandbox.run, code, self.bindings(owner))
         if sdk:
             run["sdk_declarations"] = SDK_DECLARATIONS
+        # Code Mode is an active operation; only here is it acceptable to
+        # activate ephemeral state for its audit boundary.
         self.store.audit(owner, "code.executed", {"ok": run["ok"], "operations": run["operations"]})
         return run
 
@@ -242,5 +471,29 @@ class Service:
         }
 
     async def close(self) -> None:
-        self.jobs.close()
-        self.store.close()
+        with self._job_waiters_lock:
+            for entries in self._job_futures.values():
+                for loop, future in entries:
+                    def wake(fut: asyncio.Future = future) -> None:
+                        if not fut.done():
+                            try:
+                                fut.set_result(True)
+                            except RuntimeError:
+                                pass
+
+                    try:
+                        loop.call_soon_threadsafe(wake)
+                    except RuntimeError:
+                        pass
+            self._job_futures.clear()
+        with self._lazy_lock:
+            jobs = self._jobs
+            store = self._store
+        if jobs is not None:
+            jobs.close()
+        if store is not None:
+            store.close()
+        if self._cleanup_state_root and self._state_root is not None:
+            import shutil
+
+            shutil.rmtree(self._state_root, ignore_errors=True)

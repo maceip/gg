@@ -45,6 +45,41 @@ def resolve_default_arsenal() -> Path:
     raise ArmoryError("Could not locate arsenal root; pass --arsenal PATH or set ARMORY_ARSENAL")
 
 
+def resolve_packaged_arsenal() -> Path:
+    """Resolve the immutable packaged corpus without consulting cwd or siblings."""
+    env = os.environ.get("ARMORY_PACKAGED_CORPUS", "").strip()
+    if env:
+        candidate = Path(env).expanduser().resolve()
+        if candidate.is_dir():
+            return candidate
+        raise ArmoryError(f"ARMORY_PACKAGED_CORPUS directory does not exist: {candidate}")
+    base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    executable_dir = Path(sys.executable).resolve().parent
+    from .resources import find_embedded_corpus, materialize_corpus, user_roots
+
+    roots = [
+        base / "corpus",
+        executable_dir / "corpus",
+        base,
+        executable_dir,
+    ]
+    for candidate in roots:
+        if candidate.is_dir() and (candidate / "corpus-manifest.json").is_file():
+            # Already materialized next to the executable.
+            return candidate
+        embedded = find_embedded_corpus(candidate)
+        if embedded is not None:
+            manifest, archive = embedded
+            location = materialize_corpus(
+                manifest,
+                archive,
+                user_roots(profile="jetski")["cache"].root,
+                platform=f"{os.name}-{os.uname().machine if hasattr(os, 'uname') else 'native'}",
+            )
+            return location.root
+    raise ArmoryError("Packaged corpus is not embedded; use --arsenal or install the complete release")
+
+
 def parse_origins(raw: str) -> set[str]:
     origins = {part.strip() for part in raw.split(",") if part.strip()}
     if not origins:
@@ -90,7 +125,8 @@ def _token(args) -> str:
         raise ValueError("Token file must be a regular file, not a symlink or directory")
     if hasattr(os, "getuid") and st.st_uid != os.getuid():
         raise ValueError("Token file must be owned by the current user")
-    if stat.S_IMODE(st.st_mode) & 0o077:
+    mode_checked = os.name != "nt" or hasattr(os, "getuid")
+    if mode_checked and stat.S_IMODE(st.st_mode) & 0o077:
         raise ValueError("Token file must not be group/world-readable (chmod 600)")
     token = path.read_text(encoding="utf-8").strip()
     if len(token) < 32:
@@ -106,6 +142,8 @@ async def serve(
     ws_origins: set[str] | None = None,
 ) -> None:
     if args.command == "websocket":
+        if getattr(args, "profile", "development") == "jetski":
+            raise ArmoryError("The jet-ski profile is stdio-only; WebSocket is not opened")
         from .websocket_transport import serve_websocket
 
         token = ws_token if ws_token is not None else _token(args)
@@ -116,18 +154,101 @@ async def serve(
 
         owner = f"stdio-{secrets.token_hex(16)}"
         app = make_server(service, owner)
+        idle = getattr(args, "idle_timeout", None)
+        if getattr(args, "profile", "development") == "jetski" and idle is None:
+            idle = 300.0
         async with stdio_server() as (read, write):
-            await app.run(read, write, app.create_initialization_options())
+            if idle is not None and idle > 0:
+                await _run_stdio_with_idle_exit(service, app, read, write, float(idle))
+            else:
+                await app.run(
+                    read,
+                    write,
+                    app.create_initialization_options(),
+                    stateless=False,
+                )
+
+
+async def _run_stdio_with_idle_exit(service: Service, app, read, write, idle_timeout: float) -> None:
+    """Exit an inactive managed broker without a polling loop."""
+    loop = asyncio.get_running_loop()
+    activity = asyncio.Event()
+
+    def on_activity(active: int, _total: int) -> None:
+        try:
+            loop.call_soon_threadsafe(activity.set)
+        except RuntimeError:
+            pass
+
+    service.set_activity_callback(on_activity)
+    original_dispatch = app._handle_request
+
+    async def tracked_dispatch(message, req, session, lifespan_context, raise_exceptions):
+        service.begin_activity()
+        try:
+            return await original_dispatch(message, req, session, lifespan_context, raise_exceptions)
+        finally:
+            service.end_activity()
+
+    app._handle_request = tracked_dispatch  # type: ignore[method-assign]
+    run_task = asyncio.create_task(app.run(read, write, app.create_initialization_options()))
+
+    async def watchdog() -> None:
+        while not run_task.done():
+            activity.clear()
+            try:
+                await asyncio.wait_for(activity.wait(), timeout=idle_timeout)
+            except asyncio.TimeoutError:
+                active, _ = service.activity_snapshot()
+                if active == 0:
+                    run_task.cancel()
+                    return
+            continue
+
+    watch_task = asyncio.create_task(watchdog())
+    try:
+        await run_task
+    except asyncio.CancelledError:
+        pass
+    finally:
+        watch_task.cancel()
+        await asyncio.gather(watch_task, return_exceptions=True)
+
+
+def _packaged_corpus_loader():
+    from .cli import resolve_packaged_arsenal
+
+    return resolve_packaged_arsenal()
 
 
 async def _run_service(
-    arsenal_root: Path,
+    arsenal_root: Path | None,
     args,
     *,
     ws_token: str | None = None,
     ws_origins: set[str] | None = None,
 ) -> None:
-    service = Service(arsenal_root)
+    profile = getattr(args, "profile", "development")
+    state_root = getattr(args, "state_dir", None)
+    cleanup_state = False
+    if profile == "jetski":
+        from .resources import user_roots
+
+        if getattr(args, "retain_state", False):
+            state_root = user_roots(profile="jetski")["state"].root / f"partition-{getattr(args, 'partition', '0')}"
+        elif state_root is None:
+            # Defer temporary-state creation until a stateful request; the
+            # broker's initialize/tools/list path must remain write-free.
+            cleanup_state = True
+    service = Service(
+        arsenal_root,
+        data_dir=state_root,
+        lazy=profile == "jetski",
+        profile=profile,
+        scale_profile=getattr(args, "scale_profile", None),
+        arsenal_loader=_packaged_corpus_loader if profile == "jetski" and arsenal_root is None else None,
+        cleanup_state_root=cleanup_state,
+    )
     try:
         await serve(service, args, ws_token=ws_token, ws_origins=ws_origins)
     finally:
@@ -135,10 +256,40 @@ async def _run_service(
 
 
 def main() -> None:
+    from .workers import dispatch_private_role
+
+    private_result = dispatch_private_role(sys.argv)
+    if private_result is not None:
+        raise SystemExit(private_result)
     parser = argparse.ArgumentParser(prog="armory", description="Local Code Mode arsenal control plane")
     parser.add_argument("--arsenal", type=Path, default=None)
+    parser.add_argument("--profile", choices=("development", "jetski"), default="development")
+    parser.add_argument("--partition", default="0", help="jet-ski state partition identifier")
+    parser.add_argument("--state-dir", type=Path, default=None, help="explicit per-user state directory")
+    parser.add_argument(
+        "--scale-profile",
+        choices=("small", "medium", "fleet"),
+        default=None,
+        help="bounded admission profile (default: ARMORY_SCALE_PROFILE or small)",
+    )
+    parser.add_argument(
+        "--idle-timeout",
+        type=float,
+        default=None,
+        help="seconds of inactivity before the jet-ski broker exits (default: 300)",
+    )
+    parser.add_argument(
+        "--retain-state",
+        action="store_true",
+        default=False,
+        help="retain jet-ski session state under the per-user state root (default: ephemeral temp state)",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("stdio")
+    descriptor = commands.add_parser("descriptor", help="emit the armory.mcp-stdio-child/v1 launch descriptor")
+    descriptor.add_argument("--binary", type=Path, default=None)
+    descriptor.add_argument("--workspace", type=Path, default=None)
+    descriptor.add_argument("--partition-id", default="0")
     ws = commands.add_parser("websocket")
     ws.add_argument("--host", default="127.0.0.1")
     ws.add_argument("--port", type=int, default=8765)
@@ -176,7 +327,45 @@ def main() -> None:
     source_verify = source_sub.add_parser("verify")
     source_verify.add_argument("--name", required=True)
     source_sub.add_parser("list")
+    corpus = commands.add_parser("corpus", help="build a content-addressed offline corpus snapshot")
+    corpus.add_argument("--source", type=Path, required=True)
+    corpus.add_argument("--destination", type=Path, required=True)
+    corpus.add_argument("--snapshot-id", required=True)
+    corpus.add_argument("--lock", type=Path, default=None)
     args = parser.parse_args()
+
+    if args.command == "descriptor":
+        from . import __version__
+        from .workers import private_descriptor
+
+        print(
+            json.dumps(
+                private_descriptor(
+                    executable=args.binary or Path(sys.executable),
+                    binary_version=__version__,
+                    partition_id=args.partition_id,
+                    workspace_path=args.workspace,
+                ),
+                indent=2,
+            )
+        )
+        return
+
+    if args.command == "corpus":
+        from .corpus_build import build_with_armory_defaults
+
+        try:
+            result = build_with_armory_defaults(
+                args.source,
+                args.destination,
+                snapshot_id=args.snapshot_id,
+                lock_path=args.lock,
+            )
+            print(json.dumps({"snapshot_id": result["snapshot_id"], "files": len(result["files"])}, indent=2))
+        except (ArmoryError, OSError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            sys.exit(1)
+        return
 
     if args.command == "init":
         try:
@@ -187,7 +376,14 @@ def main() -> None:
         return
 
     try:
-        arsenal_root = args.arsenal.resolve() if args.arsenal is not None else resolve_default_arsenal()
+        if args.profile == "jetski" and args.arsenal is None and args.command == "stdio":
+            # Defer corpus materialization until the first request that needs
+            # content; initialize and tools/list remain write-free.
+            arsenal_root = None
+        elif args.profile == "jetski" and args.arsenal is None:
+            arsenal_root = resolve_packaged_arsenal()
+        else:
+            arsenal_root = args.arsenal.resolve() if args.arsenal is not None else resolve_default_arsenal()
     except ArmoryError as exc:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(1)

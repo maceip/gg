@@ -1,0 +1,59 @@
+{
+  "schema": "armory.corpus-recipe/v1",
+  "default_exclusions": [
+    ".git/**",
+    "armory/.data/**",
+    "armory/sources/**",
+    "jet-ski/**",
+    "jet-ski-private-archive/**",
+    "my-shot/**",
+    "shot/**",
+    ".venv/**",
+    "__pycache__/**"
+  ],
+  "include": [
+    "argus-validation-benchmarks/schemas/benchmark-v2.schema.json",
+    "argus-validation-benchmarks/benchmarks/*/src/benchmark.json",
+    "argus-validation-benchmarks/benchmarks/threat-model/apps/*/ground-truth.json",
+    "argus-validation-benchmarks/ranges/*/src/range.json",
+    "ai-agent-attack-signatures/signatures/rules.json",
+    "ai-agent-attack-signatures/sigma/rules/**/*.yml",
+    "apts-conformance/schemas/harness/*.json",
+    "apts-conformance/standard/apts_requirements.json",
+    "agentic-attack-detections/iocs/indicators.csv",
+    "agentic-attack-detections/behaviors/**/*",
+    "agentic-attack-detections/frameworks/**/*",
+    "agentic-attack-detections/general/**/*",
+    "agentic-attack-detections/exposure/**/*",
+    "agentic-attack-detections/waf/**/*",
+    "agentic-attack-detections/decoys/**/*",
+    "Awesome-Offensive-AI-Agentic-Landscape/README.md",
+    "impacket/examples/*.py",
+    "*/README.md",
+    "*/README.rst",
+    "*/README.txt",
+    "*/README",
+    "*/readme.MD",
+    "*/README.MD"
+  ],
+  "optional_excluded": [
+    "ai-agent-attack-signatures/signatures/agpl/rules-agpl.json"
+  ],
+  "content_policy": {
+    "symlinks": "rejected",
+    "vcs": "excluded",
+    "source_execution": "never",
+    "agpl_pack": "excluded_by_default",
+    "file_digest": "sha256",
+    "archive": "corpus.tar.gz",
+    "manifest": "corpus-manifest.json"
+  },
+  "licenses": {
+    "argus-validation-benchmarks": "Apache-2.0",
+    "ai-agent-attack-signatures": "MIT (main rules); AGPL optional pack excluded",
+    "apts-conformance": "Apache-2.0 (harness); apts_requirements.json CC BY-SA 4.0",
+    "agentic-attack-detections": "MIT; private-derived content retained with caveats",
+    "Awesome-Offensive-AI-Agentic-Landscape": "MIT",
+    "impacket": "Modified Apache 1.1 (Fortra)"
+  }
+}

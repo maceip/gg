@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import shutil
+import sys
 import tomllib
 from typing import TYPE_CHECKING, Any
 
@@ -104,6 +105,14 @@ class ArsenalProjectInspector:
             "effect": "Read-only local metadata and filesystem inspection; zero subprocesses or repository code executed.",
         }
 
+        snapshot_inventory = registry.inventory_for(project.id)
+        if isinstance(snapshot_inventory, dict):
+            for field in ("license_files", "build_markers", "docker_files", "cli_scripts", "top_level_entries"):
+                if field in snapshot_inventory:
+                    inspection[field] = snapshot_inventory[field]
+            inspection["source"] = "immutable corpus snapshot inventory"
+            return inspection
+
         project_dir = self.arsenal / project.id
         if project.present_on_disk and project_dir.is_dir() and not project_dir.is_symlink():
             entries = sorted(
@@ -144,10 +153,13 @@ class NucleiPlanAdapter:
     def __call__(self, inputs: dict[str, Any], workspace: Path) -> dict[str, Any]:
         argv = NucleiWeb.command(inputs)
         binary_path = shutil.which("nuclei")
+        import os
+
         return {
             "argv": argv,
             "target": inputs["target"],
             "template_count": len(inputs["template_ids"]),
+            "platform": "windows" if os.name == "nt" else "macos" if sys.platform == "darwin" else "posix",
             "readiness": {
                 "nuclei_binary_on_path": binary_path is not None,
                 "nuclei_binary_path": binary_path,

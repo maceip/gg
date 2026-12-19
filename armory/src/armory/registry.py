@@ -543,7 +543,35 @@ class Registry:
         self.capabilities: dict[str, Capability] = {}
         self.missing: list[str] = []
         self.unclassified: list[str] = []
+        self.snapshot: dict[str, Any] | None = self._load_snapshot()
         self._load()
+
+    def _load_snapshot(self) -> dict[str, Any] | None:
+        manifest_path = self.arsenal / "corpus-manifest.json"
+        if not manifest_path.is_file() or manifest_path.is_symlink():
+            return None
+        try:
+            import json
+
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ArmoryError("Packaged corpus manifest is unreadable") from exc
+        from .resources import verify_corpus_manifest
+
+        verify_corpus_manifest(manifest)
+        return manifest
+
+    def inventory_for(self, project_id: str) -> dict[str, Any] | None:
+        if not self.snapshot:
+            return None
+        projects = self.snapshot.get("projects")
+        if not isinstance(projects, dict):
+            return None
+        entry = projects.get(project_id)
+        if not isinstance(entry, dict):
+            return None
+        inventory = entry.get("inventory")
+        return inventory if isinstance(inventory, dict) else None
 
     def _is_regular_file(self, rel: Path) -> bool:
         p = self.arsenal / rel
@@ -571,25 +599,57 @@ class Registry:
             nuclei_plan_ready=True,
         )
 
+    def _snapshot_project_meta(self, name: str) -> dict[str, Any]:
+        if not self.snapshot:
+            return {}
+        projects = self.snapshot.get("projects")
+        if isinstance(projects, dict) and isinstance(projects.get(name), dict):
+            return projects[name]
+        return {}
+
     def _load(self) -> None:
         if not self.arsenal.is_dir():
             raise ArmoryError(f"Arsenal directory does not exist: {self.arsenal}")
 
-        on_disk = {
-            entry.name
-            for entry in self.arsenal.iterdir()
-            if not entry.is_symlink()
-            and entry.is_dir()
-            and not entry.name.startswith(".")
-            and entry.name not in EXCLUDED
-            and entry.name != "armory"
-        }
+        snapshot = self.snapshot
+        if snapshot is not None:
+            snapshot_projects = snapshot.get("projects")
+            if isinstance(snapshot_projects, dict):
+                on_disk = {
+                    name
+                    for name, meta in snapshot_projects.items()
+                    if name in CATALOG_SPECS and isinstance(meta, dict) and meta.get("present", True)
+                }
+            else:
+                on_disk = {
+                    entry.parts[0]
+                    for entry in (Path(item["path"]) for item in snapshot["files"] if isinstance(item, dict) and isinstance(item.get("path"), str))
+                    if len(entry.parts) > 1 and entry.parts[0] in CATALOG_SPECS
+                }
+            explicit = snapshot.get("unclassified_projects")
+            unclassified_names = (
+                sorted(str(name) for name in explicit) if isinstance(explicit, list) else []
+            )
+        else:
+            on_disk = {
+                entry.name
+                for entry in self.arsenal.iterdir()
+                if not entry.is_symlink()
+                and entry.is_dir()
+                and not entry.name.startswith(".")
+                and entry.name not in EXCLUDED
+                and entry.name != "armory"
+            }
+            unclassified_names = None
 
         self.missing = sorted(set(CATALOG_SPECS) - on_disk)
         if self.strict and self.missing:
             raise ArmoryError(f"Classified project directories missing: {', '.join(self.missing)}")
 
-        self.unclassified = sorted(on_disk - set(CATALOG_SPECS))
+        if unclassified_names is None:
+            self.unclassified = sorted(on_disk - set(CATALOG_SPECS))
+        else:
+            self.unclassified = unclassified_names
         self.capabilities = self._build_capabilities()
 
         caps_by_project: dict[str, list[Capability]] = {}
@@ -605,11 +665,23 @@ class Registry:
 
             if name in CATALOG_SPECS:
                 spec = CATALOG_SPECS[name]
-                docs_path = self._find_doc(name) if present else None
-                upstream_url = (self._read_git_origin(name) if present else None) or spec.upstream
-                commit_sha = self._read_git_commit(name) if present else None
-                prerequisites = list(spec.prerequisites)
-                missing_prereqs = [req for req in prerequisites if shutil.which(req) is None]
+                packaged_meta = self._snapshot_project_meta(name)
+                if snapshot is not None:
+                    docs_rel = packaged_meta.get("docs")
+                    docs_path = self.arsenal / docs_rel if isinstance(docs_rel, str) else None
+                    if docs_path is not None and (docs_path.is_symlink() or not docs_path.is_file()):
+                        docs_path = None
+                    upstream_url = packaged_meta.get("upstream") or spec.upstream
+                    commit_sha = packaged_meta.get("commit")
+                    prerequisites = list(spec.prerequisites)
+                    raw_missing = packaged_meta.get("missing_prerequisites")
+                    missing_prereqs = list(raw_missing) if isinstance(raw_missing, list) else []
+                else:
+                    docs_path = self._find_doc(name) if present else None
+                    upstream_url = (self._read_git_origin(name) if present else None) or spec.upstream
+                    commit_sha = self._read_git_commit(name) if present else None
+                    prerequisites = list(spec.prerequisites)
+                    missing_prereqs = [req for req in prerequisites if shutil.which(req) is None]
 
                 status: ProjectStatus
                 runtime_status: RuntimeStatus
@@ -688,9 +760,14 @@ class Registry:
                     capabilities=cap_ids,
                 )
             else:
-                docs_path = self._find_doc(name)
-                upstream_url = self._read_git_origin(name)
-                commit_sha = self._read_git_commit(name)
+                if snapshot is not None:
+                    docs_path = None
+                    upstream_url = None
+                    commit_sha = None
+                else:
+                    docs_path = self._find_doc(name)
+                    upstream_url = self._read_git_origin(name)
+                    commit_sha = self._read_git_commit(name)
                 self.projects[name] = Project(
                     id=name,
                     path=str(self.arsenal / name),

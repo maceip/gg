@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10", "pytest-asyncio>=0.26,<2"]
+release = ["pyinstaller>=6.10,<7"]
 
 [project.scripts]
 armory = "armory.cli:main"

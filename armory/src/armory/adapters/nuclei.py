@@ -11,6 +11,12 @@ from ..errors import ArmoryError
 _TEMPLATE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]+$")
 
 
+def _is_windows() -> bool:
+    import os
+
+    return os.name == "nt"
+
+
 def _validate_int_bound(value: Any, name: str, minimum: int, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ArmoryError(f"{name} must be an integer")
@@ -31,9 +37,13 @@ class NucleiWeb:
     @staticmethod
     def command(
         inputs: dict[str, Any],
-        executable: str = "/opt/nuclei/nuclei",
-        templates: str = "/opt/templates",
+        executable: str | None = None,
+        templates: str | None = None,
     ) -> list[str]:
+        if executable is None:
+            executable = "nuclei.exe" if _is_windows() else "/opt/nuclei/nuclei"
+        if templates is None:
+            templates = r"C:\ProgramData\nuclei-templates" if _is_windows() else "/opt/templates"
         if not isinstance(inputs, dict):
             raise ArmoryError("Nuclei inputs must be a JSON object")
 

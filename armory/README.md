@@ -85,6 +85,43 @@ Read-only catalog commands use `Registry` directly and never create or mutate `a
 
 Set `--arsenal /path/to/root` or `ARMORY_ARSENAL=/path/to/root` when running outside the default repository checkout.
 
+## Packaged / jet-ski profile
+
+The sole supported consumer is `../jet-ski`. The managed profile is stdio-only,
+lazy, and bounded:
+
+```bash
+# Emit the armory.mcp-stdio-child/v1 launch descriptor for the installer/consumer
+.venv/bin/armory descriptor --binary /absolute/path/armory-mcp --workspace /trusted/workspace --partition-id 0
+
+# Managed broker: no state/corpus writes on initialize/tools/list; ephemeral state by default
+.venv/bin/armory --profile jetski --scale-profile small --partition 0 stdio
+
+# Optional explicit retention of per-user session state
+.venv/bin/armory --profile jetski --retain-state --partition 0 stdio
+
+# Build the content-addressed offline corpus from the pinned sibling checkouts
+.venv/bin/armory corpus --source /path/to/GG --destination release/_staged/corpus \
+  --snapshot-id <id> --lock /path/to/GG/arsenal.lock.json
+```
+
+- `initialize` and `tools/list` create no state, corpus cache, authorization
+  key, workers, or network activity. Corpus materialization and SQLite state
+  are deferred to the first request that needs them.
+- `armory_capability_call` blocks for the terminal result in the jet-ski
+  profile (progress notifications when the client supplies a token);
+  `armory_job_get` supports `wait: true` and `after_sequence`. No
+  `jobs.get` polling loop is required.
+- Idempotency keys deduplicate retries; running process-backed adapters are
+  killed on timeout/cancel. Scale profiles (`small`, `medium`, `fleet`) bound
+  admission; see `armorment.md` for the topology and limits.
+- Private QuickJS and adapter workers reuse the same signed executable. The
+  host executable is the only artifact; it carries the selected corpus,
+  manifest, and notices.
+- See `docs/JETSKI-INTEGRATION.md`, `docs/PACKAGING.md`, and `release/README.md`
+  for the consumer contract, process/state layout, signing, and release
+  composition.
+
 ## Code Mode QuickJS SDK
 
 `armory_code_execute` compiles guest JavaScript via `new AsyncFunction("armory", source)` inside a fresh, memory- and time-bounded QuickJS child process (`-I -E`, empty `env={}`, isolated process group). Guest code has no filesystem, environment, network, process, or internal IPC primitives—only frozen `armory.*` bindings:

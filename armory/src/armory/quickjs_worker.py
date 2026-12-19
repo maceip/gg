@@ -111,8 +111,11 @@ def _read_bounded_line() -> str | None:
     return line
 
 
-def run() -> None:
+def run(expected_handshake: str | None = None) -> None:
     try:
+        if expected_handshake is not None and expected_handshake not in sys.argv:
+            send({"type": "request", "name": "__fatal", "payload": "Private worker handshake missing"})
+            return
         raw_line = _read_bounded_line()
         if raw_line is None:
             return
@@ -176,4 +179,4 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    run(expected_handshake=sys.argv[1] if len(sys.argv) > 1 else None)

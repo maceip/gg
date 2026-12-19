@@ -61,7 +61,8 @@ def build_tls_context(cert: Path | None, key: Path | None) -> ssl.SSLContext | N
             raise ValueError(f"{label} cannot be accessed: {path}") from exc
         if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
             raise ValueError(f"{label} must be a regular file, not a symlink: {path}")
-        if label == "TLS private key" and (stat.S_IMODE(st.st_mode) & 0o077):
+        mode_checked = os.name != "nt" or hasattr(os, "getuid")
+        if label == "TLS private key" and mode_checked and (stat.S_IMODE(st.st_mode) & 0o077):
             raise ValueError("TLS private key must not be group/world-readable (chmod 600)")
 
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)

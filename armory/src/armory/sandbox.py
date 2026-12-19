@@ -63,6 +63,11 @@ export {};
 
 
 def _kill_process_group(process: subprocess.Popen) -> None:
+    if os.name == "nt":
+        from .platform_safe import terminate_process_tree
+
+        terminate_process_tree(process)
+        return
     try:
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGKILL)
@@ -78,15 +83,21 @@ class Sandbox:
     def run(self, source: str, calls: dict) -> dict:
         if not isinstance(source, str) or len(source.encode("utf-8")) > 200_000:
             raise ArmoryError("Script exceeds bounded source size")
+        from .platform_safe import attach_worker_job, new_process_group_kwargs
+        from .workers import private_worker_command, private_worker_environment, private_worker_handshake
+
+        frozen = bool(getattr(sys, "frozen", False))
+        handshake = private_worker_handshake()
         process = subprocess.Popen(
-            [sys.executable, "-I", "-E", "-m", "armory.quickjs_worker"],
+            private_worker_command("quickjs", handshake),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
-            env={},
-            start_new_session=True,
+            env=private_worker_environment(frozen=frozen),
+            **new_process_group_kwargs(),
         )
+        job = attach_worker_job(process)
         state = {"timeout": False}
 
         def expire() -> None:
@@ -167,6 +178,8 @@ class Sandbox:
         finally:
             timer.cancel()
             _kill_process_group(process)
+            if job is not None:
+                job.close()
             if process.stdin is not None:
                 try:
                     process.stdin.close()

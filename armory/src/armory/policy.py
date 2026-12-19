@@ -52,6 +52,8 @@ class Policy:
         *,
         allowed_schemes: frozenset[str] | None = None,
         target_kind: TargetKind = "http_uri",
+        principal: str | None = None,
+        workspace: str | None = None,
     ) -> dict:
         if isinstance(minutes, bool) or not isinstance(minutes, int) or not 1 <= minutes <= 30:
             raise ArmoryError("Authorization must expire within 1 to 30 minutes")
@@ -67,6 +69,10 @@ class Policy:
             "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=minutes)).isoformat(),
             "nonce": os.urandom(16).hex(),
         }
+        if principal:
+            payload["principal"] = principal[:256]
+        if workspace:
+            payload["workspace"] = workspace[:128]
         signed = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         payload["receipt"] = hmac.new(self.secret, signed.encode("utf-8"), hashlib.sha256).hexdigest()
         return {
@@ -141,6 +147,8 @@ class Policy:
         *,
         consume: bool = True,
         allowed_schemes: frozenset[str] | None = None,
+        principal: str | None = None,
+        workspace: str | None = None,
     ) -> dict:
         effective_kind: TargetKind = capability.target_kind if capability.target_kind != "none" else "http_uri"
         current = self.authorize_target(
@@ -166,6 +174,12 @@ class Policy:
                 raise ArmoryError("Authorization does not match this exact action and target")
             if payload.get("addresses") != current["addresses"]:
                 raise ArmoryError("Target addresses changed; authorize again")
+            if principal is not None:
+                if payload.get("principal") != principal[:256]:
+                    raise ArmoryError("Authorization does not match this principal")
+            if workspace is not None:
+                if payload.get("workspace") != workspace[:128]:
+                    raise ArmoryError("Authorization does not match this workspace")
             expires_raw = payload.get("expires_at")
             if not isinstance(expires_raw, str):
                 raise ValueError("Missing expires_at")
@@ -186,11 +200,24 @@ class Policy:
             self.store.consume_authorization(nonce, expires_raw)
         return current
 
-    def authorize(self, capability: Capability, inputs: dict) -> dict | None:
+    def authorize(
+        self,
+        capability: Capability,
+        inputs: dict,
+        *,
+        principal: str | None = None,
+        workspace: str | None = None,
+    ) -> dict | None:
         if not capability.targets:
             return None
         # Always verify receipt integrity/target/expiry; only consume nonce when network execution is enabled.
-        current = self.verify_receipt(capability, inputs, consume=self.allow_unsandboxed_network)
+        current = self.verify_receipt(
+            capability,
+            inputs,
+            consume=self.allow_unsandboxed_network,
+            principal=principal,
+            workspace=workspace,
+        )
         if not self.allow_unsandboxed_network:
             raise ArmoryError(
                 "Network execution unavailable: externally scoped egress and a reviewed worker are prerequisites. No target was contacted."
