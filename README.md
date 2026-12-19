@@ -11,11 +11,7 @@ The build is underway. A public capability story would run ahead of the
 authorizations it has to respect, so this README stays at the orchestration
 level and says nothing about where the work currently stands.
 
-## Orchestration direction
-
-Both diagrams are from *Hackers solved agent memory first* (forthcoming).
-
-### Where the other pentest projects are headed
+## Discipline is freedom.
 
 The strongest autonomous pentest run to date converged on an org chart: one
 expensive commander that decides but never touches a target, cheap workers
@@ -23,7 +19,7 @@ that do the typing and get recycled, a watchdog with no model keeping the
 processes alive, and one shared floor of facts underneath. The shape is the
 product — roles, hierarchy, and a survivor's memory.
 
-![Sapper v2 org chart: watchdog and handover file over the commander, generals, soldiers, scouts and signalman, all writing to the board](docs/images/sapper-orgchart.svg)
+![Sapper v2's runtime, from its own repository: the legion as tmux — commander, soldiers, watchdog](docs/images/sapper-runtime-tmux.jpg)
 
 That org chart works as long as the whole night fits in one context
 window. The commander is the coordination: it rereads the folder, briefs
@@ -63,11 +59,10 @@ swarms:
 - **Gates, on top** — milestones with two gates each and a success auditor
   who did none of the work: nothing is reported that nobody checked.
 
-The middle of it, in one scene — workers that hire their own helpers, a
-kill that stays dead, defects posted back by a verifier woken by mention,
-and a narrator under the board writing the engagement's overview:
+The org chart keeps its shape. What it stands on changes: one board instead
+of a folder, and every role reading and writing it:
 
-![Antigravity swarm: a coordinator with an investigator and monitor beside it, workers each hiring helpers, a verifier posting defects, and a narrator under the board](docs/images/antigravity-swarm.svg)
+![The same org chart over one board: watchdog and handover file on top, commander, generals, soldiers, scouts and signalman writing to the board at the bottom](docs/images/sapper-orgchart.svg)
 
 Multi-swarm means this stacks horizontally too: one board per mission, many
 swarms as labeled task groups on it, bounded spawn and budget rules, and
