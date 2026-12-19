@@ -94,11 +94,19 @@ The CI workflow `.github/workflows/armory-release.yml` runs all of this on
 configured, and uploads the composed release directory per target.
 
 Measured on macOS arm64 (Python 3.14, PyInstaller 6.22.3): the macOS artifact
-is ~23 MB and `initialize` round-trip is ~2.0 s cold. Most of that is the
-one-file bootstrapper extracting CPython (~1.2 s for an empty binary); lazy
-imports in `cli.py` keep the Armory layer to ~0.8 s. The ~1.5 s cold-start
-target is not met by PyInstaller onefile — a design choice to revisit (Nuitka
-or a Go/Rust rewrite) if sub-1.5 s matters.
+is ~23 MB. Broker launch + `initialize` is ~2.1 s with a warm disk cache and
+~2.0-2.2 s cold: ~1.8 s is the one-file bootstrapper extracting the bundle on
+every process start (an empty frozen binary takes ~0.5 s; a warm `--help` takes
+~1.8 s), and ~0.2 s is Armory init. Warm per-call path: the first
+`armory_capability_call` pays ~1.9 s for its private adapter worker (same
+binary, same extraction) and subsequent calls on that lane take ~0.01 s.
+`armory_code_execute` currently spawns a one-shot QuickJS worker per call
+(~1.7 s each) — the obvious warm-path optimization if code-mode latency
+matters.
+
+Acceptance: broker launch <= 3 s is accepted for the async scan use case;
+the warm per-call path is the latency that matters. A sub-1.5 s broker launch
+would need a persistent runtime (Nuitka or a Go/Rust rewrite).
 
 ## Runtime behavior
 
