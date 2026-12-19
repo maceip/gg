@@ -166,4 +166,118 @@ PY
   rm -f /tmp/jetski_poster_hero.html /tmp/jetski_poster_full.html
 fi
 
-echo "Done: callgraph.svg, callgraph.png (4K Cortex hero), callgraph-full.{d2,svg,png}, index.html"
+echo "[6/6] Rendering 6-domain thumbnail poster -> callgraph-thumb.{d2,svg,png}..."
+python3 - "${THEME}" <<'PY'
+import json, sys, subprocess
+
+theme = json.load(open(sys.argv[1]))
+hg = json.load(open("callgraph-cortex.json"))
+full = json.load(open("callgraph.json"))
+hnodes = {n["id"]: n for n in hg["nodes"]}
+
+edges = {}
+for e in hg["edges"]:
+    fn, tn = hnodes[e["from"]], hnodes[e["to"]]
+    fd, td = fn["domain"], tn["domain"]
+    if fd == td:
+        continue
+    k = (fd, td)
+    if k not in edges:
+        edges[k] = {"w": 0, "has_iface": False, "only_bootstrap": True}
+    edges[k]["w"] += e["weight"]
+    if not e.get("bootstrap"):
+        edges[k]["only_bootstrap"] = False
+    if e["kind"] == "interface" and e.get("interfaceName"):
+        edges[k]["has_iface"] = True
+
+titles = {
+    "control_plane": "Control Plane\\n& CLI",
+    "tools":         "Workspace\\nTools",
+    "cortex_core":   "CORTEX\\nEngine & Cascade",
+    "swarm":         "Subagents &\\nNative Swarm",
+    "gateway":       "Model Gateway\\n& Codecs",
+    "policy_safety": "Policy Guardian\\n& Vetting",
+}
+order = ["control_plane", "tools", "cortex_core", "swarm", "gateway", "policy_safety"]
+
+lines = [
+    "# Jet Ski 13-reconstituted — 6-Domain Thumbnail Architecture",
+    "# Mathematically projected from 260 real Go functions & 358 verified edges.",
+    "direction: right",
+    f'style.fill: "{theme["background"]}"',
+    "",
+    'arch: "" {',
+    "  grid-columns: 3",
+    "  grid-gap: 120",
+    "  style: { fill: transparent; stroke: transparent }",
+    "",
+]
+for d in order:
+    dt = theme["domains"][d]
+    is_cortex = (d == "cortex_core")
+    w, h, fs, sw = (420, 200, 42, 6) if is_cortex else (370, 175, 35, 4)
+    lines.append(f'  {d}: "{titles[d]}" {{')
+    lines.append(f"    width: {w}")
+    lines.append(f"    height: {h}")
+    lines.append(f'    style: {{ fill: "{dt["entryFill"]}"; stroke: "{dt["entryStroke"]}"; stroke-width: {sw}; border-radius: 24; font-color: "#FFFFFF"; font-size: {fs}; bold: true; shadow: true }}')
+    lines.append("  }")
+lines.append("}")
+lines.append("")
+
+for (fd, td), info in sorted(edges.items()):
+    w = info["w"]
+    if info["only_bootstrap"]:
+        lines.append(f'arch.{fd} -> arch.{td} {{ style: {{ stroke: "#9C9286"; stroke-width: 3; stroke-dash: 5; opacity: 0.50 }} }}')
+        continue
+    stroke = "#AA3B60" if info["has_iface"] else "#2C2824"
+    dash = "; stroke-dash: 10" if info["has_iface"] else ""
+    sw = 7 if w >= 10 else (5 if w >= 4 else 4)
+    lines.append(f'arch.{fd} -> arch.{td} {{ style: {{ stroke: "{stroke}"; stroke-width: {sw}; opacity: 0.90{dash} }} }}')
+
+open("callgraph-thumb.d2", "w").write("\n".join(lines) + "\n")
+subprocess.run(["d2", "--pad=56", "--layout=tala", "--tala-seeds=1,2,3,4,5", "callgraph-thumb.d2", "callgraph-thumb.svg"], check=True)
+
+bg = theme["background"]
+hx = bg.lstrip("#")
+r, g, b = int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16)
+is_dark = (0.299 * r + 0.587 * g + 0.114 * b) < 128
+ink = "#F2EFE9" if is_dark else "#231F1B"
+ink2 = "#B8B2A8" if is_dark else "#5E574E"
+rule = "rgba(255,255,255,0.14)" if is_dark else "rgba(35,31,27,0.14)"
+
+svg_s = open("callgraph-thumb.svg").read().replace(
+    "<svg ", '<svg style="max-width:100%;max-height:100%;width:auto;height:auto;display:block;" ', 1
+)
+html = f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; width: 1600px; height: 900px; overflow: hidden;
+    background: {bg}; color: {ink};
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .wrap {{ width: 100%; height: 100%; padding: 36px 56px 32px; display: flex; flex-direction: column; }}
+  header {{ display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 2px solid {rule}; }}
+  h1 {{ margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }}
+  h1 em {{ font-style: normal; font-weight: 400; color: {ink2}; }}
+  .meta {{ font-size: 20px; color: {ink2}; font-weight: 500; }}
+  main {{ flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0 6px; }}
+</style></head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Jet Ski <em>13-Reconstituted</em></h1>
+      <div class="meta">6 domains · {full["totalNodes"]} Go functions · {full["totalEdges"]} calls</div>
+    </header>
+    <main>{svg_s}</main>
+  </div>
+</body></html>"""
+open("/tmp/jetski_poster_thumb.html", "w").write(html)
+PY
+if [[ -n "${CHROME}" ]]; then
+  "${CHROME}" --headless=new --disable-gpu --window-size=1600,900 --screenshot="callgraph-thumb.png" "file:///tmp/jetski_poster_thumb.html" 2>/dev/null
+  rm -f /tmp/jetski_poster_thumb.html
+fi
+
+echo "Done: callgraph-thumb.{d2,svg,png}, callgraph.{svg,png}, callgraph-full.{d2,svg,png}, index.html"

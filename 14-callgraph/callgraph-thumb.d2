@@ -1,0 +1,53 @@
+# Jet Ski 13-reconstituted — 6-Domain Thumbnail Architecture
+# Mathematically projected from 260 real Go functions & 358 verified edges.
+direction: right
+style.fill: "#F6F3EC"
+
+arch: "" {
+  grid-columns: 3
+  grid-gap: 120
+  style: { fill: transparent; stroke: transparent }
+
+  control_plane: "Control Plane\n& CLI" {
+    width: 370
+    height: 175
+    style: { fill: "#C8562B"; stroke: "#7E2E10"; stroke-width: 4; border-radius: 24; font-color: "#FFFFFF"; font-size: 35; bold: true; shadow: true }
+  }
+  tools: "Workspace\nTools" {
+    width: 370
+    height: 175
+    style: { fill: "#AF771B"; stroke: "#6F490B"; stroke-width: 4; border-radius: 24; font-color: "#FFFFFF"; font-size: 35; bold: true; shadow: true }
+  }
+  cortex_core: "CORTEX\nEngine & Cascade" {
+    width: 420
+    height: 200
+    style: { fill: "#2C6784"; stroke: "#163E52"; stroke-width: 6; border-radius: 24; font-color: "#FFFFFF"; font-size: 42; bold: true; shadow: true }
+  }
+  swarm: "Subagents &\nNative Swarm" {
+    width: 370
+    height: 175
+    style: { fill: "#566F2E"; stroke: "#344717"; stroke-width: 4; border-radius: 24; font-color: "#FFFFFF"; font-size: 35; bold: true; shadow: true }
+  }
+  gateway: "Model Gateway\n& Codecs" {
+    width: 370
+    height: 175
+    style: { fill: "#474E88"; stroke: "#262B54"; stroke-width: 4; border-radius: 24; font-color: "#FFFFFF"; font-size: 35; bold: true; shadow: true }
+  }
+  policy_safety: "Policy Guardian\n& Vetting" {
+    width: 370
+    height: 175
+    style: { fill: "#AA3B60"; stroke: "#6F1B37"; stroke-width: 4; border-radius: 24; font-color: "#FFFFFF"; font-size: 35; bold: true; shadow: true }
+  }
+}
+
+arch.control_plane -> arch.cortex_core { style: { stroke: "#2C2824"; stroke-width: 7; opacity: 0.90 } }
+arch.control_plane -> arch.gateway { style: { stroke: "#2C2824"; stroke-width: 5; opacity: 0.90 } }
+arch.control_plane -> arch.policy_safety { style: { stroke: "#9C9286"; stroke-width: 3; stroke-dash: 5; opacity: 0.50 } }
+arch.control_plane -> arch.swarm { style: { stroke: "#AA3B60"; stroke-width: 5; opacity: 0.90; stroke-dash: 10 } }
+arch.control_plane -> arch.tools { style: { stroke: "#9C9286"; stroke-width: 3; stroke-dash: 5; opacity: 0.50 } }
+arch.cortex_core -> arch.gateway { style: { stroke: "#AA3B60"; stroke-width: 4; opacity: 0.90; stroke-dash: 10 } }
+arch.cortex_core -> arch.policy_safety { style: { stroke: "#2C2824"; stroke-width: 5; opacity: 0.90 } }
+arch.cortex_core -> arch.swarm { style: { stroke: "#AA3B60"; stroke-width: 7; opacity: 0.90; stroke-dash: 10 } }
+arch.cortex_core -> arch.tools { style: { stroke: "#2C2824"; stroke-width: 4; opacity: 0.90 } }
+arch.policy_safety -> arch.gateway { style: { stroke: "#AA3B60"; stroke-width: 4; opacity: 0.90; stroke-dash: 10 } }
+arch.swarm -> arch.cortex_core { style: { stroke: "#2C2824"; stroke-width: 4; opacity: 0.90 } }
