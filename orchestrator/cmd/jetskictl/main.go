@@ -37,6 +37,7 @@ import (
 	"github.com/maceip/gg/orchestrator/cortex/core/native_swarm/board/abbstore"
 	"github.com/maceip/gg/orchestrator/cortex/core/native_swarm/member"
 	"github.com/maceip/gg/orchestrator/cortex/core/native_swarm/nativeswarm"
+	"github.com/maceip/gg/orchestrator/cortex/mcpclient"
 	"github.com/maceip/gg/orchestrator/cortex/policyguardian"
 	"github.com/maceip/gg/orchestrator/cortex/tools"
 	"github.com/maceip/gg/orchestrator/cortex/vetting"
@@ -156,6 +157,8 @@ func serve() {
 	keyFile := fs.String("key", envOr("JETSKI_SERVE_KEY", ""), "TLS key for the control plane (optional)")
 	mcpArmory := fs.String("mcp-armory", envOr("JETSKI_MCP_ARMORY", ""),
 		"absolute path to the armory-mcp broker executable; enables the Armory MCP tool surface (JETSKI_MCP_ARMORY)")
+	mcpDescriptor := fs.String("mcp-descriptor", envOr("JETSKI_MCP_DESCRIPTOR", ""),
+		"path to an armory.mcp-stdio-child/v1 launch descriptor (validated before launch)")
 	mcpPrincipal := fs.String("mcp-principal", envOr("JETSKI_MCP_PRINCIPAL", "jetski"),
 		"trusted principal id sent to the Armory broker as _meta (JETSKI_MCP_PRINCIPAL)")
 	adminSettingsPath := fs.String("admin-settings", envOr("JETSKI_ADMIN_SETTINGS", ""),
@@ -205,9 +208,10 @@ func serve() {
 		admin = loaded
 	}
 
-	// Explicit opt-in only: with no --mcp-armory the broker is never started.
-	if *mcpArmory != "" {
-		client, names, err := connectArmory(context.Background(), reg, *mcpArmory, *workspace, *mcpPrincipal, admin)
+	// Explicit opt-in only: with no descriptor or --mcp-armory the broker is never started.
+	var armoryClient *mcpclient.Client
+	if *mcpDescriptor != "" || *mcpArmory != "" {
+		client, names, err := connectArmory(context.Background(), reg, *mcpDescriptor, *mcpArmory, *workspace, *mcpPrincipal, admin)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "serve: armory mcp:", err)
 			os.Exit(1)
@@ -215,10 +219,15 @@ func serve() {
 		if client == nil {
 			logf("serve: armory MCP disabled by admin controls (mcpEnabled=false)")
 		} else {
-			defer client.Close()
+			armoryClient = client
 			logf("serve: armory MCP tools registered: %v", names)
 		}
 	}
+	defer func() {
+		if armoryClient != nil {
+			_ = armoryClient.Close()
+		}
+	}()
 
 	var engineTrace func(string, ...any)
 	if *trace {
@@ -256,17 +265,32 @@ func serve() {
 	logf("serve: workspace %s — tools confined, guardian active", *workspace)
 	s := &http.Server{Addr: *addr, Handler: srv.Handler(),
 		ReadHeaderTimeout: 30 * time.Second, ReadTimeout: 5 * time.Minute}
-	if serveTLS {
-		if err := s.ListenAndServeTLS(*certFile, *keyFile); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	errCh := make(chan error, 1)
+	go func() {
+		if serveTLS {
+			errCh <- s.ListenAndServeTLS(*certFile, *keyFile)
+		} else {
+			errCh <- s.ListenAndServe()
+		}
+	}()
+	select {
+	case err := <-errCh:
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", err)
 			os.Exit(1)
 		}
-		return
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = s.Shutdown(shutdownCtx)
 	}
-	if err := s.ListenAndServe(); err != nil {
-		fmt.Fprintln(os.Stderr, "serve:", err)
-		os.Exit(1)
+	if armoryClient != nil {
+		_ = armoryClient.Close()
+		armoryClient = nil
 	}
+	mgr.Shutdown()
 }
 
 func buildManager(gw *gateway.HTTPModel, guardian *policyguardian.Guardian,

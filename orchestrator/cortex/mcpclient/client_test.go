@@ -60,7 +60,7 @@ func connectFake(t *testing.T, cfg Descriptor) (*Client, *fakeArmoryServer, func
 	if err != nil {
 		t.Fatalf("server connect: %v", err)
 	}
-	client, err := connectTransport(ctx, cfg, t2)
+	client, err := connectTransport(ctx, cfg, t2, &Client{cfg: cfg.normalized(), active: map[uint64]context.CancelFunc{}})
 	if err != nil {
 		_ = serverSession.Close()
 		t.Fatalf("client connect: %v", err)
@@ -137,7 +137,7 @@ func TestRealProtocolDiscoveryTrustedMetaAndGate(t *testing.T) {
 	if len(registered) != 2 {
 		t.Fatalf("registered = %v", registered)
 	}
-	d, ok := reg.Descriptor("armory_catalog_search")
+	d, ok := reg.Descriptor(NamespacePrefix + "armory_catalog_search")
 	if !ok || !d.MCP || !strings.Contains(d.Description, "Find projects") {
 		t.Fatalf("descriptor missing or wrong: %+v ok=%v", d, ok)
 	}
@@ -147,7 +147,7 @@ func TestRealProtocolDiscoveryTrustedMetaAndGate(t *testing.T) {
 
 	// Calling the MCP tool sends trusted identity in _meta and returns text.
 	res := reg.Dispatch(context.Background(), tools.Call{
-		Name: "armory_catalog_search", Args: map[string]any{"limit": 1},
+		Name: NamespacePrefix + "armory_catalog_search", Args: map[string]any{"limit": 1},
 	})
 	if !res.OK {
 		t.Fatalf("dispatch failed: %+v", res)
@@ -163,7 +163,7 @@ func TestRealProtocolDiscoveryTrustedMetaAndGate(t *testing.T) {
 	reg2 := tools.New(t.TempDir(), false)
 	reg3 := tools.New(t.TempDir(), false)
 	registered = client.RegisterTools(reg2, Gate{Enabled: true, Allowlist: []string{"armory_catalog_search"}, Server: ServerName})
-	if len(registered) != 1 || registered[0] != "armory_catalog_search" {
+	if len(registered) != 1 || registered[0] != NamespacePrefix+"armory_catalog_search" {
 		t.Fatalf("filtered registration = %v", registered)
 	}
 	// Disabled gate registers nothing.
@@ -224,7 +224,7 @@ func TestRegisterToolsRejectsUnknownAndDisabled(t *testing.T) {
 	// Non-allowlisted call after registration must still be gated.
 	reg2 := tools.New(t.TempDir(), false)
 	client.RegisterTools(reg2, Gate{Enabled: true, Allowlist: []string{"armory_catalog_search"}, Server: ServerName})
-	if res := reg2.Dispatch(context.Background(), tools.Call{Name: "armory_capability_call"}); res.OK || !strings.Contains(res.Error, "unknown tool") {
+	if res := reg2.Dispatch(context.Background(), tools.Call{Name: NamespacePrefix + "armory_capability_call"}); res.OK || !strings.Contains(res.Error, "unknown tool") {
 		t.Fatalf("unregistered tool should fail dispatch: %+v", res)
 	}
 }

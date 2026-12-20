@@ -72,6 +72,12 @@ func New(workspaceRoot string, runCommandEnabled bool) *Registry {
 // Register (or replace) a handler — the modification point for new tools.
 func (r *Registry) Register(name string, h Handler) { r.handlers[name] = h }
 
+// Has reports whether a tool name is already registered.
+func (r *Registry) Has(name string) bool {
+	_, ok := r.handlers[name]
+	return ok
+}
+
 // Names of registered tools (deterministic order for prompts).
 func (r *Registry) Names() []string {
 	out := make([]string, 0, len(r.handlers))

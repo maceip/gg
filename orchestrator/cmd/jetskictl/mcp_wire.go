@@ -13,21 +13,25 @@ import (
 
 // armoryDescriptor builds the launch descriptor for an explicitly enabled
 // Armory broker. The executable must be absolute and is launched directly
-// (no shell, no PATH lookup).
-func armoryDescriptor(executable, workspace, principal string) (mcpclient.Descriptor, error) {
-	if executable == "" {
-		return mcpclient.Descriptor{}, fmt.Errorf("armory MCP binary path is required")
-	}
-	abs, err := filepath.Abs(executable)
-	if err != nil {
-		return mcpclient.Descriptor{}, err
-	}
+// (no shell, no PATH lookup). When descriptorPath is supplied, the full
+// armory.mcp-stdio-child/v1 contract is parsed and validated instead.
+func armoryDescriptor(descriptorPath, executable, workspace, principal string) (mcpclient.Descriptor, error) {
 	absWorkspace := workspace
 	if w, err := filepath.Abs(workspace); err == nil {
 		absWorkspace = w
 	}
 	if principal == "" {
 		principal = "jetski"
+	}
+	if descriptorPath != "" {
+		return mcpclient.LoadDescriptor(descriptorPath, absWorkspace, principal)
+	}
+	if executable == "" {
+		return mcpclient.Descriptor{}, fmt.Errorf("armory MCP binary path is required")
+	}
+	abs, err := filepath.Abs(executable)
+	if err != nil {
+		return mcpclient.Descriptor{}, err
 	}
 	return mcpclient.Descriptor{
 		Executable:        abs,
@@ -58,10 +62,10 @@ func armoryGate(settings *admin_controls.Settings) mcpclient.Gate {
 func connectArmory(
 	ctx context.Context,
 	reg *tools.Registry,
-	executable, workspace, principal string,
+	descriptorPath, executable, workspace, principal string,
 	settings *admin_controls.Settings,
 ) (*mcpclient.Client, []string, error) {
-	desc, err := armoryDescriptor(executable, workspace, principal)
+	desc, err := armoryDescriptor(descriptorPath, executable, workspace, principal)
 	if err != nil {
 		return nil, nil, err
 	}

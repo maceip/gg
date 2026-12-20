@@ -9,7 +9,7 @@ import (
 
 func TestArmoryDescriptorIsDirectArgvAndWorkspaceConfined(t *testing.T) {
 	workspace := t.TempDir()
-	desc, err := armoryDescriptor("relative/armory-mcp", workspace, "")
+	desc, err := armoryDescriptor("", "relative/armory-mcp", workspace, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func TestArmoryDescriptorIsDirectArgvAndWorkspaceConfined(t *testing.T) {
 			t.Errorf("args[%d] = %q, want %q", i, desc.Args[i], want)
 		}
 	}
-	if _, err := armoryDescriptor("", workspace, ""); err == nil {
+	if _, err := armoryDescriptor("", "", workspace, ""); err == nil {
 		t.Error("empty executable must fail")
 	}
 }
@@ -59,7 +59,7 @@ func TestArmoryGateAdminControls(t *testing.T) {
 }
 
 func TestConnectArmoryRejectsMissingBinary(t *testing.T) {
-	if _, _, err := connectArmory(nil, nil, filepath.Join(t.TempDir(), "no-such-armory"), t.TempDir(), "", nil); err == nil {
+	if _, _, err := connectArmory(nil, nil, "", filepath.Join(t.TempDir(), "no-such-armory"), t.TempDir(), "", nil); err == nil {
 		t.Error("missing armory binary must fail loudly")
 	}
 }
