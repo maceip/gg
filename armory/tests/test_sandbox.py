@@ -52,6 +52,23 @@ async def test_offline_job_through_service(service):
     assert result['result']['result']['valid'] is False
 
 
+async def test_code_mode_nested_capability_call_shares_submit_path(service):
+    """Nested capabilities.call is routed through the same Jobs boundary.
+
+    This is a diagnostic/regression test: nested calls validate schema and use
+    the same owner/job path. Per-agent projections are not implemented yet.
+    """
+    code = (
+        'const res = await armory.capabilities.call("argus.validate_manifest", {manifest: "{}"}); '
+        'const detail = await armory.capabilities.describe("argus.validate_manifest"); '
+        'return {job_id: res.job_id, callable: detail.callable, has_schema: !!detail.input_schema};'
+    )
+    result = await service.execute("test-nested", code)
+    assert result["ok"], result
+    assert len(result["result"]["job_id"]) == 32
+    assert result["result"]["has_schema"] is True
+
+
 def test_local_signature_search(arsenal):
     from pathlib import Path
     from armory.adapters.offline import LocalSignatureSearch

@@ -288,10 +288,21 @@ async def test_taxonomy_search_control_plane_discovery_and_mcp_7_tools(service):
     assert "sliver" in {p["id"] for p in c2["projects"]}
     assert c2["capabilities"] == []
 
-    # MCP server still exposes EXACTLY 7 tools and accepts taxonomy filters on armory_catalog_search.
+    # MCP server exposes the seven stable façade tools plus read-only discovery additions.
     app = make_server(service, owner="test-mcp-bp")
     list_res = await app.request_handlers[ListToolsRequest](ListToolsRequest(method="tools/list"))
-    assert len(list_res.root.tools) == 7
+    names = {t.name for t in list_res.root.tools}
+    assert {
+        "armory_code_execute",
+        "armory_catalog_search",
+        "armory_capability_call",
+        "armory_job_get",
+        "armory_job_cancel",
+        "armory_engage",
+        "armory_engagement_plan",
+        "armory_capability_describe",
+        "armory_skill_search",
+    } == names
 
     call_res = await app.request_handlers[CallToolRequest](
         CallToolRequest(

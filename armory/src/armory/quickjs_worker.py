@@ -57,7 +57,16 @@ BOOT = r"""
     capabilities: objectFreeze({
       list: (filters = {}) => call('capabilities.list', filters === undefined || filters === null ? {} : filters),
       get: (capability) => call('capabilities.get', { capability }),
+      describe: (capability) => call('capabilities.describe', { capability }),
       call: (capability, args) => call('capabilities.call', { capability, args }),
+    }),
+    skills: objectFreeze({
+      search: (queryOrFilters = '') => {
+        if (queryOrFilters && typeof queryOrFilters === 'object' && !isArray(queryOrFilters)) {
+          return call('skills.search', queryOrFilters);
+        }
+        return call('skills.search', { query: queryOrFilters });
+      },
     }),
     jobs: objectFreeze({
       get: (job_id) => call('jobs.get', { job_id }),
