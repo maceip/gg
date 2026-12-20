@@ -73,6 +73,44 @@ async def test_mcp_catalog_search_pagination_and_validation(service):
     assert payload["offset"] == 30
     assert payload["returned"] == expected_total - 30
     assert payload["truncated"] is False
+    assert all("input_schema" in c for c in payload["capabilities"])
+
+
+async def test_mcp_read_only_discovery_additions(service):
+    from mcp.types import CallToolRequest, CallToolRequestParams
+
+    app = make_server(service, owner="test-mcp-discovery")
+    handler = app.request_handlers[CallToolRequest]
+
+    described = await handler(
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(
+                name="armory_capability_describe",
+                arguments={"capability": "argus.validate_manifest"},
+            ),
+        )
+    )
+    assert not described.root.isError
+    descriptor = json.loads(described.root.content[0].text)
+    assert descriptor["id"] == "argus.validate_manifest"
+    assert "input_schema" in descriptor
+    assert descriptor["callable"] in (True, False)
+
+    searched = await handler(
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(
+                name="armory_skill_search",
+                arguments={"query": "validate", "limit": 5},
+            ),
+        )
+    )
+    assert not searched.root.isError
+    result = json.loads(searched.root.content[0].text)
+    assert result["read_only"] is True
+    assert any(c["id"] == "argus.validate_manifest" for c in result["capabilities"])
+    assert all("input_schema" in c for c in result["capabilities"])
 
 
 async def test_sandbox_code_mode_pagination_and_manifest(service):

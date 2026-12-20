@@ -29,8 +29,8 @@ type Call struct {
 
 // Result — what dispatch returns (JSON-serializable; recorded in steps).
 type Result struct {
-	OK     bool `json:"ok"`
-	Output any  `json:"output,omitempty"`
+	OK     bool   `json:"ok"`
+	Output any    `json:"output,omitempty"`
 	Error  string `json:"error,omitempty"`
 }
 
@@ -46,6 +46,8 @@ type Registry struct {
 	// CommandTimeout bounds `run_command` (subagent_interaction_timeout
 	// default 600s in the recovered config).
 	CommandTimeout time.Duration
+
+	descriptors map[string]Descriptor
 }
 
 // Handler executes one tool call.
@@ -69,6 +71,12 @@ func New(workspaceRoot string, runCommandEnabled bool) *Registry {
 
 // Register (or replace) a handler — the modification point for new tools.
 func (r *Registry) Register(name string, h Handler) { r.handlers[name] = h }
+
+// Has reports whether a tool name is already registered.
+func (r *Registry) Has(name string) bool {
+	_, ok := r.handlers[name]
+	return ok
+}
 
 // Names of registered tools (deterministic order for prompts).
 func (r *Registry) Names() []string {

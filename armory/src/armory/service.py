@@ -372,6 +372,27 @@ class Service:
                 raise ArmoryError("capabilities.get 'capability' must be a string")
             return self.registry.capability_view(capability)
 
+        def capabilities_describe(data: Any) -> dict[str, Any]:
+            payload = _require_mapping(data, "capabilities.describe", frozenset({"capability"}))
+            capability = _require_key(payload, "capability", "capabilities.describe")
+            if not isinstance(capability, str):
+                raise ArmoryError("capabilities.describe 'capability' must be a string")
+            return self.registry.capability_describe(capability)
+
+        def skills_search(data: Any) -> dict[str, Any]:
+            payload = _require_mapping(
+                data,
+                "skills.search",
+                frozenset({"query", "risk", "project_id", "limit", "offset"}),
+            )
+            return self.registry.skill_search(
+                query=payload.get("query", ""),
+                risk=payload.get("risk", None),
+                project_id=payload.get("project_id", None),
+                limit=payload.get("limit", 50),
+                offset=payload.get("offset", 0),
+            )
+
         def capabilities_call(data: Any) -> dict[str, Any]:
             payload = _require_mapping(data, "capabilities.call", frozenset({"capability", "args"}))
             capability = _require_key(payload, "capability", "capabilities.call")
@@ -412,7 +433,9 @@ class Service:
             "docs.get": docs_get,
             "capabilities.list": capabilities_list,
             "capabilities.get": capabilities_get,
+            "capabilities.describe": capabilities_describe,
             "capabilities.call": capabilities_call,
+            "skills.search": skills_search,
             "jobs.get": jobs_get,
             "jobs.cancel": jobs_cancel,
             "artifacts.read": artifacts_read,
@@ -493,6 +516,7 @@ class Service:
             jobs.close()
         if store is not None:
             store.close()
+        self.sandbox.close()
         if self._cleanup_state_root and self._state_root is not None:
             import shutil
 

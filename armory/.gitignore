@@ -11,3 +11,4 @@ __pycache__/
 sources/
 release/_staged/
 release/build-*/
+.ci-staged/

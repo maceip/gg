@@ -1,6 +1,7 @@
 """Bounded, one-shot QuickJS execution through a private child process."""
 from __future__ import annotations
 
+import atexit
 import json
 import logging
 import os
@@ -12,6 +13,32 @@ import threading
 from .errors import ArmoryError
 
 logger = logging.getLogger(__name__)
+
+# Workers stay referenced here until retired or the process exits, so an
+# unclosed Sandbox cannot leave a child running past interpreter shutdown.
+_LIVE_WORKERS: dict[int, subprocess.Popen] = {}
+_LIVE_LOCK = threading.Lock()
+
+
+def _close_live_workers() -> None:
+    with _LIVE_LOCK:
+        workers = list(_LIVE_WORKERS.values())
+        _LIVE_WORKERS.clear()
+    for process in workers:
+        _kill_process_group(process)
+        for stream in (process.stdin, process.stdout):
+            if stream is not None:
+                try:
+                    stream.close()
+                except OSError:
+                    pass
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+atexit.register(_close_live_workers)
 
 SDK_DECLARATIONS = """declare namespace armory {
  interface CatalogEntry {
@@ -79,10 +106,11 @@ class Sandbox:
     def __init__(self, max_calls: int = 80, timeout: float = 8.0):
         self.max_calls = max_calls
         self.timeout = min(max(0.01, timeout), 10.0)
+        self._local = threading.local()
+        self._lock = threading.Lock()
+        self._workers: dict[int, tuple[subprocess.Popen, object]] = {}
 
-    def run(self, source: str, calls: dict) -> dict:
-        if not isinstance(source, str) or len(source.encode("utf-8")) > 200_000:
-            raise ArmoryError("Script exceeds bounded source size")
+    def _spawn(self) -> tuple[subprocess.Popen, object]:
         from .platform_safe import attach_worker_job, new_process_group_kwargs
         from .workers import private_worker_command, private_worker_environment, private_worker_handshake
 
@@ -98,6 +126,83 @@ class Sandbox:
             **new_process_group_kwargs(),
         )
         job = attach_worker_job(process)
+        lane = threading.get_ident()
+        self._local.process = process
+        self._local.job = job
+        with self._lock:
+            self._workers[lane] = (process, job)
+        with _LIVE_LOCK:
+            _LIVE_WORKERS[id(process)] = process
+        return process, job
+
+    def _retire(self, process: subprocess.Popen, job: object, *, graceful: bool) -> None:
+        lane = threading.get_ident()
+        if getattr(self._local, "process", None) is process:
+            self._local.process = None
+            self._local.job = None
+        with self._lock:
+            self._workers.pop(lane, None)
+        with _LIVE_LOCK:
+            _LIVE_WORKERS.pop(id(process), None)
+        if graceful and process.poll() is None and process.stdin is not None:
+            try:
+                process.stdin.write(json.dumps({"op": "shutdown"}) + "\n")
+                process.stdin.flush()
+            except OSError:
+                pass
+        _kill_process_group(process)
+        if job is not None and hasattr(job, "close"):
+            job.close()
+        if process.stdin is not None:
+            try:
+                process.stdin.close()
+            except OSError:
+                pass
+        if process.stdout is not None:
+            try:
+                process.stdout.close()
+            except OSError:
+                pass
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            _kill_process_group(process)
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+
+    def close(self) -> None:
+        """Terminate every cached lane worker."""
+        with self._lock:
+            workers = list(self._workers.values())
+            self._workers.clear()
+        with _LIVE_LOCK:
+            for process, _job in workers:
+                _LIVE_WORKERS.pop(id(process), None)
+        for process, job in workers:
+            _kill_process_group(process)
+            if job is not None and hasattr(job, "close"):
+                job.close()
+            for stream in (process.stdin, process.stdout):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                pass
+
+    def run(self, source: str, calls: dict) -> dict:
+        if not isinstance(source, str) or len(source.encode("utf-8")) > 200_000:
+            raise ArmoryError("Script exceeds bounded source size")
+
+        process = getattr(self._local, "process", None)
+        job = getattr(self._local, "job", None)
+        if process is None or process.poll() is not None:
+            process, job = self._spawn()
         state = {"timeout": False}
 
         def expire() -> None:
@@ -107,6 +212,7 @@ class Sandbox:
         timer = threading.Timer(self.timeout, expire)
         timer.start()
         count = 0
+        keep_worker = False
         try:
             assert process.stdin is not None and process.stdout is not None
             process.stdin.write(json.dumps({"code": source}) + "\n")
@@ -127,6 +233,7 @@ class Sandbox:
                     return {"ok": False, "error": "Malformed message from code runner", "operations": count}
                 name = request.get("name")
                 if name == "__result":
+                    keep_worker = not state["timeout"]
                     raw_payload = request.get("payload")
                     if not isinstance(raw_payload, str):
                         return {"ok": False, "error": "Malformed guest result", "operations": count}
@@ -177,24 +284,5 @@ class Sandbox:
             return {"ok": False, "error": f"Sandbox transport failure: {exc}", "operations": count}
         finally:
             timer.cancel()
-            _kill_process_group(process)
-            if job is not None:
-                job.close()
-            if process.stdin is not None:
-                try:
-                    process.stdin.close()
-                except OSError:
-                    pass
-            if process.stdout is not None:
-                try:
-                    process.stdout.close()
-                except OSError:
-                    pass
-            try:
-                process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                _kill_process_group(process)
-                try:
-                    process.wait(timeout=1)
-                except subprocess.TimeoutExpired:
-                    pass
+            if not keep_worker:
+                self._retire(process, job, graceful=not state["timeout"])

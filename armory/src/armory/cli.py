@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -10,12 +11,11 @@ import secrets
 import stat
 import sys
 
-from . import docs_manifest
-from .api import make_server
 from .errors import ArmoryError
 from .models import CATALOG_SPECS
-from .registry import Registry
-from .service import Service
+
+# Heavy modules (MCP server, registry/adapters, service) are imported lazily
+# so startup and `--help` do not pay for the full stack in a frozen binary.
 
 
 def resolve_default_arsenal() -> Path:
@@ -45,18 +45,50 @@ def resolve_default_arsenal() -> Path:
     raise ArmoryError("Could not locate arsenal root; pass --arsenal PATH or set ARMORY_ARSENAL")
 
 
+def _corpus_platform_tag() -> str:
+    import platform
+
+    return f"{sys.platform}-{platform.machine() or 'native'}"
+
+
+def _resolve_corpus_dir(candidate: Path, cache_root: Path) -> Path | None:
+    """Resolve one candidate (staged manifest+archive or already materialized)."""
+    from .resources import find_embedded_corpus, materialize_corpus
+
+    embedded = find_embedded_corpus(candidate)
+    if embedded is not None:
+        manifest, archive = embedded
+        location = materialize_corpus(
+            manifest,
+            archive,
+            cache_root,
+            platform=_corpus_platform_tag(),
+        )
+        return location.root
+    if (candidate / "corpus-manifest.json").is_file():
+        # Already materialized (extracted) corpus directory.
+        return candidate
+    return None
+
+
 def resolve_packaged_arsenal() -> Path:
     """Resolve the immutable packaged corpus without consulting cwd or siblings."""
+    from .resources import user_roots
+
+    cache_root = user_roots(profile="jetski")["cache"].root
     env = os.environ.get("ARMORY_PACKAGED_CORPUS", "").strip()
     if env:
         candidate = Path(env).expanduser().resolve()
-        if candidate.is_dir():
-            return candidate
-        raise ArmoryError(f"ARMORY_PACKAGED_CORPUS directory does not exist: {candidate}")
+        if not candidate.is_dir():
+            raise ArmoryError(f"ARMORY_PACKAGED_CORPUS directory does not exist: {candidate}")
+        resolved = _resolve_corpus_dir(candidate, cache_root)
+        if resolved is None:
+            raise ArmoryError(
+                f"ARMORY_PACKAGED_CORPUS contains no corpus manifest/archive: {candidate}"
+            )
+        return resolved
     base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
     executable_dir = Path(sys.executable).resolve().parent
-    from .resources import find_embedded_corpus, materialize_corpus, user_roots
-
     roots = [
         base / "corpus",
         executable_dir / "corpus",
@@ -64,19 +96,9 @@ def resolve_packaged_arsenal() -> Path:
         executable_dir,
     ]
     for candidate in roots:
-        if candidate.is_dir() and (candidate / "corpus-manifest.json").is_file():
-            # Already materialized next to the executable.
-            return candidate
-        embedded = find_embedded_corpus(candidate)
-        if embedded is not None:
-            manifest, archive = embedded
-            location = materialize_corpus(
-                manifest,
-                archive,
-                user_roots(profile="jetski")["cache"].root,
-                platform=f"{os.name}-{os.uname().machine if hasattr(os, 'uname') else 'native'}",
-            )
-            return location.root
+        resolved = _resolve_corpus_dir(candidate, cache_root)
+        if resolved is not None:
+            return resolved
     raise ArmoryError("Packaged corpus is not embedded; use --arsenal or install the complete release")
 
 
@@ -150,14 +172,14 @@ async def serve(
         origins = ws_origins if ws_origins is not None else parse_origins(args.origin)
         await serve_websocket(service, args.host, args.port, token, origins, args.cert, args.key)
     else:
-        from mcp.server.stdio import stdio_server
+        from .api import make_server
 
         owner = f"stdio-{secrets.token_hex(16)}"
         app = make_server(service, owner)
         idle = getattr(args, "idle_timeout", None)
         if getattr(args, "profile", "development") == "jetski" and idle is None:
             idle = 300.0
-        async with stdio_server() as (read, write):
+        async with _isolated_stdio_server() as (read, write):
             if idle is not None and idle > 0:
                 await _run_stdio_with_idle_exit(service, app, read, write, float(idle))
             else:
@@ -167,6 +189,37 @@ async def serve(
                     app.create_initialization_options(),
                     stateless=False,
                 )
+
+
+@contextlib.asynccontextmanager
+async def _isolated_stdio_server():
+    """MCP stdio transport on duplicated descriptors.
+
+    ``mcp.server.stdio.stdio_server`` wraps ``sys.stdout.buffer`` in a
+    TextIOWrapper that closes the real stdout descriptor when it is torn
+    down. Under a PyInstaller one-file bootloader the final stdout flush then
+    raises ``ValueError: I/O operation on closed file`` on exit. Handing the
+    transport dup'ed descriptors keeps the process's own stdin/stdout open.
+    """
+    import anyio
+    import io
+    from mcp.server.stdio import stdio_server
+
+    stdin_bin = os.fdopen(os.dup(sys.stdin.fileno()), "rb", buffering=0)
+    stdout_bin = os.fdopen(os.dup(sys.stdout.fileno()), "wb", buffering=0)
+    stdin_text = io.TextIOWrapper(stdin_bin, encoding="utf-8", errors="replace")
+    stdout_text = io.TextIOWrapper(stdout_bin, encoding="utf-8")
+    stdin_async = anyio.wrap_file(stdin_text)
+    stdout_async = anyio.wrap_file(stdout_text)
+    try:
+        async with stdio_server(stdin=stdin_async, stdout=stdout_async) as streams:
+            yield streams
+    finally:
+        for text in (stdin_text, stdout_text):
+            try:
+                text.close()
+            except OSError:
+                pass
 
 
 async def _run_stdio_with_idle_exit(service: Service, app, read, write, idle_timeout: float) -> None:
@@ -240,6 +293,8 @@ async def _run_service(
             # Defer temporary-state creation until a stateful request; the
             # broker's initialize/tools/list path must remain write-free.
             cleanup_state = True
+    from .service import Service
+
     service = Service(
         arsenal_root,
         data_dir=state_root,
@@ -263,7 +318,8 @@ def main() -> None:
         raise SystemExit(private_result)
     parser = argparse.ArgumentParser(prog="armory", description="Local Code Mode arsenal control plane")
     parser.add_argument("--arsenal", type=Path, default=None)
-    parser.add_argument("--profile", choices=("development", "jetski"), default="development")
+    default_profile = "jetski" if getattr(sys, "frozen", False) else "development"
+    parser.add_argument("--profile", choices=("development", "jetski"), default=default_profile)
     parser.add_argument("--partition", default="0", help="jet-ski state partition identifier")
     parser.add_argument("--state-dir", type=Path, default=None, help="explicit per-user state directory")
     parser.add_argument(
@@ -389,6 +445,8 @@ def main() -> None:
         sys.exit(1)
 
     if args.command == "catalog":
+        from .registry import Registry
+
         try:
             registry = Registry(arsenal_root)
             print(
@@ -415,6 +473,9 @@ def main() -> None:
         return
 
     if args.command == "manifest":
+        from . import docs_manifest
+        from .registry import Registry
+
         try:
             registry = Registry(arsenal_root)
             payload = json.dumps(docs_manifest.manifest(registry), indent=2) + "\n"
@@ -433,6 +494,7 @@ def main() -> None:
 
     if args.command == "engage":
         from .policy import Policy
+        from .registry import Registry
         from .storage import Store
 
         registry = Registry(arsenal_root)

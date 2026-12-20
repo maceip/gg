@@ -100,7 +100,11 @@ func (e *Engine) SystemPrompt(cfg *config.CascadeConfig) string {
 	}
 	b.WriteString("# Tools\n")
 	for _, name := range e.Tools.Names() {
-		b.WriteString("- " + name + "\n")
+		if d, ok := e.Tools.Descriptor(name); ok && d.Description != "" {
+			b.WriteString("- " + name + " — " + firstLine(d.Description) + "\n")
+		} else {
+			b.WriteString("- " + name + "\n")
+		}
 	}
 	b.WriteString(`
 # Tool-call protocol
@@ -118,6 +122,14 @@ then answer in plain prose without any tool_call fence. ` +
 }
 
 var toolCallRe = regexp.MustCompile("(?s)```tool_call\\s*(\\{.*?\\})\\s*```")
+
+// firstLine collapses a tool description to one prompt-friendly line.
+func firstLine(s string) string {
+	if i := strings.IndexByte(s, '\n'); i >= 0 {
+		s = s[:i]
+	}
+	return strings.TrimSpace(s)
+}
 
 // RunTurn — `HandleUserInteraction`: one Cascade turn.
 // resolve config → plan gate → cortex steps → trajectory.
@@ -190,6 +202,9 @@ func (e *Engine) RunTurn(ctx context.Context, traj *trajectory.Trajectory,
 
 		for _, call := range calls {
 			action := map[string]any{"toolName": call.Name, "args": call.Args}
+			if d, ok := e.Tools.Descriptor(call.Name); ok && d.MCP {
+				action["mcp"] = true
+			}
 			verdict := e.Guardian.Check(ctx, action)
 			verdicts = append(verdicts, verdict.String())
 			e.trace("engine: gate %s -> %s", call.Name, verdict.String())
@@ -197,8 +212,8 @@ func (e *Engine) RunTurn(ctx context.Context, traj *trajectory.Trajectory,
 			if !verdict.Allowed {
 				s := traj.Append(trajectory.Step{
 					Type: trajectory.StepError, ToolName: call.Name, Args: call.Args,
-					Result:  map[string]any{"denied": verdict.Reason, "severity": verdict.Severity},
-					Status:  trajectory.StatusCancelled,
+					Result:         map[string]any{"denied": verdict.Reason, "severity": verdict.Severity},
+					Status:         trajectory.StatusCancelled,
 					VettingVerdict: verdict.String(),
 				})
 				_ = s

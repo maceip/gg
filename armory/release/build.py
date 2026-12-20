@@ -7,14 +7,54 @@ virtualenv or checkout tree.
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 
-
 TARGETS = {"macos-arm64": "macos", "windows-x64": "windows"}
-ENTRY = "armory.cli"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LAUNCHER = REPO_ROOT / "release" / "entry.py"
+
+# Modules reached through lazy imports inside functions are invisible to
+# PyInstaller's static graph; list them explicitly. Package submodules are
+# additionally collected in build() so new adapters cannot be silently lost.
+HIDDEN_IMPORTS = (
+    "armory.quickjs_worker",
+    "armory.adapter_worker",
+    "armory.adapter_factory",
+    "armory.platform_safe",
+    "armory.resources",
+    "armory.adapters.inspect",
+    "armory.adapters.nuclei",
+    "armory.adapters.offline",
+    "mcp.server.stdio",
+    "mcp.server.lowlevel",
+    "mcp.server.lowlevel.server",
+    "mcp.server.session",
+    "mcp.server.models",
+    "mcp.server.streamable_http",
+    "mcp.server.sse",
+    "mcp.shared.message",
+    "mcp.shared.session",
+    "mcp.shared.context",
+    "mcp.shared.version",
+    "mcp.types",
+    "quickjs",
+)
+
+# NOTE: never `--collect-submodules mcp`; mcp.cli imports the optional `typer`
+# package and aborts collection when it is absent.
+COLLECT_SUBMODULES = (
+    "armory",
+    "armory.adapters",
+    "websockets",
+    "pydantic",
+    "pydantic_core",
+    "jsonschema",
+    "rpds",
+)
 
 
 def _verify_corpus(corpus: Path) -> None:
@@ -22,9 +62,11 @@ def _verify_corpus(corpus: Path) -> None:
         raise SystemExit(f"corpus is not staged: {corpus}")
 
 
-def build(target: str, corpus: Path, out: Path) -> Path:
+def build(target: str, corpus: Path, out: Path, *, mode: str = "onefile") -> Path:
     if target not in TARGETS:
         raise SystemExit(f"unsupported target {target!r}; expected one of {sorted(TARGETS)}")
+    if mode not in ("onefile", "onedir"):
+        raise SystemExit(f"unsupported mode {mode!r}; expected onefile or onedir")
     if (target == "macos-arm64" and sys.platform != "darwin") or (
         target == "windows-x64" and not sys.platform.startswith("win")
     ):
@@ -32,29 +74,23 @@ def build(target: str, corpus: Path, out: Path) -> Path:
     _verify_corpus(corpus)
     out.mkdir(parents=True, exist_ok=True)
     name = "armory-mcp.exe" if target == "windows-x64" else "armory-mcp"
-    build_dir = out / f"build-{target}"
+    build_dir = out / f"build-{target}-{mode}"
     if build_dir.exists():
         shutil.rmtree(build_dir)
+
     add_data = [
         (str(corpus / "corpus-manifest.json"), "corpus"),
         (str(corpus / "corpus.tar.gz"), "corpus"),
-    ]
-    hidden = [
-        "armory.quickjs_worker",
-        "armory.adapter_worker",
-        "armory.adapter_factory",
-        "armory.platform_safe",
-        "armory.resources",
-        "mcp.server.stdio",
-        "quickjs",
     ]
     cmd = [
         sys.executable,
         "-m",
         "PyInstaller",
-        "--onefile",
+        f"--{mode}",
         "--clean",
         "--noconfirm",
+        "--log-level",
+        "WARN",
         "--name",
         "armory-mcp",
         "--distpath",
@@ -63,17 +99,29 @@ def build(target: str, corpus: Path, out: Path) -> Path:
         str(build_dir),
         "--specpath",
         str(build_dir),
+        "--paths",
+        str(REPO_ROOT / "src"),
     ]
     for source, dest in add_data:
-        cmd.extend(["--add-data", f"{source}:{dest}" if sys.platform != "win32" else f"{source};{dest}"])
-    for module in hidden:
+        separator = ";" if sys.platform.startswith("win") else ":"
+        cmd.extend(["--add-data", f"{source}{separator}{dest}"])
+    for module in HIDDEN_IMPORTS:
         cmd.extend(["--hidden-import", module])
-    cmd.append(f"src/armory/cli.py")
-    subprocess.run(cmd, check=True, cwd=Path(__file__).resolve().parents[1])
-    artifact = out / name
+    for module in COLLECT_SUBMODULES:
+        cmd.extend(["--collect-submodules", module])
+    cmd.append(str(LAUNCHER))
+
+    env = dict(os.environ)
+    env.setdefault("SOURCE_DATE_EPOCH", os.environ.get("SOURCE_DATE_EPOCH", "0"))
+    env.setdefault("PYTHONHASHSEED", "0")
+    subprocess.run(cmd, check=True, cwd=REPO_ROOT, env=env)
+
+    if mode == "onedir":
+        artifact = out / "armory-mcp" / name
+    else:
+        artifact = out / name
     if not artifact.is_file():
-        # PyInstaller names the output from --name; adjust Windows suffix.
-        artifact = out / ("armory-mcp.exe" if target == "windows-x64" else "armory-mcp")
+        raise SystemExit(f"build produced no artifact at {artifact}")
     return artifact
 
 
@@ -82,8 +130,11 @@ def main() -> int:
     parser.add_argument("--target", choices=sorted(TARGETS), required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("dist"))
+    parser.add_argument("--mode", choices=("onefile", "onedir"), default="onefile",
+                        help="onefile: single self-extracting executable (~2s launch); "
+                             "onedir: unpacked directory (~0.3s launch)")
     args = parser.parse_args()
-    artifact = build(args.target, args.corpus.resolve(), args.out.resolve())
+    artifact = build(args.target, args.corpus.resolve(), args.out.resolve(), mode=args.mode)
     print(artifact)
     return 0
 

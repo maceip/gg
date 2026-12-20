@@ -17,6 +17,7 @@ from .models import (
     VALID_NIST_PHASES,
     VALID_PLATFORM_CLASSES,
     VALID_REVIEW_STATES,
+    VALID_RISKS,
 )
 from .service import Service
 
@@ -109,6 +110,25 @@ def make_server(service: Service, owner: str | None = None) -> Server:
                 "project_id": {"type": ["string", "null"], "maxLength": 128},
             },
         },
+        "armory_capability_describe": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["capability"],
+            "properties": {
+                "capability": {"type": "string", "minLength": 1, "maxLength": 128},
+            },
+        },
+        "armory_skill_search": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "query": {"type": "string", "maxLength": 200},
+                "risk": {"type": ["string", "null"], "enum": [*sorted(VALID_RISKS), None]},
+                "project_id": {"type": ["string", "null"], "maxLength": 128},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50},
+                "offset": {"type": "integer", "minimum": 0, "default": 0},
+            },
+        },
         "armory_capability_call": {
             "type": "object",
             "additionalProperties": False,
@@ -170,6 +190,16 @@ def make_server(service: Service, owner: str | None = None) -> Server:
                     schemas["armory_catalog_search"],
                 ),
                 (
+                    "armory_capability_describe",
+                    "Read the complete descriptor and input schema for one capability.",
+                    schemas["armory_capability_describe"],
+                ),
+                (
+                    "armory_skill_search",
+                    "Search declared capability metadata by intent or risk without executing anything.",
+                    schemas["armory_skill_search"],
+                ),
+                (
                     "armory_capability_call",
                     "Submit a reviewed typed capability to the durable policy and job boundary.",
                     schemas["armory_capability_call"],
@@ -211,6 +241,10 @@ def make_server(service: Service, owner: str | None = None) -> Server:
                     result = await service.execute(session_owner, arguments["code"], arguments.get("sdk", False))
                 elif name == "armory_catalog_search":
                     result = service.registry.search(**arguments)
+                elif name == "armory_capability_describe":
+                    result = service.registry.capability_describe(arguments["capability"])
+                elif name == "armory_skill_search":
+                    result = service.registry.skill_search(**arguments)
                 elif name == "armory_capability_call":
                     job = service.jobs.submit(
                         session_owner,

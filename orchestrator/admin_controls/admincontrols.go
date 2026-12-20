@@ -57,8 +57,8 @@ type LoggingControls struct {
 // Settings is the file shape. Every field here maps to a recovered JSON key;
 // unrecovered fields stay absent on purpose (no invented controls).
 type Settings struct {
-	Gateway             GatewayConfig                  `json:"gateway"`
-	AdminFileSetsModels bool                           `json:"adminFileSetsModels"`
+	Gateway             GatewayConfig                 `json:"gateway"`
+	AdminFileSetsModels bool                          `json:"adminFileSetsModels"`
 	TieredModels        *modelutils.TieredModelConfig `json:"tieredModels"`
 	AdminControls       struct {
 		AgentControls   AgentControls   `json:"agentControls"`
@@ -100,6 +100,15 @@ func LoadJSON(b []byte) (*Settings, error) {
 // HasGovernanceControls — Manager.HasGovernanceControls.
 func (s *Settings) HasGovernanceControls() bool {
 	return s.AdminFileSetsModels || boolOr(s.AdminControls.AgentControls.PermissionPresetLocked, false)
+}
+
+// McpEnabled reports the admin MCP enablement switch (default true, matching
+// the recovered mcpControls.mcpEnabled semantics).
+func (s *Settings) McpEnabled() bool {
+	if s == nil {
+		return false
+	}
+	return boolOr(s.AdminControls.McpControls.McpEnabled, true)
 }
 
 // HasPolicyControls — Manager.HasPolicyControls.

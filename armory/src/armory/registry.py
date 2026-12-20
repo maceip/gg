@@ -657,7 +657,7 @@ class Registry:
             caps_by_project.setdefault(cap.project_id, []).append(cap)
 
         self.projects = {}
-        all_names = sorted(set(CATALOG_SPECS) | on_disk)
+        all_names = sorted(set(CATALOG_SPECS) | on_disk | set(self.unclassified))
         for name in all_names:
             present = name in on_disk
             project_caps = caps_by_project.get(name, [])
@@ -673,9 +673,15 @@ class Registry:
                         docs_path = None
                     upstream_url = packaged_meta.get("upstream") or spec.upstream
                     commit_sha = packaged_meta.get("commit")
-                    prerequisites = list(spec.prerequisites)
-                    raw_missing = packaged_meta.get("missing_prerequisites")
-                    missing_prereqs = list(raw_missing) if isinstance(raw_missing, list) else []
+                    raw_prereqs = packaged_meta.get("prerequisites")
+                    prerequisites = (
+                        [str(req) for req in raw_prereqs]
+                        if isinstance(raw_prereqs, list)
+                        else list(spec.prerequisites)
+                    )
+                    # Host readiness is always probed on the running machine,
+                    # never taken from the build host that froze the corpus.
+                    missing_prereqs = [req for req in prerequisites if shutil.which(req) is None]
                 else:
                     docs_path = self._find_doc(name) if present else None
                     upstream_url = (self._read_git_origin(name) if present else None) or spec.upstream
@@ -915,6 +921,10 @@ class Registry:
         return query in haystack
 
     @staticmethod
+    def _capability_callable(c: Capability) -> bool:
+        return bool(c.reviewed and c.runtime_status == "ready")
+
+    @staticmethod
     def _capability_summary(c: Capability) -> dict[str, Any]:
         return {
             "id": c.id,
@@ -924,6 +934,7 @@ class Registry:
             "targets": c.targets,
             "target_kind": c.target_kind,
             "reviewed": c.reviewed,
+            "callable": Registry._capability_callable(c),
             "network_isolation_required": c.network_isolation_required,
             "platform_class": c.platform_class,
             "mitre_tactics": c.mitre_tactics,
@@ -932,6 +943,7 @@ class Registry:
             "review_state": c.review_state,
             "execution_mode": c.execution_mode,
             "runtime_status": c.runtime_status,
+            "input_schema": c.input_schema,
         }
 
     def _validate_filters(
@@ -1166,6 +1178,60 @@ class Registry:
 
     def capability_view(self, capability_id: str) -> dict[str, Any]:
         return self.capability(capability_id).model_dump(mode="json")
+
+    def capability_describe(self, capability_id: str) -> dict[str, Any]:
+        """Return the full read-only descriptor for one declared capability."""
+        capability = self.capability(capability_id)
+        view = capability.model_dump(mode="json")
+        view["callable"] = self._capability_callable(capability)
+        return view
+
+    def skill_search(
+        self,
+        *,
+        query: str = "",
+        risk: str | None = None,
+        project_id: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """Read-only search over existing capability metadata.
+
+        No skill manifest format is loaded yet; this searches capability
+        descriptions/taxonomy so consumers can discover what exists without
+        requiring an executing wrapper.
+        """
+        if not isinstance(query, str):
+            raise ArmoryError("query must be a string")
+        if risk is not None and (not isinstance(risk, str) or risk not in VALID_RISKS):
+            raise ArmoryError(f"Unknown risk: {risk!r}")
+        if project_id is not None and not isinstance(project_id, str):
+            raise ArmoryError("project_id must be a string")
+        limit = _validate_int_arg(limit, "limit", 1, 100)
+        offset = _validate_int_arg(offset, "offset", 0)
+        norm_query = query.lower().strip()
+        matched = [
+            c
+            for c in self.capabilities.values()
+            if (risk is None or c.risk == risk)
+            and (project_id is None or c.project_id == project_id)
+            and (not norm_query or self._capability_matches(c, norm_query))
+        ]
+        page = matched[offset : offset + limit]
+        truncated = (offset + len(page)) < len(matched)
+        return {
+            "capabilities": [self._capability_summary(c) for c in page],
+            "total_capabilities": len(self.capabilities),
+            "total_matched": len(matched),
+            "returned": len(page),
+            "offset": offset,
+            "limit": limit,
+            "truncated": truncated,
+            "next_offset": (offset + len(page)) if truncated else None,
+            "query": query,
+            "read_only": True,
+            "note": "Searches declared capability metadata; no skill manifests are loaded.",
+        }
 
     def project(self, name: str) -> Project:
         try:
