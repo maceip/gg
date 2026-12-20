@@ -1,13 +1,21 @@
 # Native release composition for Armory
 
 This directory defines the deterministic inputs and entry points for the
-one-executable-per-platform Armory release. No release artifact is committed
-to git; only the recipe, metadata, and build/sign scripts live here.
+Armory release. No release artifact is committed to git; only the recipe,
+metadata, and build/sign scripts live here.
 
-## Target matrix
+## Target matrix and shipped layout
 
-- Windows 11 x64: `armory-mcp.exe`
-- macOS 15+ arm64: `armory-mcp`
+- Windows 11 x64: `armory-mcp-windows-x64.zip`
+- macOS 15+ arm64: `armory-mcp-macos-arm64.tar.gz`
+
+The shipped artifact is **onedir** (PyInstaller's unpacked directory: the
+launcher `armory-mcp`/`armory-mcp.exe` plus `_internal/`), packaged into one
+deterministic archive per target. Onedir is the default because onefile
+re-extracts the bundle into a temp directory on every process start (~2.1 s
+launch vs ~0.3 s for onedir; see `docs/ARCHITECTURE-RESEARCH.md`). Installation
+is a static unpack of that archive — no service, launch agent, or autostart
+item.
 
 Build on each target platform from a clean, locked input set. No cross-OS
 single binary is claimed because QuickJS and the Python native stacks are
@@ -38,15 +46,15 @@ platform-specific. Intel macOS is a separate future artifact.
    required file. It never copies `.git`, `.data`, scratch trees, or the
    optional AGPL signatures pack.
 
-3. **Build the native executable** with PyInstaller. Default is onefile; pass
-   `--mode onedir` for the faster-launch unpacked directory (measured: ~0.3 s
-   launch vs ~2.1 s; see `docs/ARCHITECTURE-RESEARCH.md`):
+3. **Build the native artifact** with PyInstaller. Default is `--mode onedir`
+   (the fast-launch unpacked directory); `--mode onefile` remains available for
+   a single self-extracting executable:
 
    ```bash
    python release/build.py --target macos-arm64 --corpus .ci-staged/corpus --out dist/
    python release/build.py --target windows-x64 --corpus .ci-staged/corpus --out dist/
-   # faster startup, directory artifact:
-   python release/build.py --target macos-arm64 --corpus .ci-staged/corpus --out dist/ --mode onedir
+   # include the single distribution archive:
+   python release/build.py --target macos-arm64 --corpus .ci-staged/corpus --out dist/ --archive
    ```
 
    The launcher is `release/entry.py` (absolute import; PyInstaller executes
@@ -56,10 +64,24 @@ platform-specific. Intel macOS is a separate future artifact.
    submodules. The corpus manifest and archive are added as release resources
    and found through `sys._MEIPASS/corpus` at runtime.
 
-4. **Smoke-test the artifact** from a cold directory with a fresh HOME:
+   The onedir layout is `dist/armory-mcp/armory-mcp` (+ `armory-mcp.exe` on
+   Windows) and `dist/armory-mcp/_internal/`.
+
+4. **Package the single distribution archive** (deterministic, preserves
+   executable bits and symlinks) and verify it by extracting it again:
 
    ```bash
-   python release/smoke.py dist/armory-mcp
+   python release/package.py archive dist/armory-mcp --platform macos --arch arm64 --out dist/
+   LAUNCHER=$(python release/package.py extract dist/armory-mcp-macos-arm64.tar.gz --out /tmp/extracted)
+   python release/smoke.py "$LAUNCHER"
+   ```
+
+   macOS ships `.tar.gz`; Windows ships `.zip`.
+
+5. **Smoke-test the artifact** from a cold directory with a fresh HOME:
+
+   ```bash
+   python release/smoke.py dist/armory-mcp/armory-mcp
    ```
 
    This runs `--help`, `manifest`, and `catalog`; performs an MCP stdio
@@ -67,26 +89,29 @@ platform-specific. Intel macOS is a separate future artifact.
    embedded corpus; and asserts no listener, no writes under HOME during
    `initialize`/`tools/list`, and a clean exit on stdin close.
 
-5. **Sign and notarize** when credentials are available:
+6. **Sign and notarize** when credentials are available. For the onedir
+   directory, every Mach-O binary is signed bottom-up on macOS (hardened
+   runtime) and the launcher `.exe` on Windows:
 
    ```bash
    # macOS
    python release/sign.py dist/armory-mcp \
      --macos-identity "Developer ID Application: ..." --notary-profile armory-notary
    # Windows
-   python release/sign.py dist/armory-mcp.exe --signtool-arg /sha1 --signtool-arg <SHA1>
+   python release/sign.py dist/armory-mcp --signtool-arg /sha1 --signtool-arg <SHA1>
    # verify an existing signature only
    python release/sign.py dist/armory-mcp --verify-only
    ```
 
-   Without credentials `sign.py` returns rc=2 and leaves the artifact unsigned.
+   Sign before packaging the archive. Without credentials `sign.py` returns
+   rc=2 and leaves the artifact unsigned.
 
-6. **Compose release metadata**:
+7. **Compose release metadata** for the shipped archive:
 
    ```bash
-   python release/compose.py dist/armory-mcp --corpus .ci-staged/corpus \
+   python release/compose.py dist/armory-mcp-macos-arm64.tar.gz --corpus .ci-staged/corpus \
      --out release-out --platform macos --architecture arm64 --minimum-os 15 \
-     [--signed --signing-detail "..."]
+     --layout onedir-archive [--signed --signing-detail "..."]
    ```
 
    Emits `SHA256SUMS`, `sbom.cdx.json` (CycloneDX 1.5 inventory of the
@@ -97,20 +122,16 @@ The CI workflow `.github/workflows/armory-release.yml` runs all of this on
 `macos-14` and `windows-latest`, signing only when the certificate secrets are
 configured, and uploads the composed release directory per target.
 
-Measured on macOS arm64 (Python 3.14, PyInstaller 6.22.3): the macOS artifact
-is ~23 MB. Broker launch + `initialize` is ~2.1 s with a warm disk cache and
-~2.0-2.2 s cold: ~1.8 s is the one-file bootstrapper extracting the bundle on
-every process start (an empty frozen binary takes ~0.5 s; a warm `--help` takes
-~1.8 s), and ~0.2 s is Armory init. Warm per-call path: the first
-`armory_capability_call` pays ~1.9 s for its private adapter worker (same
-binary, same extraction) and subsequent calls on that lane take ~0.01 s.
-`armory_code_execute` reuses one QuickJS worker per lane: the first call pays
-the ~2.3 s spawn, subsequent calls take ~1-2 ms (a fresh QuickJS context per
-call keeps guest state isolated). Timeouts retire and respawn the worker.
-
-Acceptance: broker launch <= 3 s is accepted for the async scan use case;
-the warm per-call path is the latency that matters. A sub-1.5 s broker launch
-would need a persistent runtime (Nuitka or a Go/Rust rewrite).
+Measured on macOS arm64 (Python 3.14, PyInstaller 6.22.3): the onedir artifact
+is ~41 MB on disk (~23 MB as the compressed archive). Broker launch +
+`initialize` is ~0.3 s (vs ~2.1 s for onefile, where the bootstrapper extracts
+the bundle on every process start); the first `armory_capability_call` pays
+~0.2 s for its private adapter worker and subsequent calls on that lane take
+~0.01 s. `armory_code_execute` reuses one QuickJS worker per lane: the first
+call pays the one-time worker spawn, subsequent calls take ~1-2 ms (a fresh
+QuickJS context per call keeps guest state isolated). Timeouts retire and
+respawn the worker. The first stateful request materializes the embedded
+corpus once (~0.6 s, then cached). See `docs/ARCHITECTURE-RESEARCH.md`.
 
 ## Runtime behavior
 

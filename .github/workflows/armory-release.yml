@@ -67,7 +67,7 @@ jobs:
         run: |
           armory corpus --source .ci-staged/corpus-src --destination .ci-staged/corpus --snapshot-id "ci-${{ github.sha }}" --lock arsenal.lock.json
 
-      - name: Build native artifact
+      - name: Build native artifact (onedir)
         run: python armory/release/build.py --target ${{ matrix.target }} --corpus .ci-staged/corpus --out .ci-staged/dist
 
       - name: Sign and notarize (macOS)
@@ -81,34 +81,48 @@ jobs:
           security unlock-keychain -p "$APPLE_KEYCHAIN_PASSWORD" build.keychain
           security import "$RUNNER_TEMP/cert.p12" -k build.keychain -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -k "$APPLE_KEYCHAIN_PASSWORD" build.keychain
-          python armory/release/sign.py ".ci-staged/dist/${{ matrix.artifact }}" \
+          python armory/release/sign.py ".ci-staged/dist/armory-mcp" \
             --macos-identity "$MACOS_SIGNING_IDENTITY" --notary-profile "$NOTARY_PROFILE"
 
       - name: Sign (Windows)
         if: matrix.platform == 'windows' && env.WINDOWS_CERTIFICATE_PFX != ''
         shell: pwsh
         run: |
-          $bytes = [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_PFX)
+          $bytes = [Convert]::FromBase64String($env.WINDOWS_CERTIFICATE_PFX)
           $pfxPath = Join-Path $env:RUNNER_TEMP "cert.pfx"
           [IO.File]::WriteAllBytes($pfxPath, $bytes)
           Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force) | Out-Null
-          python armory/release/sign.py ".ci-staged/dist/${{ matrix.artifact }}" --signtool-arg /sha1 --signtool-arg "$env:WINDOWS_CERT_SHA1"
+          python armory/release/sign.py ".ci-staged/dist/armory-mcp" --signtool-arg /sha1 --signtool-arg "$env:WINDOWS_CERT_SHA1"
 
-      - name: Smoke and dormancy verification
-        run: python armory/release/smoke.py ".ci-staged/dist/${{ matrix.artifact }}"
+      - name: Package single distribution archive
+        shell: bash
+        run: |
+          set -e
+          python armory/release/package.py archive .ci-staged/dist/armory-mcp \
+            --platform ${{ matrix.platform }} --arch ${{ matrix.architecture }} --out .ci-staged/release
+          ARCHIVE=$(ls .ci-staged/release/armory-mcp-${{ matrix.platform }}-${{ matrix.architecture }}.*)
+          echo "ARMORY_ARCHIVE=$ARCHIVE" >> "$GITHUB_ENV"
+
+      - name: Verify extracted archive (smoke + dormancy)
+        shell: bash
+        run: |
+          set -e
+          mkdir -p .ci-staged/extracted
+          LAUNCHER=$(python armory/release/package.py extract "$ARMORY_ARCHIVE" --out .ci-staged/extracted)
+          python armory/release/smoke.py "$LAUNCHER"
 
       - name: Compose release record, SBOM and checksums
         shell: bash
         run: |
           set -e
-          ARGS=(--platform "${{ matrix.platform }}" --architecture "${{ matrix.architecture }}" --minimum-os "${{ matrix.minimum_os }}")
+          ARGS=(--platform "${{ matrix.platform }}" --architecture "${{ matrix.architecture }}" --minimum-os "${{ matrix.minimum_os }}" --layout onedir-archive)
           if [ "${{ matrix.platform }}" = "macos" ] && [ -n "$APPLE_CERTIFICATE_P12" ]; then
-            ARGS+=(--signed --signing-detail "Developer ID + hardened runtime + notarized + stapled")
+            ARGS+=(--signed --signing-detail "Developer ID + hardened runtime + notarized")
           fi
           if [ "${{ matrix.platform }}" = "windows" ] && [ -n "$WINDOWS_CERTIFICATE_PFX" ]; then
             ARGS+=(--signed --signing-detail "Authenticode + trusted timestamp")
           fi
-          python armory/release/compose.py ".ci-staged/dist/${{ matrix.artifact }}" \
+          python armory/release/compose.py "$ARMORY_ARCHIVE" \
             --corpus .ci-staged/corpus --out .ci-staged/release "${ARGS[@]}"
           cp armory/release/THIRD-PARTY-NOTICES.md .ci-staged/release/
 
@@ -116,3 +130,4 @@ jobs:
         with:
           name: armory-${{ matrix.target }}
           path: .ci-staged/release/
+

@@ -62,7 +62,8 @@ def _verify_corpus(corpus: Path) -> None:
         raise SystemExit(f"corpus is not staged: {corpus}")
 
 
-def build(target: str, corpus: Path, out: Path, *, mode: str = "onefile") -> Path:
+def build(target: str, corpus: Path, out: Path, *, mode: str = "onedir") -> Path:
+    """Build the frozen artifact. Default is onedir (no per-start extraction)."""
     if target not in TARGETS:
         raise SystemExit(f"unsupported target {target!r}; expected one of {sorted(TARGETS)}")
     if mode not in ("onefile", "onedir"):
@@ -130,11 +131,26 @@ def main() -> int:
     parser.add_argument("--target", choices=sorted(TARGETS), required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("dist"))
-    parser.add_argument("--mode", choices=("onefile", "onedir"), default="onefile",
-                        help="onefile: single self-extracting executable (~2s launch); "
-                             "onedir: unpacked directory (~0.3s launch)")
+    parser.add_argument("--mode", choices=("onefile", "onedir"), default="onedir",
+                        help="onedir (default): unpacked directory, ~0.3s launch; "
+                             "onefile: single self-extracting executable, ~2s launch")
+    parser.add_argument("--archive", action="store_true",
+                        help="also package the onedir tree into one deterministic archive")
     args = parser.parse_args()
     artifact = build(args.target, args.corpus.resolve(), args.out.resolve(), mode=args.mode)
+    if args.archive:
+        if args.mode != "onedir":
+            raise SystemExit("--archive requires --mode onedir")
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import package as packaging
+
+        platform = TARGETS[args.target]
+        arch = "arm64" if args.target == "macos-arm64" else "x64"
+        target = packaging.archive(
+            artifact.parent, args.out.resolve(), platform=platform, arch=arch
+        )
+        print(target)
+        return 0
     print(artifact)
     return 0
 

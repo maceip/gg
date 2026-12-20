@@ -134,12 +134,20 @@ binary-per-platform shape the jet-ski Go tree already uses. Given onedir gets
 launch to 0.31 s without a rewrite, this is only worth it if Python runtime
 size (~77 MB RSS, ~41 MB on disk) or supply-chain surface is the concern.
 
-## Recommendation
+## Recommendation (landed)
 
-1. **Do now (packaging-only, no adapter rewrite):** switch the release target
-   to onedir + a single shipped archive/installer, keeping onefile as an
-   optional "portable single file" build. Measured effect: launch 2.1 s ->
-   0.31 s, worker spawn ~2 s -> ~0.2 s, same smoke/dormancy behavior.
+1. **Done — onedir is the default release target** (`release/build.py`), with
+   one deterministic archive per platform (`release/package.py`:
+   `armory-mcp-macos-arm64.tar.gz` / `armory-mcp-windows-x64.zip`). Measured
+   launch on the extracted archive: ~0.29 s median (vs ~2.1 s onefile); worker
+   spawn ~0.2 s (vs ~2 s); same smoke/dormancy behavior. See `release/README.md`.
+   Onefile remains available via `--mode onefile` as a portable single file.
+   Signing (`release/sign.py`) now signs every Mach-O in the onedir tree
+   bottom-up (hardened runtime for real Developer ID; ad-hoc skips hardened
+   runtime because it has no Team ID) and the launcher `.exe` on Windows;
+   `release/compose.py` records the shipped archive digest and
+   `layout: onedir-archive`. The CI workflow builds, signs, packages, extracts
+   and smoke-tests the archive, then composes metadata from it.
 2. **Keep the out-of-process QuickJS worker** (now reused per lane) as the
    safety boundary; revisit in-process QuickJS only if code-mode latency needs
    to be sub-millisecond, and only with a hard interrupt mechanism.

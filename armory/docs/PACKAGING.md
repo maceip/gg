@@ -6,35 +6,36 @@ CrowdStrike-evasion technique.
 
 ## Artifact composition
 
-Armory is built as one signed executable per target platform/architecture:
+Armory is built as an onedir PyInstaller tree per target platform/architecture
+and shipped as one deterministic archive:
 
-- Windows 11 x64: `armory-mcp.exe`
-- macOS 15+ arm64: `armory-mcp`
+- Windows 11 x64: `armory-mcp-windows-x64.zip` (contains `armory-mcp.exe` + `_internal/`)
+- macOS 15+ arm64: `armory-mcp-macos-arm64.tar.gz` (contains `armory-mcp` + `_internal/`)
 
-The executable embeds CPython, locked Python and native dependencies
-(QuickJS, Pydantic Core, RPDS, cryptography), the Armory control plane,
-all 15 capability declarations, private QuickJS/adapter worker roles, the
-selected offline corpus archive, manifest, and notices. It requires no system
-Python, package manager, sibling checkout, or `.git` directory at runtime.
+The tree embeds CPython, locked Python and native dependencies (QuickJS,
+Pydantic Core, RPDS, cryptography), the Armory control plane, all capability
+declarations, private QuickJS/adapter worker roles, the selected offline corpus
+archive, manifest, and notices. It requires no system Python, package manager,
+sibling checkout, or `.git` directory at runtime. Onedir is the default layout
+because it launches in ~0.3 s (vs ~2.1 s for a onefile self-extracting build,
+which re-extracts the bundle on every process start). `--mode onefile` remains
+available for a single-executable build.
 
 Universal cross-OS binaries are not claimed: native Python extensions require
 separate per-platform builds. Intel macOS is a separate later artifact.
 
 The frozen executable defaults to the packaged (`jetski`) profile, so
-`armory-mcp stdio` starts the embedded-corpus broker with no flags. The
-one-file bootstrapper extracts its runtime into the platform temporary
-directory (`%TEMP%`, `$TMPDIR`) on launch; that is freezer behavior, not Armory
-state, and is removed on exit. The MCP stdio transport runs on duplicated
-stdin/stdout descriptors so its teardown does not close the interpreter's own
-stdout.
+`armory-mcp stdio` starts the embedded-corpus broker with no flags. The MCP
+stdio transport runs on duplicated stdin/stdout descriptors so its teardown does
+not close the interpreter's own stdout.
 
 ## Process tree
 
 ```
 jet-ski / native Antigravity McpManager
   └── armory-mcp --profile jetski stdio        (top-level MCP broker)
-        ├── armory-mcp --armory-private-quickjs-worker <handshake>   (one-shot per code call)
-        └── armory-mcp --armory-private-adapter-worker <handshake>   (bounded per-lane worker)
+        ├── armory-mcp --armory-private-quickjs-worker <handshake>   (one reused worker per code lane)
+        └── armory-mcp --armory-private-adapter-worker <handshake>   (one reused worker per adapter lane)
 ```
 
 There are no services, scheduled tasks, launch agents/daemons, startup items,

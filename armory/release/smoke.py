@@ -168,8 +168,17 @@ def check(executable: Path, home: Path, cold: Path, tmp: Path) -> list[str]:
             fail(f"unexpected initialize response: {str(init_reply)[:200]}")
         list_reply = _read_response(proc.stdout, 2)
         tool_names = {tool["name"] for tool in list_reply.get("result", {}).get("tools", [])}
-        if "armory_capability_call" not in tool_names or len(tool_names) != 7:
-            fail(f"unexpected tool list ({len(tool_names)}): {sorted(tool_names)}")
+        required_tools = {
+            "armory_capability_call",
+            "armory_catalog_search",
+            "armory_code_execute",
+            "armory_engage",
+            "armory_engagement_plan",
+            "armory_job_get",
+            "armory_job_cancel",
+        }
+        if not required_tools.issubset(tool_names):
+            fail(f"missing required tools ({len(tool_names)}): {sorted(required_tools - tool_names)}")
 
         # Dormancy: initialize + tools/list must not listen, must not write
         # into HOME, and must not spawn any child process.

@@ -98,15 +98,27 @@ def compose(
     signed: bool,
     signing_detail: str,
     out_dir: Path,
+    layout: str = "onedir-archive",
 ) -> dict:
+    """Compose release metadata for the shipped archive (or a single file)."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    digest = _sha256(artifact)
-    (out_dir / "SHA256SUMS").write_text(f"{digest}  {artifact.name}\n", encoding="utf-8")
+    if artifact.is_dir():
+        launcher_name = "armory-mcp.exe" if platform == "windows" else "armory-mcp"
+        launcher = artifact / launcher_name
+        if not launcher.is_file():
+            raise SystemExit(f"artifact directory has no launcher: {artifact}")
+        digest = _sha256(launcher)
+        artifact_name = launcher.name
+        layout = "onedir-directory"
+    else:
+        digest = _sha256(artifact)
+        artifact_name = artifact.name
+    (out_dir / "SHA256SUMS").write_text(f"{digest}  {artifact_name}\n", encoding="utf-8")
 
     packages = _installed_packages()
     lock_payload = json.dumps(packages, sort_keys=True, separators=(",", ":")).encode("utf-8")
     lock_digest = hashlib.sha256(lock_payload).hexdigest()
-    _write_sbom(out_dir / "sbom.cdx.json", packages, artifact.name)
+    _write_sbom(out_dir / "sbom.cdx.json", packages, artifact_name)
 
     manifest_path = corpus / "corpus-manifest.json"
     corpus_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -120,13 +132,14 @@ def compose(
             "corpus_snapshot_id": snapshot_id,
             "corpus_manifest_sha256": _sha256(manifest_path),
             "dependency_lock_sha256": lock_digest,
+            "layout": layout,
             "sbom": "sbom.cdx.json",
             "targets": [
                 {
                     "platform": platform,
                     "architecture": architecture,
                     "minimum_os": minimum_os,
-                    "artifact": artifact.name,
+                    "artifact": artifact_name,
                     "sha256": digest,
                     "signature": signing_detail if signed else "unsigned",
                 }
@@ -151,9 +164,10 @@ def main() -> int:
     parser.add_argument("--minimum-os", required=True)
     parser.add_argument("--signed", action="store_true")
     parser.add_argument("--signing-detail", default="")
+    parser.add_argument("--layout", default="onedir-archive")
     args = parser.parse_args()
     artifact = args.artifact.resolve()
-    if not artifact.is_file():
+    if not artifact.exists():
         raise SystemExit(f"artifact not found: {artifact}")
     repo_root = Path(__file__).resolve().parents[2]
     commit = args.source_commit or _git_head(repo_root)
@@ -167,6 +181,7 @@ def main() -> int:
         signed=args.signed,
         signing_detail=args.signing_detail,
         out_dir=args.out.resolve(),
+        layout=args.layout,
     )
     print(json.dumps({"sha256": record["targets"][0]["sha256"], "signed": record["signed"]}))
     return 0
